@@ -62,6 +62,14 @@ uv run python scripts/collect_hn_talk.py
 
 This counts Hacker News comments each month that match a few search terms (LLM, replace programmers, junior developers, vibe coding, layoffs), plus the number of new Hacker News items that month (from item IDs) so we can use shares. It saves `data/raw/hn/talk_counts.csv` and skips months already saved. It takes about 20 minutes. The terms are in `TALK_TERMS` in `src/hiring_trends/hn.py`. The counts come from Algolia search, so they're close but not exact. 2026-11 is a partial month.
 
+Then turn the counts into rates by year:
+
+```bash
+uv run python scripts/talk_shares.py
+```
+
+This writes `data/processed/talk_shares.csv` with matching comments per 100,000 Hacker News items for each term by year, so it lines up with `role_shares.csv`. 2011 starts in April and 2026 is a partial year.
+
 ## Layout
 
 - `src/hiring_trends/`: the package, with one module per data source (`hn.py` for Hacker News), plus `features.py` for the text flags

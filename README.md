@@ -54,6 +54,14 @@ uv run python scripts/role_shares.py
 
 This joins the Jev role labels to the job posts, drops posts Jev marked as not a job post, and writes `data/processed/role_shares.csv` with the share of each role by year and the post count. 2026 is a partial year.
 
+To see how posts use AI over time:
+
+```bash
+uv run python scripts/ai_type_shares.py
+```
+
+This does the same join and writes `data/processed/ai_type_shares.csv` with the share of posts by year that build AI, use AI tools, only mention an AI product, or none.
+
 ## Hacker News talk counts
 
 ```bash

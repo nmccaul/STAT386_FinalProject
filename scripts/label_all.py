@@ -3,9 +3,9 @@ from pathlib import Path
 
 import pandas as pd
 
-from hiring_trends import jev
+from hiring_trends import hn, jev
 
-OUT = Path("data/labels/jev_all.csv")
+OUT = jev.LABELS_CSV
 CHUNK = 1000
 COLS = [f"jev_{q}{s}" for q in jev.QUESTIONS for s in ("", "_conf")]
 
@@ -18,7 +18,7 @@ def label(text):
 
 
 def main():
-    posts = pd.read_csv("data/processed/hn_jobs.csv")[["post_id", "text"]]
+    posts = pd.read_csv(hn.JOBS_CSV)[["post_id", "text"]]
     done = pd.read_csv(OUT).dropna(subset=["jev_role"]) if OUT.exists() else pd.DataFrame(columns=["post_id"])
     OUT.parent.mkdir(parents=True, exist_ok=True)
     if len(done):

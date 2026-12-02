@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from hiring_trends import features, jev
+from hiring_trends import features, hn, jev
 
 PER_YEAR = 25
 SEED = 386
@@ -14,8 +14,10 @@ REVIEW = Path("data/labels/review.csv")
 
 
 def draw_sample():
-    df = pd.read_csv("data/processed/hn_jobs.csv")
+    df = pd.read_csv(hn.JOBS_CSV)
     df["year"] = df["month"].str[:4]
+    df["seniority"] = df["header"].map(features.seniority)
+    df["mentions_ai"] = df["text"].map(lambda t: features.mentions(t, features.AI_PATTERN))
     return df.groupby("year").sample(PER_YEAR, random_state=SEED).reset_index(drop=True)
 
 

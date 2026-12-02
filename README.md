@@ -4,7 +4,7 @@ Nathan McCauley and Will Westover. See `proposal.md` for the plan.
 
 ## Setup
 
-You need [uv](https://docs.astral.sh/uv/). No API keys are needed.
+You need [uv](https://docs.astral.sh/uv/).
 
 ```bash
 git clone https://github.com/nmccaul/STAT386_FinalProject.git
@@ -12,73 +12,49 @@ cd STAT386_FinalProject
 uv sync
 ```
 
-## Collecting data
+Run every script from the project root. Raw and processed data aren't committed, so run the steps below in order.
 
-Hacker News "Who is hiring?" threads:
+## Job posts
 
 ```bash
 uv run python scripts/collect_hn_jobs.py
-```
-
-This saves the thread list to `data/raw/hn/hiring_threads.json` and each thread to `data/raw/hn/jobs/<thread_id>.json`. Threads already saved are skipped, so you can stop and rerun it. Raw data isn't committed.
-
-Then build the job post table:
-
-```bash
 uv run python scripts/clean_hn_jobs.py
 ```
 
-This writes `data/processed/hn_jobs.csv` with one row per post: month, company, the header line, remote, seniority (intern, new grad, junior, senior or unspecified), whether it mentions AI, and the full text. The keyword definitions are in `src/hiring_trends/features.py`.
+The first downloads every Hacker News "Who is hiring?" thread to `data/raw/hn/`. It skips threads it already has, so you can stop and rerun it. The second writes `data/processed/hn_jobs.csv` with one row per post: month, company, header line, whether the header says remote, and the full text.
 
-## Checking the keyword rules
+## Labels
 
-We label a random sample of 400 posts (25 per year) with Jev, an LLM classifier, and compare its labels to the keyword rules. The labels are committed in `data/labels/`, so you only need this step if you want to relabel. It needs `JEV_API_KEY` and `JEV_MODEL` in a `.env` file at the project root.
-
-```bash
-uv run python scripts/label_sample.py
-```
-
-This saves `data/labels/jev_sample.csv`, prints how often Jev and the rules agree, and writes `data/labels/review.csv`, 50 posts where they disagree to check.
-
-Jev labels for every post are in `data/labels/jev_all.csv`. To relabel them (about 30 minutes, resumes if stopped):
+Role, seniority and AI type for every post come from Jev, an LLM classifier. The labels are committed in `data/labels/jev_all.csv`, so you don't need to rerun this. To relabel, put `JEV_API_KEY` and `JEV_MODEL` in a `.env` file and run:
 
 ```bash
 uv run python scripts/label_all.py
 ```
 
-## Role shares over time
+It takes about 30 minutes and picks up where it left off.
+
+`scripts/label_sample.py` compares Jev to simple keyword rules (`src/hiring_trends/features.py`) on 400 posts. We used it to decide to go with Jev.
+
+## Shares by year
 
 ```bash
-uv run python scripts/role_shares.py
+uv run python scripts/job_shares.py
 ```
 
-This joins the Jev role labels to the job posts, drops posts Jev marked as not a job post, and writes `data/processed/role_shares.csv` with the share of each role by year and the post count. 2026 is a partial year.
+This drops posts Jev marked as not a job post and writes the share of posts by year for each role, seniority level and AI type to `data/processed/role_shares.csv`, `seniority_shares.csv` and `ai_type_shares.csv`. 2026 is a partial year.
 
-To see how posts use AI over time:
-
-```bash
-uv run python scripts/ai_type_shares.py
-```
-
-This does the same join and writes `data/processed/ai_type_shares.csv` with the share of posts by year that build AI, use AI tools, only mention an AI product, or none.
-
-## Hacker News talk counts
+## Hacker News talk
 
 ```bash
 uv run python scripts/collect_hn_talk.py
-```
-
-This counts Hacker News comments each month that match a few search terms (LLM, replace programmers, junior developers, vibe coding, layoffs), plus the number of new Hacker News items that month (from item IDs) so we can use shares. It saves `data/raw/hn/talk_counts.csv` and skips months already saved. It takes about 20 minutes. The terms are in `TALK_TERMS` in `src/hiring_trends/hn.py`. The counts come from Algolia search, so they're close but not exact. 2026-11 is a partial month.
-
-Then turn the counts into rates by year:
-
-```bash
 uv run python scripts/talk_shares.py
 ```
 
-This writes `data/processed/talk_shares.csv` with matching comments per 100,000 Hacker News items for each term by year, so it lines up with `role_shares.csv`. 2011 starts in April and 2026 is a partial year.
+The first counts Hacker News comments each month that mention a few terms (LLM, replace programmers, junior developers, vibe coding, layoffs) and saves them to `data/raw/hn/talk_counts.csv`. It runs through last month, takes about 20 minutes and skips months it already has. The terms are `TALK_TERMS` in `src/hiring_trends/hn.py`. Counts come from Algolia search, so they're close but not exact.
+
+The second writes `data/processed/talk_shares.csv` with comments per 100,000 Hacker News items for each term by year. 2011 starts in April.
 
 ## Layout
 
-- `src/hiring_trends/`: the package, with one module per data source (`hn.py` for Hacker News), plus `features.py` for the text flags
-- `scripts/`: scripts that run the package functions
+- `src/hiring_trends/`: `hn.py` for Hacker News, `jev.py` for the labels, `analysis.py` for the summary tables, `features.py` for the keyword rules
+- `scripts/`: one script per step

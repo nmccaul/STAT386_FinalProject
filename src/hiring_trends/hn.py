@@ -1,4 +1,4 @@
-"""Hacker News "Who is hiring?" threads from the Algolia API."""
+"""Hacker News job posts and comment counts from the Algolia API."""
 
 import json
 import time
@@ -11,6 +11,7 @@ from hiring_trends import features
 
 API_URL = "https://hn.algolia.com/api/v1"
 RAW_DIR = Path("data/raw/hn")
+JOBS_CSV = Path("data/processed/hn_jobs.csv")
 
 
 def get_json(url, params=None, tries=5):
@@ -69,8 +70,6 @@ def jobs_table():
                 "company": header.split("|")[0].strip() if "|" in header else None,
                 "header": header,
                 "remote": features.mentions(header, r"\bremote\b"),
-                "seniority": features.seniority(header),
-                "mentions_ai": features.mentions(text, features.AI_PATTERN),
                 "text": text,
             })
     return pd.DataFrame(rows).drop_duplicates(subset=["month", "text"])
@@ -87,7 +86,10 @@ def last_item_before(t):
     return int(data["hits"][0]["objectID"])
 
 
-def comment_count(query, start, end):
+def comment_count(term, start, end):
+    # Quotes make multi-word terms match as a phrase. Single words stay
+    # unquoted so LLM also matches LLMs.
+    query = f'"{term}"' if " " in term else term
     data = get_json(
         f"{API_URL}/search_by_date",
         params={
@@ -95,6 +97,7 @@ def comment_count(query, start, end):
             "tags": "comment",
             "hitsPerPage": 0,
             "typoTolerance": "false",
+            "advancedSyntax": "true",
             "numericFilters": f"created_at_i>={int(start.timestamp())},created_at_i<{int(end.timestamp())}",
         },
     )
@@ -102,16 +105,17 @@ def comment_count(query, start, end):
 
 
 def talk_counts():
-    # Algolia's total for an empty query is a rough estimate, so the monthly
-    # total is the jump in item IDs (stories and comments) instead.
+    # Algolia only estimates the total for an empty query, so we use the jump
+    # in item IDs (stories and comments) as the monthly total.
     path = RAW_DIR / "talk_counts.csv"
     done = pd.read_csv(path) if path.exists() else pd.DataFrame(columns=["month"])
-    months = pd.date_range("2011-04-01", pd.Timestamp.today().to_period("M").to_timestamp(), freq="MS")
+    this_month = pd.Timestamp.today().to_period("M").to_timestamp()
+    months = pd.date_range("2011-04-01", this_month, freq="MS", inclusive="left")
     for start in months:
         month = start.strftime("%Y-%m")
         if month in done["month"].values:
             continue
-        end = min(start + pd.offsets.MonthBegin(), pd.Timestamp.today())
+        end = start + pd.offsets.MonthBegin()
         row = {"month": month, "hn_items": last_item_before(end) - last_item_before(start)}
         for term in TALK_TERMS:
             row[term] = comment_count(term, start, end)

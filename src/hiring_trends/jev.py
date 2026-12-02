@@ -2,6 +2,7 @@
 
 import os
 import time
+from pathlib import Path
 
 import requests
 from dotenv import load_dotenv
@@ -9,6 +10,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 JEV_URL = "https://api.typesafe.ai/v1/systemone"
+LABELS_CSV = Path("data/labels/jev_all.csv")
 MAX_CHARS = 4000
 
 ROLES = {

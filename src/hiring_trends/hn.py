@@ -75,7 +75,16 @@ def jobs_table():
     return pd.DataFrame(rows).drop_duplicates(subset=["month", "text"])
 
 
-TALK_TERMS = ["LLM", "replace programmers", "junior developers", "vibe coding", "layoffs"]
+# Quotes match an exact word or phrase. Unquoted words can be anywhere in the
+# comment, and the last one also matches longer words (junior matches juniors).
+TALK_QUERIES = {
+    "ai": '"AI"',
+    "ai_junior": "AI junior",
+    "ai_replace_developers": "AI replace developers",
+    "vibe_coding": '"vibe coding"',
+    "ai_engineer": '"AI engineer"',
+    "layoffs": "layoffs",
+}
 
 
 def last_item_before(t):
@@ -86,10 +95,7 @@ def last_item_before(t):
     return int(data["hits"][0]["objectID"])
 
 
-def comment_count(term, start, end):
-    # Quotes make multi-word terms match as a phrase. Single words stay
-    # unquoted so LLM also matches LLMs.
-    query = f'"{term}"' if " " in term else term
+def comment_count(query, start, end):
     data = get_json(
         f"{API_URL}/search_by_date",
         params={
@@ -101,6 +107,10 @@ def comment_count(term, start, end):
             "numericFilters": f"created_at_i>={int(start.timestamp())},created_at_i<{int(end.timestamp())}",
         },
     )
+    # Algolia only estimates the count when there are too many hits, so split the window.
+    if not data["exhaustiveNbHits"]:
+        mid = start + (end - start) / 2
+        return comment_count(query, start, mid) + comment_count(query, mid, end)
     return data["nbHits"]
 
 
@@ -117,8 +127,8 @@ def talk_counts():
             continue
         end = start + pd.offsets.MonthBegin()
         row = {"month": month, "hn_items": last_item_before(end) - last_item_before(start)}
-        for term in TALK_TERMS:
-            row[term] = comment_count(term, start, end)
+        for name, query in TALK_QUERIES.items():
+            row[name] = comment_count(query, start, end)
         pd.DataFrame([row]).to_csv(path, mode="a", header=not path.exists(), index=False)
         print(row, flush=True)
     return pd.read_csv(path)

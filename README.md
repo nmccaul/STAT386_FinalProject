@@ -50,9 +50,9 @@ uv run python scripts/collect_hn_talk.py
 uv run python scripts/talk_shares.py
 ```
 
-The first counts Hacker News comments each month that mention a few terms (LLM, replace programmers, junior developers, vibe coding, layoffs) and saves them to `data/raw/hn/talk_counts.csv`. It runs through last month, takes about 20 minutes and skips months it already has. The terms are `TALK_TERMS` in `src/hiring_trends/hn.py`. Counts come from Algolia search, so they're close but not exact.
+The first counts Hacker News comments each month for a few searches and saves them to `data/raw/hn/talk_counts.csv`. Each search lines up with a claim we compare to the job posts: AI in general, AI and juniors, AI replacing developers, vibe coding, AI engineers, and layoffs. The searches are `TALK_QUERIES` in `src/hiring_trends/hn.py`. It runs through last month, takes about 30 minutes and skips months it already has. Counts come from Algolia search, so they're close but not exact.
 
-The second writes `data/processed/talk_shares.csv` with comments per 100,000 Hacker News items for each term by year. 2011 starts in April.
+The second writes `data/processed/talk_shares.csv` with comments per 100,000 Hacker News items for each search by year. 2011 starts in April.
 
 ## Layout
 

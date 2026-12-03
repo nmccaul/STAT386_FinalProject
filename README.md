@@ -43,6 +43,14 @@ uv run python scripts/job_shares.py
 
 This drops posts Jev marked as not a job post and writes the share of posts by year for each role, seniority level and AI type to `data/processed/role_shares.csv`, `seniority_shares.csv` and `ai_type_shares.csv`. 2026 is a partial year.
 
+## Role changes
+
+```bash
+uv run python scripts/plot_role_change.py
+```
+
+This compares each role's share of posts in 2023–26 to 2017–22, so 1 means the role moved with the market. It writes `data/processed/role_change.csv` with 95% confidence intervals and saves the chart to `figures/role_change.png`.
+
 ## Hacker News talk
 
 ```bash

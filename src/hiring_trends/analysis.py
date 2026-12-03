@@ -1,5 +1,6 @@
 """Summary tables built from the Jev labels."""
 
+import numpy as np
 import pandas as pd
 
 from hiring_trends import hn, jev
@@ -18,3 +19,21 @@ def shares_by_year(df, col):
     shares = pd.crosstab(df["year"], df[col], normalize="index").round(3)
     shares.insert(0, "posts", df.groupby("year").size())
     return shares
+
+
+def role_change(df, before=(2017, 2022), after=(2023, 2026)):
+    # Each role's share after over its share before, so 1 means it moved with
+    # the market. The 95% CI uses the standard error of a log ratio of proportions.
+    df = df.assign(period=pd.cut(df["year"], [before[0] - 1, before[1], after[1]], labels=["before", "after"]))
+    counts = pd.crosstab(df["jev_role"], df["period"])
+    totals = counts.sum()
+    ratio = (counts["after"] / totals["after"]) / (counts["before"] / totals["before"])
+    se = np.sqrt(1 / counts["after"] - 1 / totals["after"] + 1 / counts["before"] - 1 / totals["before"])
+    out = pd.DataFrame({
+        "before": counts["before"],
+        "after": counts["after"],
+        "ratio": ratio,
+        "low": ratio * np.exp(-1.96 * se),
+        "high": ratio * np.exp(1.96 * se),
+    })
+    return out.sort_values("ratio").round(3)

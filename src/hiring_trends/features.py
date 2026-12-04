@@ -41,7 +41,11 @@ USES_AI_PATTERN = (
 
 
 AMOUNT = r"(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(k)?"
-SALARY_PATTERN = rf"([$£€])\s*{AMOUNT}(?:\s*(?:-|–|—|to)\s*[$£€]?\s*{AMOUNT})?"
+SYMBOLS = {"$": "USD", "£": "GBP", "€": "EUR"}
+CODES = r"USD|CAD|AUD|NZD|SGD|GBP|EUR|CHF|PLN|SEK|DKK|NOK|INR|JPY|MXN|BRL|ILS"
+SALARY_PATTERN = (
+    rf"([$£€])\s*{AMOUNT}(?:\s*(?:-|–|—|to)\s*[$£€]?\s*{AMOUNT})?(?:\s*((?-i:{CODES}))\b)?"
+)
 SALARY_RANGE = (20_000, 1_000_000)
 
 
@@ -81,9 +85,17 @@ def to_number(num, k):
 
 def parse_salary(text):
     for m in re.finditer(SALARY_PATTERN, text, re.IGNORECASE):
-        currency, num1, k1, num2, k2 = m.groups()
+        symbol, num1, k1, num2, k2, code = m.groups()
+        currency = code or SYMBOLS[symbol]
         low = to_number(num1, k1 or (num2 and k2))
         high = to_number(num2, k2) if num2 else low
         if SALARY_RANGE[0] <= low <= high <= SALARY_RANGE[1]:
             return currency, low, high
+    return None
+
+
+def usd_salary(text):
+    salary = parse_salary(text)
+    if salary and salary[0] == "USD":
+        return (salary[1] + salary[2]) / 2
     return None

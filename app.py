@@ -13,31 +13,33 @@ CLAIMS = [
     {
         "title": "AI is killing junior jobs",
         "talk": "ai_junior",
-        "posts_label": "Entry-level share of posts (%)",
-        "story": "People started talking about AI and junior jobs a lot more after 2023. "
-                 "But the share of entry-level posts was already falling before AI coding tools existed, "
-                 "and it hasn't dropped much since.",
+        "posts_label": "Posts hiring anyone entry level (%)",
+        "story": "Hardly anyone talked about AI and junior jobs before 2022, and then it took off. "
+                 "It is also the one claim where more commenters agree than disagree. But the share of posts hiring "
+                 "anyone entry level fell before ChatGPT came out and has stayed flat since 2020.",
     },
     {
         "title": "AI is replacing developers",
         "talk": "ai_replace_developers",
         "posts_label": "Job posts per month",
-        "story": "Talk about AI replacing developers went up after ChatGPT, and job posts did fall around the same time. "
-                 "But posts started falling in 2022 when the hiring boom ended, so AI isn't the only explanation.",
+        "story": "Talk about AI replacing developers grew every year after ChatGPT, but most comments that take "
+                 "a side push back on it. Job posts did fall by about half, but the drop started in 2022 when "
+                 "the hiring boom ended, so AI isn't the only explanation.",
     },
     {
         "title": "Everyone is vibe coding now",
         "talk": "vibe_coding",
-        "posts_label": "Posts asking for AI tools (%)",
-        "story": "Vibe coding talk only shows up in 2025. Posts asking people to use AI tools were already growing "
-                 "and are still climbing, so this one holds up.",
+        "posts_label": "Posts asking for AI coding tools (%)",
+        "story": "Vibe coding went from nothing to the biggest topic here in 2025, though about twice as many "
+                 "comments argue against it as for it. Posts asking candidates to use AI coding tools are "
+                 "new too. Almost none did before 2025, and about 1 in 10 do now.",
     },
     {
         "title": "AI engineer is the new hot job",
         "talk": "ai_engineer",
         "posts_label": "AI engineer share of posts (%)",
-        "story": "AI engineer went from almost no posts to one of the bigger roles in a few years. "
-                 "Talk about AI engineers on HN grew much less than the posts did.",
+        "story": "This is the opposite of the other claims. Once job ads are taken out, there isn't much talk "
+                 "about AI engineers at all, but the posts grew a lot, from under half a percent to about 7%.",
     },
 ]
 
@@ -67,7 +69,7 @@ def posts_measure(posts, talk_col):
     if talk_col == "ai_replace_developers":
         return analysis.posts_per_month(posts)
     if talk_col == "vibe_coding":
-        return (posts["jev_ai_type"] == "uses AI").groupby(posts["year"]).mean() * 100
+        return analysis.ai_tools_share(posts) * 100
     return (posts["jev_role"] == "AI engineer").groupby(posts["year"]).mean() * 100
 
 
@@ -80,12 +82,12 @@ with st.sidebar:
         "Roles", sorted(posts["jev_role"].unique()),
         default=["AI engineer", "ML engineer", "data scientist", "frontend", "mobile"],
     )
-    levels = st.multiselect("Levels", sorted(posts["jev_seniority"].unique()))
+    levels = st.multiselect("Main level of the job", sorted(posts["main_level"].unique()))
 
 posts = posts[posts["year"].between(*years)]
 talk = talk.loc[years[0]:years[1]]
 if levels:
-    posts = posts[posts["jev_seniority"].isin(levels)]
+    posts = posts[posts["main_level"].isin(levels)]
 
 st.title("What AI is doing to tech jobs")
 st.write(

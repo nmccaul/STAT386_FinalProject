@@ -95,7 +95,7 @@ It writes `data/processed/salary_by_ai_type.csv`, `data/processed/salary_by_plac
 uv run python scripts/salary_by_group.py
 ```
 
-Checks whether jobs that build AI pay more only because they're more senior. For 2023–26 it compares the median salary of jobs that build AI and jobs with no AI within each level and role, keeping groups with at least 20 salaries on both sides. It writes `data/processed/salary_by_group.csv` and `figures/salary_by_group.png`.
+Checks whether jobs that build AI pay more only because they're more senior, a different role or in a pricier place. For 2023–26 it compares the median salary in 2026 dollars of jobs that build AI and jobs with no AI within each level, role and place, keeping groups with at least 20 salaries on both sides. Building AI still pays a bit more in every group, but the gap is smaller than the overall one, and it only checks one of these at a time. It writes `data/processed/salary_by_group.csv` and `figures/salary_by_group.png`.
 
 ## Hacker News talk
 

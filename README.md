@@ -91,7 +91,7 @@ Both start in 2015. Before that, many posts say "full time and interns" and Jev 
 uv run streamlit run app.py
 ```
 
-Opens an interactive dashboard in your browser. You can filter by year, role, level and AI type and see role shares, the claims vs posts charts, salaries and the posts themselves. It reads the small committed files in `data/app/`, so it works from a fresh clone. To rebuild those files after changing the labels or talk counts, run `uv run python scripts/build_app_data.py`.
+Opens an interactive dashboard in your browser. You can filter by year, role, level and AI type and see role changes, the claims vs posts charts and salaries. It reads the small committed files in `data/app/`, so it works from a fresh clone. To rebuild those files after changing the labels or talk counts, run `uv run python scripts/build_app_data.py`.
 
 ## Layout
 

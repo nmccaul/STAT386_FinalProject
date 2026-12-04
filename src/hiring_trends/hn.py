@@ -1,7 +1,6 @@
 """Collect Hacker News job posts and comment counts from the Algolia API."""
 
 import json
-import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -16,15 +15,8 @@ RAW_DIR = Path("data/raw/hn")
 JOBS_CSV = Path("data/processed/hn_jobs.csv")
 
 
-requests_made = 0
-count_lock = threading.Lock()
-
-
 def get_json(url, params=None, tries=10):
-    global requests_made
     for i in range(tries):
-        with count_lock:
-            requests_made += 1
         try:
             resp = requests.get(url, params=params, timeout=30)
             resp.raise_for_status()
@@ -245,5 +237,4 @@ def talk_counts(path=RAW_DIR / "talk_counts.csv", workers=8):
         for row in pool.map(lambda start: month_counts(start, job_threads), todo):
             pd.DataFrame([row]).to_csv(path, mode="a", header=not path.exists(), index=False)
             print(row, flush=True)
-    print(f"{requests_made} requests to Algolia")
     return pd.read_csv(path)

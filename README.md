@@ -71,6 +71,14 @@ uv run python scripts/plot_salary_ai_type.py
 
 Compares the median posted USD salary for each AI type in 2017–22 and 2023–26, with 95% bootstrap confidence intervals. Groups with fewer than 20 salaries are left out, which drops "uses AI" before 2023. It writes `data/processed/salary_by_ai_type.csv` and `figures/salary_by_ai_type.png`.
 
+## Salary by level and role
+
+```bash
+uv run python scripts/salary_by_group.py
+```
+
+Checks whether jobs that build AI pay more only because they're more senior. For 2023–26 it compares the median salary of jobs that build AI and jobs with no AI within each level and role, keeping groups with at least 20 salaries on both sides. It writes `data/processed/salary_by_group.csv` and `figures/salary_by_group.png`.
+
 ## Hacker News talk
 
 ```bash

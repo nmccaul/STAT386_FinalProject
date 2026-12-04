@@ -1,0 +1,15 @@
+---
+title: "Tutorial"
+subtitle: "Find which tech roles grew after ChatGPT"
+---
+
+> **TODO:** this page is a plan. The code will run when the site is built, so the results below will come from the package itself.
+
+## Planned steps
+
+1. **Install.** Clone the repository and run `uv sync`.
+2. **Load the posts.** Read the committed job posts and labels from `data/`, so no API keys are needed.
+3. **Shares by year.** Use the package to get each role's share of posts by year and look at the table.
+4. **Role change.** Compare each role's share in 2023–26 to 2017–22, with intervals from resampling companies.
+5. **Plot it.** Make a chart of the result and explain what it shows.
+6. **Try your own.** Pull a salary out of a sample post with the salary parser.

@@ -1,0 +1,32 @@
+project:
+  type: website
+  output-dir: ../docs
+
+website:
+  title: "AI and Tech Hiring"
+  site-url: "https://nmccaul.github.io/STAT386_FinalProject/"
+  repo-url: "https://github.com/nmccaul/STAT386_FinalProject"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: report.qmd
+        text: Report
+      - href: package.qmd
+        text: Package
+      - href: tutorial.qmd
+        text: Tutorial
+      - href: data.qmd
+        text: Data
+    right:
+      - icon: github
+        href: https://github.com/nmccaul/STAT386_FinalProject
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+
+execute:
+  echo: false
+  warning: false

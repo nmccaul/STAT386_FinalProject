@@ -1,0 +1,152 @@
+---
+title: "Data"
+subtitle: "Data dictionary and how to rebuild everything"
+---
+
+All the files below are in the [`data/` folder](https://github.com/nmccaul/STAT386_FinalProject/tree/main/data) of the repository. Each one is marked as raw (straight from the source), prepared (cleaned from raw data) or generated (labels or results we made).
+
+## Where the data comes from
+
+| Source | What we got | Collected |
+|---|---|---|
+| [Algolia Hacker News Search API](https://hn.algolia.com/api) | Every "Ask HN: Who is hiring?" thread and its top-level comments, April 2011 to November 2026 (185 threads) | November 16, 2026 |
+| Algolia Hacker News Search API | Monthly counts of comments matching each claim search, and a sample of matching comments | Counts: TODO date of the new pull. Comment sample: December 4, 2026 |
+| Jev ([typesafe.ai](https://typesafe.ai)) | Role, level and AI type for every post | November 18–20, 2026 |
+| OpenAI API | Main level, entry level and AI tool labels for every post, and agree or disagree labels for sampled comments | December 4, 2026 |
+| [BLS CPI-U](https://www.bls.gov/cpi/) | Yearly consumer price index, typed into the code | 2026 value is our estimate |
+
+Everything from Hacker News is public. We don't store usernames.
+
+## Committed files
+
+### `data/app/posts.csv.gz`
+
+Generated. One row per job post, after dropping comments that aren't job posts. About 91,600 rows. The dashboard and report read this file.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `post_id` | integer | Hacker News comment ID. Links to `https://news.ycombinator.com/item?id=<post_id>` |
+| `month` | text (YYYY-MM) | Month of the thread |
+| `year` | integer | Year of the thread |
+| `jev_role` | text | Main role, from Jev (frontend, backend, full stack, mobile, devops/infra, data scientist, data engineer, ML engineer, AI engineer, security, QA/test, designer, product manager, sales/solutions, other) |
+| `jev_seniority` | text | Level from Jev: intern, new grad, junior, mid, senior or unspecified. Picks the most junior level in the post |
+| `jev_ai_type` | text | builds AI, uses AI, AI product only or none |
+| `salary_usd` | number | Yearly salary in US dollars pulled from the text, middle of the range. Blank if none |
+| `salary_2026usd` | number | Same salary in 2026 dollars. Only filled for one post per company, role and year |
+| `location` | text | Place from the first line: SF Bay, NYC, Seattle, remote, other US or outside US. Only filled where `salary_2026usd` is |
+
+### `data/app/role_change.csv`
+
+Generated. One row per role. Compares each role's share of posts in 2023–26 to 2017–22.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `jev_role` | text | Role |
+| `before` | integer | Posts for the role in 2017–22 |
+| `after` | integer | Posts for the role in 2023–26 |
+| `ratio` | number | Share after divided by share before. 1 means it moved with the market |
+| `low`, `high` | number | 95% interval from resampling companies 1,000 times |
+
+### `data/app/talk_counts.csv`
+
+Raw (copied from the Algolia pull). One row per month from April 2011.
+
+> **TODO:** this file is being re-pulled to leave out the job threads. Update the columns below if they change.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `month` | text (YYYY-MM) | Month |
+| `hn_items` | integer | All Hacker News items (stories and comments) that month, from the jump in item IDs |
+| `ai` | integer | Comments that say "AI" |
+| `ai_junior` | integer | Comments matching "AI junior" |
+| `ai_replace_developers` | integer | Comments matching "AI replace developers" |
+| `vibe_coding` | integer | Comments that say "vibe coding" |
+| `ai_engineer` | integer | Comments that say "AI engineer" |
+| `layoffs` | integer | Comments that say "layoffs" |
+
+### `data/labels/jev_all.csv`
+
+Generated. Jev's labels for all 93,454 top-level comments, including the ones that aren't job posts.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `post_id` | integer | Hacker News comment ID |
+| `jev_role` | text | Main role, or "not a job post" |
+| `jev_seniority` | text | Level (see above) |
+| `jev_ai_type` | text | AI type (see above) |
+| `jev_role_conf`, `jev_seniority_conf`, `jev_ai_type_conf` | number (0 to 1) | Jev's confidence in each label |
+
+### `data/labels/openai_labels.csv`
+
+Generated. An OpenAI model's labels for every top-level comment. Join to the posts on `post_id`.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `post_id` | integer | Hacker News comment ID |
+| `main_level` | text | Level the post emphasizes most: intern, new grad, junior, mid, senior or unspecified |
+| `hires_entry_level` | true/false | Hires at least one intern, new grad or junior person |
+| `asks_for_ai_tools` | true/false | Asks candidates to use AI coding tools or says the team is AI-native. Runs a little high |
+
+### `data/labels/jev_sample.csv`
+
+Generated. The 400-post sample (25 per year) we used to compare Jev to keyword rules.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `post_id`, `month`, `year` | | Post ID and date |
+| `company`, `header` | text | Company and first line of the post |
+| `remote` | true/false | First line says remote |
+| `seniority` | text | Level from keyword rules |
+| `mentions_ai` | true/false | Text mentions AI, from keyword rules |
+| `jev_*` | | Jev's labels and confidence, as in `jev_all.csv` |
+| `rule_roles` | text | Roles found by keyword rules, separated by "; " |
+| `rule_ai_type` | text | AI type from keyword rules |
+
+### `data/labels/review.csv`
+
+Generated. 50 sampled posts where Jev and the rules disagreed or Jev wasn't confident, with the full text and blank `my_role`, `my_seniority` and `my_ai_type` columns for hand labels. Other columns match `jev_sample.csv`.
+
+### `data/labels/stance.csv`
+
+Generated. About 1,400 sampled Hacker News comments from 2023 to 2026 that match one of the claims, with an OpenAI model's label for whether the comment agrees.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `comment_id` | integer | Hacker News comment ID |
+| `claim` | text | ai_junior, ai_replace_developers, vibe_coding or ai_engineer |
+| `year` | integer | Year of the comment |
+| `stance` | text | agrees, disagrees, mixed or unsure, analogy or joke, or off topic |
+| `snippet` | text | First 200 characters of the comment |
+
+### `data/labels/stance_check.csv`
+
+Generated. 15 random comments per claim from `stance.csv`, with a link, the full text, the model's `stance` and a blank `our_stance` column for our own label.
+
+## Files that aren't committed
+
+These are too big or easy to rebuild, so they're in `.gitignore`. Run the commands from the project root after `uv sync`.
+
+| File | Kind | How to rebuild |
+|---|---|---|
+| `data/raw/hn/hiring_threads.json` | Raw | `uv run python scripts/collect_hn_jobs.py` |
+| `data/raw/hn/jobs/<thread_id>.json` | Raw, one per thread | Same script. Skips threads it already has |
+| `data/processed/hn_jobs.csv` | Prepared, one row per top-level comment with month, company, first line, remote and text | `uv run python scripts/clean_hn_jobs.py` |
+| `data/raw/hn/talk_counts.csv` | Raw | `uv run python scripts/collect_hn_talk.py` (about 30 minutes) |
+| `data/raw/hn/stance_sample.csv` | Raw comment sample | Made by `scripts/label_stance.py` |
+| `data/processed/role_shares.csv`, `seniority_shares.csv`, `ai_type_shares.csv` | Generated | `uv run python scripts/job_shares.py` |
+| `data/processed/role_change.csv` | Generated | `uv run python scripts/plot_role_change.py` |
+| `data/processed/talk_shares.csv` | Generated | `uv run python scripts/talk_shares.py` |
+| `data/processed/salary_*.csv` | Generated | `scripts/salary_coverage.py`, `plot_salary_ai_type.py`, `salary_by_group.py` |
+| `data/processed/claims_vs_posts.csv` | Generated | `uv run python scripts/plot_claims.py` |
+| `figures/*.png` | Generated | The `plot_*` scripts |
+
+To rebuild the dashboard files in `data/app/`, run `scripts/build_app_data.py` and then `scripts/plot_role_change.py`. The [README](https://github.com/nmccaul/STAT386_FinalProject#readme) walks through every step in order.
+
+## API keys
+
+Collecting the Hacker News data needs no key. Only the labeling steps do. The labels are already committed, so you only need keys to relabel. Put them in a `.env` file in the project root, which is never committed.
+
+| Variable | Used by |
+|---|---|
+| `JEV_API_KEY`, `JEV_MODEL` | `scripts/label_all.py` and `scripts/label_sample.py` (Jev labels) |
+| `OPENAI_API_KEY` | `scripts/label_openai.py` (level and AI tool labels) and `scripts/label_stance.py` (agree or disagree labels) |

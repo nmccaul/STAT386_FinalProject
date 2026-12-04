@@ -1,0 +1,21 @@
+---
+title: "What is AI actually doing to tech jobs?"
+subtitle: "STAT 386 final project by Will Westover and Nathan McCauley"
+toc: false
+---
+
+People say a lot of things about AI and programming jobs. AI is replacing developers. Junior jobs are gone. Everyone vibe codes now. AI engineer is the new hot job.
+
+We wanted to check those claims against what companies actually post. Every month since 2011, Hacker News has a "Who is hiring?" thread where companies leave one comment per job. We collected about 93,000 of those posts, labeled each one with its role, level and how it relates to AI, and pulled salaries out of the text. Then we compared that to how often people on Hacker News talk about each claim and whether they agree with it.
+
+## Explore the project
+
+- **Interactive dashboard** (link coming soon, TODO: add the deployed Streamlit URL): filter by year, role and level and see the charts change.
+- **[Technical report](report.qmd)**: the full write-up, from the data to the answer.
+- **[GitHub repository](https://github.com/nmccaul/STAT386_FinalProject)**: all the code, with setup steps in the README.
+- **[Dataset](https://github.com/nmccaul/STAT386_FinalProject/tree/main/data)**: the job posts and labels we built, and the [data dictionary](data.qmd) that explains every column.
+- **[Package docs](package.qmd)** and **[tutorial](tutorial.qmd)**: how to install and use our `hiring_trends` Python package.
+
+## Short answer
+
+AI has changed what kinds of tech jobs get posted more than how many. AI engineer went from almost nothing to about 7% of posts, and some older roles like frontend and mobile shrank. Posts fell by about half after 2022, but that started when the hiring boom ended. Entry-level posts dropped before ChatGPT came out and have been flat since. Asking candidates to use AI coding tools only showed up in 2025 and 2026. See the [report](report.qmd) for the details and the limits.

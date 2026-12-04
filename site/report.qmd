@@ -1,0 +1,319 @@
+---
+title: "Technical report"
+subtitle: "What is AI actually doing to tech jobs, compared to what people say it's doing?"
+author: "Will Westover and Nathan McCauley"
+---
+
+```{python}
+import altair as alt
+import pandas as pd
+
+BLUE = "#257de0"
+ORANGE = "#f47230"
+GRAY = "#999999"
+CHATGPT = 2022.9
+
+posts = pd.read_csv("../data/app/posts.csv.gz")
+levels = pd.read_csv("../data/labels/openai_labels.csv")
+posts = posts.merge(levels, on="post_id")
+recent = posts[posts["year"] >= 2015]
+
+
+def year_axis():
+    return alt.X("year:Q", title=None, axis=alt.Axis(format="d"))
+
+
+def chatgpt_line():
+    return alt.Chart(pd.DataFrame({"year": [CHATGPT]})).mark_rule(strokeDash=[4, 4], color=GRAY).encode(x="year:Q")
+
+
+def labeled_lines(df, y_title, colors):
+    # One line per series, labeled at its last point.
+    scale = alt.Scale(domain=list(colors), range=list(colors.values()))
+    lines = alt.Chart(df).mark_line(point=True, strokeWidth=2).encode(
+        x=year_axis(),
+        y=alt.Y("value:Q", title=y_title),
+        color=alt.Color("series:N", title=None, scale=scale, legend=alt.Legend(orient="top")),
+        tooltip=["year", "series", alt.Tooltip("value:Q", format=".1f")],
+    )
+    # Push labels apart so they don't overlap when lines end close together.
+    last = df[df["year"] == df["year"].max()].sort_values("value").copy()
+    gap = df["value"].max() * 0.06
+    last["label_y"] = last["value"].cummax()
+    for i in range(1, len(last)):
+        last.iloc[i, last.columns.get_loc("label_y")] = max(last["value"].iloc[i], last["label_y"].iloc[i - 1] + gap)
+    text = alt.Chart(last).mark_text(align="left", dx=6, color="#444444").encode(
+        x="year:Q", y="label_y:Q", text="series:N",
+    )
+    return (lines + text + chatgpt_line()).properties(width=600, height=280)
+```
+
+## The question
+
+There's a lot of talk about what AI is doing to programming jobs. People say AI is replacing developers, that junior jobs are disappearing, that everyone builds software by "vibe coding" now, and that AI engineer is the new hot job. Most of this comes from anecdotes and headlines.
+
+Job posts are a better record of what companies actually do. They show which roles companies hire for, what level they want and what they pay. So our question is: **what is AI actually doing to tech jobs, compared to what people say it's doing?**
+
+This matters to us because we're about to look for jobs in this market, and a lot of students are making choices about what to study based on these claims. If the claims are wrong, people are worrying about the wrong things.
+
+To keep the project small enough to finish, we only use Hacker News. It has both sides in one place: a monthly job thread going back to 2011, and a huge comment section where people argue about AI. We split the question into four parts:
+
+1. Which roles grew and which shrank?
+2. Did entry-level hiring drop, and when?
+3. Do companies ask people to use AI tools, and what does "AI engineer" mean?
+4. Do AI jobs pay more?
+
+For each part, we compare the posts to what people on Hacker News say.
+
+## Data
+
+### Job posts
+
+At the start of every month, a Hacker News account called whoishiring posts "Ask HN: Who is hiring?". Companies reply with one top-level comment per job or per company. **One row in our data is one of those top-level comments.**
+
+We found every thread with the [Algolia Hacker News Search API](https://hn.algolia.com/api), then downloaded each thread with its comments. That gave us 185 monthly threads from April 2011 to November 2026 and about 93,000 posts. We downloaded them on November 16, 2026. The same data is on the [official Hacker News API](https://github.com/HackerNews/API).
+
+For each post we kept the month, the first line (which is usually the company, role and place), whether that line says remote, and the full text. We removed exact duplicate posts within a month.
+
+### Labels for every post
+
+The posts are free text, so we needed a way to turn them into columns. We first tried keyword rules, like looking for "frontend" or "senior". On a sample of 400 posts, the rules were too loose. A post that says "we use React" isn't always a frontend job, and many posts list several roles.
+
+So we used Jev, an LLM classifier from [typesafe.ai](https://typesafe.ai), to label every post with:
+
+- the main **role**, from a list of 15 like frontend, backend, ML engineer and AI engineer, plus "not a job post"
+- the **level**, like intern, junior, senior or unspecified
+- the **AI type**: builds AI, asks people to use AI tools, sells an AI product but the job isn't AI, or no AI
+
+When we looked closer, Jev's level label picked the most junior level in the post. A post saying "senior engineers, also hiring interns" counted as an intern post. To fix that, we asked an OpenAI model three new questions about every post: the main level, whether it hires anyone entry level, and whether it asks candidates to use AI coding tools. We use those for the level and AI tool results.
+
+### Hacker News talk
+
+To measure talk, we counted Hacker News comments each month that match a search for each claim, like "AI junior", "AI replace developers" and "vibe coding". These counts also come from the Algolia API.
+
+A count only shows how much people talk about something, not whether they believe it. So for four claims we took a random sample of about 100 matching comments per year from 2023 to 2026 and had an OpenAI model label each one as agrees, disagrees, mixed, an analogy or joke, or off topic. That's about 1,400 labeled comments.
+
+### Salary
+
+Some posts list pay. We pulled the first yearly salary out of each post with pattern rules that handle things like "$120k - $160k" and "£60,000 to £80,000". The [data page](data.qmd) lists every file and column.
+
+## Preparing the data
+
+These are the choices that matter most for the results.
+
+**Dropping posts that aren't jobs.** About 1,800 top-level comments are replies, questions or people looking for work. Jev marked these and we dropped them, which leaves about 91,600 job posts.
+
+**Starting most charts in 2015.** Before about 2015, a lot of posts said "full time and interns" in their first line. That made the early entry-level numbers look high for a reason that has nothing to do with the job market. We start the level charts in 2015 so the early years don't drive the trend.
+
+**Shares, not counts.** Posts fell a lot after 2022, so raw counts for every role fell too. We look at each role's share of posts instead. For the role changes, we compare each role's share in 2023–26 to its share in 2017–22. A value of 1 means the role moved with the market.
+
+**Companies, not posts, for the intervals.** The same companies post month after month, so posts aren't independent. To get 95% confidence intervals for the role changes, we resampled companies 1,000 times instead of resampling posts. The company is the first part of each post's first line.
+
+**Salary rules.** We skipped amounts next to words like raised, seed, revenue or ARR, since those are funding or sales, not pay. We also skipped amounts under $20,000 or over $1,000,000. A currency code after the number sets the currency, so "$58,000 CAD" isn't counted as US dollars. We only compare US dollar salaries and use the middle of each range. We checked 30 posts by hand and the rules got about 28 right. Most misses were pay in another country written with a plain "$".
+
+**Inflation.** We converted all pay to 2026 dollars using the yearly consumer price index ([CPI-U](https://www.bls.gov/cpi/)) from the Bureau of Labor Statistics. The 2026 value is our own estimate since the year isn't over.
+
+**One post per company, role and year for salary.** Some companies post the same job every month. For salary, each company counts once per role and year so they don't swamp the medians.
+
+**Leaving the job threads out of the talk.** The "Who is hiring?" threads are full of words like "AI engineer", but those are job ads, not people talking. We leave comments in the whoishiring account's threads out of the talk counts and the agree or disagree sample.
+
+## Ethics
+
+Everything we use is public. Anyone can read these posts and comments on Hacker News, and the APIs are free and don't need a login. We don't store usernames. Our tables only have post and comment IDs, the text, and our labels.
+
+The labels come from language models, and they can be wrong. We checked them in a few ways (see below), but some posts are surely mislabeled. We tried to only report patterns big enough that a few percent of bad labels wouldn't change them.
+
+Hacker News is not the whole job market. It leans toward startups, software engineering and the San Francisco Bay Area. So our results describe the kind of companies that post on Hacker News, not all tech hiring.
+
+## Findings
+
+### Posts fell by about half after 2022
+
+```{python}
+per_month = (posts.groupby("year").size() / posts.groupby("year")["month"].nunique()).rename("posts").reset_index()
+bars = alt.Chart(per_month).mark_bar(color=BLUE, cornerRadiusTopLeft=4, cornerRadiusTopRight=4).encode(
+    x=alt.X("year:O", title=None, axis=alt.Axis(labelAngle=0)),
+    y=alt.Y("posts:Q", title="Job posts per month"),
+    tooltip=["year", alt.Tooltip("posts:Q", format=".0f")],
+)
+bars.properties(width=600, height=280)
+```
+
+The thread peaked in 2021 with over 800 job posts a month. By 2023 it was down to about 340, and it has stayed around there. Almost every company posts once per thread, so the drop is mostly fewer companies posting, not companies posting less.
+
+The drop lines up with ChatGPT, but it also lines up with the end of the 2021 hiring boom. Posts were already falling in 2022 before ChatGPT came out in November. We can't separate those causes with this data.
+
+### What changed is which jobs get posted
+
+```{python}
+change = pd.read_csv("../data/app/role_change.csv").rename(columns={"jev_role": "role"})
+order = change.sort_values("ratio")["role"].tolist()
+x = alt.X("ratio:Q", scale=alt.Scale(type="log", domain=[0.3, 25]), axis=alt.Axis(values=[0.5, 1, 2, 5, 10, 20]), title="Share of posts in 2023–26 vs 2017–22 (log scale, 1 = same)")
+y = alt.Y("role:N", sort=order, title=None)
+bars = alt.Chart(change).mark_rule(color=BLUE, strokeWidth=2).encode(x="low:Q", x2="high:Q", y=y)
+dots = alt.Chart(change).mark_circle(size=80, color=BLUE, opacity=1).encode(
+    x=x, y=y,
+    tooltip=["role", alt.Tooltip("ratio:Q", format=".2f"), alt.Tooltip("low:Q", format=".2f"), alt.Tooltip("high:Q", format=".2f")],
+)
+one = alt.Chart(pd.DataFrame({"ratio": [1]})).mark_rule(color=GRAY).encode(x="ratio:Q")
+(one + bars + dots).properties(width=600, height=380)
+```
+
+Each dot is a role's share of posts after ChatGPT divided by its share before. The lines are 95% intervals from resampling companies.
+
+AI engineer grew far more than anything else. It was under half a percent of posts each year from 2017 to 2022 and about 7% in 2025 and 2026. Because it started so small, the exact multiple changes a lot depending on which years you pick, so the real takeaway is just that it grew a lot. ML engineer also grew. Frontend, mobile, data scientist and backend all shrank as a share of posts. Security, devops and data engineer have intervals that cross 1, so we can't say if they changed.
+
+```{python}
+picked = {"AI engineer": ORANGE, "ML engineer": BLUE, "frontend": GRAY}
+shares = pd.crosstab(recent["year"], recent["jev_role"], normalize="index")[list(picked)] * 100
+shares = shares.reset_index().melt("year", var_name="series", value_name="value")
+labeled_lines(shares, "Share of posts (%)", picked)
+```
+
+### What "AI engineer" means
+
+AI engineer is a new title, so we wanted to know if it's a real kind of job or just a regular software job with a trendy name. We had an LLM read the duties in the AI engineer posts and sort them. About 55 to 65% are mostly AI systems work, like building agents and LLM pipelines. About a third mix AI work with general software work. Only a small share are general software jobs with AI in the title.
+
+So it's mostly a real specialty, but it's often blended with normal software engineering. (We ran this check after the main labels, and its results aren't in the repository yet.)
+
+### Entry-level posts dropped before ChatGPT
+
+```{python}
+lvl = pd.DataFrame({
+    "Hires entry level": recent.groupby("year")["hires_entry_level"].mean() * 100,
+    "Mainly senior": (recent["main_level"] == "senior").groupby(recent["year"]).mean() * 100,
+}).reset_index().melt("year", var_name="series", value_name="value")
+labeled_lines(lvl, "Share of posts (%)", {"Hires entry level": ORANGE, "Mainly senior": BLUE})
+```
+
+In 2015, about 12% of posts hired at least one intern, new grad or junior person. By 2020 that was about 7%, and it has stayed close to 7% since. The drop happened before ChatGPT, and the years after ChatGPT look like 2020 and 2021.
+
+The share of posts that are mainly for senior people rose steadily the whole time, from about a third to almost two thirds. Part of that is that more posts state a level now, but the steady climb started long before AI tools.
+
+### Asking for AI tools is new
+
+```{python}
+tools = (recent[recent["year"] >= 2020].groupby("year")["asks_for_ai_tools"].mean() * 100).rename("share").reset_index()
+line = alt.Chart(tools).mark_line(point=True, color=BLUE, strokeWidth=2).encode(
+    x=year_axis(),
+    y=alt.Y("share:Q", title="Posts asking candidates to use AI tools (%)"),
+    tooltip=["year", alt.Tooltip("share:Q", format=".1f")],
+)
+(line + chatgpt_line()).properties(width=600, height=280)
+```
+
+Almost no posts asked candidates to use AI coding tools like Copilot or Cursor until 2025. In 2026 it's about 11%. This label runs a bit high, because the model sometimes counts an AI company describing its product as asking for AI tools. Even so, the jump is recent and real.
+
+### What Hacker News says
+
+> **TODO:** talk chart and numbers. The talk counts are being re-pulled right now, leaving out the job threads and measured per 100,000 Hacker News items. Add the chart here once `data/app/talk_counts.csv` is updated, and describe when talk about each claim took off.
+
+```{python}
+stance = pd.read_csv("../data/labels/stance.csv")
+names = {
+    "ai_replace_developers": "AI will replace developers",
+    "vibe_coding": "Vibe coding is how people build now",
+    "ai_junior": "AI is hurting junior jobs",
+}
+on_topic = stance[stance["claim"].isin(names) & stance["stance"].isin(["agrees", "mixed or unsure", "disagrees"])]
+counts = pd.crosstab(on_topic["claim"].map(names), on_topic["stance"], normalize="index") * 100
+counts = counts.reset_index().melt("claim", var_name="stance", value_name="share")
+stance_order = ["agrees", "mixed or unsure", "disagrees"]
+counts["order"] = counts["stance"].map(stance_order.index)
+bars = alt.Chart(counts).mark_bar(stroke="white", strokeWidth=2).encode(
+    x=alt.X("share:Q", title="Share of comments that take up the claim (%)", stack="normalize", axis=alt.Axis(format="%")),
+    y=alt.Y("claim:N", title=None, sort=list(names.values())),
+    color=alt.Color("stance:N", title=None, sort=stance_order,
+                    scale=alt.Scale(domain=stance_order, range=[BLUE, "#cccccc", ORANGE]), legend=alt.Legend(orient="top")),
+    order="order:Q",
+    tooltip=["claim", "stance", alt.Tooltip("share:Q", format=".0f")],
+)
+bars.properties(width=480, height=160)
+```
+
+Talking about a claim isn't the same as believing it. Among comments that actually take up the claim (leaving out jokes, analogies and off-topic matches), people disagree that AI will replace developers or that vibe coding is how people build now by almost 2 to 1.
+
+The junior jobs claim is different. People lean toward agreeing with it. But the posts don't really back it up. The entry-level share fell before ChatGPT and has been flat since 2020. So the claim people believe most is the one the posts support least, at least for the companies that post on Hacker News.
+
+Most comments that mention "AI engineer" aren't about the job at all. They're off topic or jokes, so we left that claim off this chart.
+
+### Does AI pay more?
+
+```{python}
+paid = posts[posts["salary_2026usd"].notna() & (posts["year"] >= 2015)]
+by_year = paid.groupby("year")["salary_2026usd"]
+median = (by_year.median()[by_year.size() >= 20] / 1000).rename("salary").reset_index()
+line = alt.Chart(median).mark_line(point=True, color=BLUE, strokeWidth=2).encode(
+    x=year_axis(),
+    y=alt.Y("salary:Q", title="Median salary (thousands of 2026 dollars)", scale=alt.Scale(zero=False)),
+    tooltip=["year", alt.Tooltip("salary:Q", format=".0f")],
+)
+(line + chatgpt_line()).properties(width=600, height=280)
+```
+
+After adjusting for inflation, the median posted salary rose from about $155,000 in 2017 to about $185,000 in 2026. In today's dollars that's a modest raise. Much of the rise you'd see without adjusting is just inflation.
+
+There's another catch. Before about 2021, only a few percent of posts listed pay. After pay transparency laws in places like Colorado, New York and California, that went up to about a quarter. The posts that list pay now are also more often senior. So some of the rise is a change in which posts list pay, not a real raise.
+
+Since 2023, jobs that build AI pay about 9% more than jobs with no AI. But AI jobs are much more often in San Francisco, where pay is higher. When we compare jobs in the same place, the gap shrinks to about 4 to 8%. AI jobs pay a bit more, but not by much.
+
+## The answer
+
+So what is AI actually doing to tech jobs? Based on Hacker News posts, it's mostly changing the mix of jobs, not wiping them out.
+
+- **AI engineer is a real new job.** It grew from almost nothing to about 7% of posts, and most of those posts are real AI systems work.
+- **Fewer posts, but not clearly because of AI.** Posts fell by about half, but the drop started with the end of the 2021 hiring boom.
+- **Entry-level posts dropped before AI tools.** The share fell from 2015 to 2020 and has been flat since. This is the claim people on Hacker News believe most, and the posts don't support it.
+- **AI tool use is only starting to show up in posts.** It went from almost nothing to about 1 in 10 posts in 2026.
+- **AI jobs pay a little more.** The gap is small once you compare jobs in the same place.
+
+## Limitations
+
+- Hacker News leans toward startups and San Francisco. Big companies, non-software jobs and most of the country aren't well covered.
+- Every label comes from a language model. We checked samples, but some labels are wrong, and the AI tools label runs high.
+- Our results are associations. Hiring slowed for many reasons at the same time AI took off, and we can't separate them.
+- A post isn't a hire. One post can be for many jobs or none.
+- Few posts listed pay before about 2021, so early salary numbers are noisy, and the posts that list pay aren't a random sample.
+- 2026 is a partial year.
+- The talk counts come from Algolia search, which matches words, not meaning. That's why we added the agree or disagree labels.
+
+## Next steps
+
+- Compare to a broader source, like H-1B wage filings or job boards such as Greenhouse, to see if the same patterns show up outside Hacker News.
+- Hand label a bigger random sample of posts to measure how often the labels are wrong.
+- Look at what skills AI engineer posts ask for, and how that changes over time.
+- Track the AI tools share through 2027, since it only just started.
+
+## How we checked our work
+
+- We compared Jev's labels to keyword rules on a sample of 400 posts and read the posts where they disagreed. That's how we decided to use Jev.
+- We noticed the level problem by reading posts, and relabeled level with a second model.
+- We checked the salary rules on 30 posts by hand.
+- We spot-checked the agree or disagree labels on a few comments by hand, and they mostly matched us.
+
+> **DRAFT, Will and Nathan to confirm:** this list should match what we actually checked. The hand-label columns in `data/labels/review.csv` and `data/labels/stance_check.csv` are still blank.
+
+## Member contributions
+
+> **DRAFT, Will and Nathan to confirm.**
+
+**Will Westover** led the Hacker News data: collecting the job threads and comment counts, labeling the posts and comments, the role change and claims analysis, and the dashboard.
+
+**Nathan McCauley** led the salary analysis, including the salary rules, inflation adjustment and comparisons by place, level and role, and deployed the Streamlit app.
+
+We reviewed each other's code through pull requests on GitHub and worked on the report and website together.
+
+## AI assistance
+
+> **DRAFT, Will and Nathan to confirm.**
+
+We used Claude Code to help write and review code and analysis, and to help draft this website. We read and ran the code ourselves and checked the numbers in the report against the data.
+
+Language models are also part of our method. Jev labeled the role, level and AI type of every post. An OpenAI model labeled the main level, entry-level hiring and AI tool use of every post, and whether sampled comments agree with each claim. We checked samples of these labels by hand as described above.
+
+## Sources
+
+- Hacker News "Who is hiring?" threads and comments, through the [Algolia Hacker News Search API](https://hn.algolia.com/api) and the [official Hacker News API](https://github.com/HackerNews/API). Job threads downloaded November 16, 2026.
+- U.S. Bureau of Labor Statistics, [Consumer Price Index for All Urban Consumers (CPI-U)](https://www.bls.gov/cpi/), yearly averages.
+- [Jev](https://typesafe.ai) by typesafe.ai, for the role, level and AI type labels.
+- [OpenAI API](https://platform.openai.com/docs), for the level, AI tool and agree or disagree labels.

@@ -35,6 +35,14 @@ It takes about 30 minutes and picks up where it left off.
 
 `scripts/label_sample.py` compares Jev to simple keyword rules (`src/hiring_trends/features.py`) on 400 posts. We used it to decide to go with Jev.
 
+Jev's seniority label picks the most junior level a post mentions, so "senior engineers, also hiring interns" counted as intern. To fix that we asked an OpenAI model three new questions about every post: the main level, whether it hires anyone entry level, and whether it asks candidates to use AI coding tools. Those labels are in `data/labels/openai_labels.csv`. To rerun, put `OPENAI_API_KEY` in `.env` and run:
+
+```bash
+uv run python scripts/label_openai.py
+```
+
+It takes about 10 minutes. The AI tools label also catches some AI companies describing their product, so it runs a little high.
+
 ## Shares by year
 
 ```bash

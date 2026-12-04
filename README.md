@@ -70,6 +70,8 @@ The first downloads every open job from the company boards in `data/greenhouse_c
 
 Some jobs list a different salary range for each city. We take the first one, which is often the highest-paid city, so Greenhouse salaries lean a little high.
 
+Jev labels each Greenhouse job with the same role, level and AI questions as the Hacker News posts. The labels are committed in `data/labels/jev_greenhouse.csv`. To redo them, run `uv run python scripts/label_greenhouse.py`. These boards list every job at the company, so jobs outside tech, like legal or recruiting, end up in the "other" role.
+
 ## Hacker News talk
 
 ```bash

@@ -3,7 +3,7 @@
 import numpy as np
 import pandas as pd
 
-from hiring_trends import hn, jev
+from hiring_trends import greenhouse, hn, jev
 
 
 def job_posts():
@@ -13,6 +13,13 @@ def job_posts():
     df = df[df["jev_role"] != "not a job post"]
     df["year"] = df["month"].str[:4].astype(int)
     return df
+
+
+def greenhouse_jobs():
+    jobs = pd.read_csv(greenhouse.SNAPSHOT_CSV)
+    labels = pd.read_csv(jev.GREENHOUSE_LABELS_CSV)
+    df = jobs.merge(labels, on="job_id")
+    return df[df["jev_role"] != "not a job post"]
 
 
 def shares_by_year(df, col):

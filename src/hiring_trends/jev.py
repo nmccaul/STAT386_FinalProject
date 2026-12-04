@@ -11,6 +11,7 @@ load_dotenv()
 
 JEV_URL = "https://api.typesafe.ai/v1/systemone"
 LABELS_CSV = Path("data/labels/jev_all.csv")
+GREENHOUSE_LABELS_CSV = Path("data/labels/jev_greenhouse.csv")
 MAX_CHARS = 4000
 
 ROLES = {

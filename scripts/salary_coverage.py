@@ -12,7 +12,7 @@ def main():
     df = analysis.job_posts().merge(text, on="post_id")
     salary = df["text"].map(features.parse_salary)
     df["has_salary"] = salary.notna()
-    df["usd_mid"] = salary.map(lambda s: (s[1] + s[2]) / 2 if s and s[0] == "$" else None)
+    df["usd_mid"] = salary.map(lambda s: (s[1] + s[2]) / 2 if s and s[0] == "USD" else None)
 
     out = df.groupby("year").agg(
         posts=("post_id", "size"),

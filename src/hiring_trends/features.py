@@ -41,7 +41,11 @@ USES_AI_PATTERN = (
 
 
 AMOUNT = r"(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(k)?"
-SALARY_PATTERN = rf"([$£€])\s*{AMOUNT}(?:\s*(?:-|–|—|to)\s*[$£€]?\s*{AMOUNT})?"
+SYMBOLS = {"$": "USD", "£": "GBP", "€": "EUR"}
+CODES = r"USD|CAD|AUD|NZD|SGD|GBP|EUR|CHF|PLN|SEK|DKK|NOK|INR|JPY|MXN|BRL|ILS"
+SALARY_PATTERN = (
+    rf"([$£€])\s*{AMOUNT}(?:\s*(?:-|–|—|to)\s*[$£€]?\s*{AMOUNT})?(?:\s*((?-i:{CODES}))\b)?"
+)
 # Anything outside this is hourly pay, funding or a typo, not a yearly salary.
 SALARY_RANGE = (20_000, 1_000_000)
 
@@ -83,7 +87,9 @@ def to_number(num, k):
 # First yearly salary in the text as (currency, low, high), or None.
 def parse_salary(text):
     for m in re.finditer(SALARY_PATTERN, text, re.IGNORECASE):
-        currency, num1, k1, num2, k2 = m.groups()
+        symbol, num1, k1, num2, k2, code = m.groups()
+        # A code after the amount wins, so $58,000 CAD is CAD.
+        currency = code or SYMBOLS[symbol]
         # In "$120-160k" the k on the second number applies to both.
         low = to_number(num1, k1 or (num2 and k2))
         high = to_number(num2, k2) if num2 else low

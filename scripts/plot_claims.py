@@ -19,16 +19,15 @@ def main():
     df = df[df["year"] >= START]
     talk = analysis.claim_talk().loc[TALK_START:]
     roles = analysis.shares_by_year(df, "jev_role")
-    ai_types = analysis.shares_by_year(df, "jev_ai_type")
 
     # (title, talk column, posts series, posts label)
     panels = [
         ("AI and junior jobs", "ai_junior", analysis.entry_level_share(df) * 100,
-         "Entry-level share of posts\nthat state a level (%)"),
+         "Posts hiring anyone\nentry level (%)"),
         ("AI replacing developers", "ai_replace_developers", analysis.posts_per_month(df),
          "Job posts per month"),
-        ("Vibe coding", "vibe_coding", ai_types["uses AI"] * 100,
-         "Posts asking for\nAI tool use (%)"),
+        ("Vibe coding", "vibe_coding", analysis.ai_tools_share(df) * 100,
+         "Posts asking for\nAI coding tools (%)"),
         ("AI engineers", "ai_engineer", roles["AI engineer"] * 100,
          "AI engineer share\nof posts (%)"),
     ]

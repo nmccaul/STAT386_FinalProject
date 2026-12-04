@@ -13,6 +13,7 @@ from hiring_trends.hn import fetch_thread, find_hiring_threads, jobs_table, talk
 from hiring_trends.jev import label_post
 from hiring_trends.stance import candidates, label_comment, whoishiring_story_ids
 from hiring_trends.analysis import (
+    ai_tools_share,
     claim_talk,
     company_key,
     entry_level_share,
@@ -51,6 +52,7 @@ __all__ = [
     "shares_by_year",
     "role_change",
     "entry_level_share",
+    "ai_tools_share",
     "posts_per_month",
     "claim_talk",
     "median_ci",

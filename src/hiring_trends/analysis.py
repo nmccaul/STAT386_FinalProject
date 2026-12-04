@@ -1,11 +1,14 @@
 """Load the labeled posts and build the summary tables for the analysis."""
 
 import re
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 from hiring_trends import features, hn, jev
+
+LEVEL_LABELS_CSV = Path("data/labels/openai_labels.csv")
 
 # BLS CPI-U annual averages (US city average, 1982-84 = 100). 2025 is rounded and 2026 is our estimate.
 CPI = {
@@ -44,20 +47,23 @@ def company_key(header):
     return None if key in NOT_COMPANIES else key
 
 
-def job_posts(jobs_csv=hn.JOBS_CSV, labels_csv=jev.LABELS_CSV):
-    """Load job posts joined with their Jev labels.
+def job_posts(jobs_csv=hn.JOBS_CSV, labels_csv=jev.LABELS_CSV, level_labels_csv=LEVEL_LABELS_CSV):
+    """Load job posts joined with their labels.
 
     Args:
         jobs_csv: Cleaned posts from scripts/clean_hn_jobs.py.
         labels_csv: Jev labels from scripts/label_all.py.
+        level_labels_csv: OpenAI labels from scripts/label_openai.py.
 
     Returns:
-        One row per post with month, year, remote, company and the jev_ columns.
+        One row per post with month, year, remote, company, the jev_ columns,
+        main_level, hires_entry_level and asks_for_ai_tools.
         Posts Jev marked "not a job post" are dropped.
     """
     posts = pd.read_csv(jobs_csv, usecols=["post_id", "month", "remote", "header"])
     labels = pd.read_csv(labels_csv)
-    df = posts.merge(labels, on="post_id")
+    levels = pd.read_csv(level_labels_csv)
+    df = posts.merge(labels, on="post_id").merge(levels, on="post_id")
     df = df[df["jev_role"] != "not a job post"]
     df["year"] = df["month"].str[:4].astype(int)
     df["company"] = df["header"].map(company_key)
@@ -125,7 +131,7 @@ def role_change(df, before=(2017, 2022), after=(2023, 2026), reps=1000):
 
 
 def entry_level_share(df):
-    """Share of posts that state a level and hire intern, new grad or junior.
+    """Share of posts each year that hire at least one intern, new grad or junior.
 
     Args:
         df: Posts from job_posts().
@@ -133,9 +139,20 @@ def entry_level_share(df):
     Returns:
         A series of shares indexed by year.
     """
-    stated = df[df["jev_seniority"] != "unspecified"]
-    entry = stated["jev_seniority"].isin(["intern", "new grad", "junior"])
-    return entry.groupby(stated["year"]).mean()
+    return df.groupby("year")["hires_entry_level"].mean()
+
+
+def ai_tools_share(df):
+    """Share of posts each year that ask candidates to use AI coding tools.
+
+    Args:
+        df: Posts from job_posts().
+
+    Returns:
+        A series of shares indexed by year. Runs a little high, since some
+        AI companies describing their product get counted.
+    """
+    return df.groupby("year")["asks_for_ai_tools"].mean()
 
 
 def posts_per_month(df):

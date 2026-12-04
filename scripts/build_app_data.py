@@ -11,7 +11,7 @@ def main():
     text = pd.read_csv(hn.JOBS_CSV, usecols=["post_id", "text"])
     df = analysis.job_posts().merge(text, on="post_id")
     salary = df["text"].map(features.parse_salary)
-    df["salary_usd"] = salary.map(lambda s: (s[1] + s[2]) / 2 if s and s[0] == "$" else None)
+    df["salary_usd"] = salary.map(lambda s: (s[1] + s[2]) / 2 if s and s[0] == "USD" else None)
 
     cols = ["post_id", "month", "year", "jev_role", "jev_seniority", "jev_ai_type", "salary_usd"]
     OUT_DIR.mkdir(parents=True, exist_ok=True)

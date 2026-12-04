@@ -51,6 +51,16 @@ uv run python scripts/plot_role_change.py
 
 This compares each role's share of posts in 2023–26 to 2017–22, so 1 means the role moved with the market. It writes `data/processed/role_change.csv` with 95% confidence intervals and saves the chart to `figures/role_change.png`.
 
+## Salary
+
+```bash
+uv run python scripts/salary_coverage.py
+```
+
+`parse_salary` in `features.py` pulls the first yearly salary out of a post, like `$120k - $160k` or `£60,000 to £80,000`. It needs a currency symbol and skips amounts under 20,000 or over 1,000,000 so hourly rates and funding rounds don't count. The script writes the share of job posts with a salary and the median USD midpoint by year to `data/processed/salary_coverage.csv`.
+
+Run the tests with `uv run pytest`.
+
 ## Hacker News talk
 
 ```bash

@@ -90,6 +90,22 @@ The first counts Hacker News comments each month for a few searches and saves th
 
 The second writes `data/processed/talk_shares.csv` with comments per 100,000 Hacker News items for each search by year. 2011 starts in April.
 
+## Do people agree?
+
+Counting comments shows how much people talk about a claim, not whether they believe it. A lot of the comments that mention AI replacing developers are people pushing back, and many "AI junior" matches just compare an LLM to a junior dev.
+
+So for four claims (AI is hurting junior jobs, AI will replace developers, vibe coding is how people build now, AI engineer is a hot job) we took a random sample of about 100 matching comments per year from 2023 to 2026 and had an OpenAI model label each one: agrees, disagrees, mixed or unsure, analogy or joke, or off topic. Comments in the "Who is hiring?" bot's threads are left out. Vibe coding only starts in 2025, and 2023 has fewer than 100 AI engineer comments.
+
+```bash
+uv run python scripts/label_stance.py
+```
+
+Put `OPENAI_API_KEY` in `.env` first. The labels are committed in `data/labels/stance.csv`, so you don't need to rerun this. Rerunning draws a new sample unless `data/raw/hn/stance_sample.csv` is still there.
+
+What we found: people mostly disagree that AI will replace developers or that vibe coding is the way to build now. The junior jobs claim is the one people tend to agree with. Most "AI engineer" comments aren't about the job at all.
+
+We checked the model by hand on a few comments and it mostly matched us. `data/labels/stance_check.csv` has 15 random comments per claim with a blank column for our own label.
+
 ## Claims vs posts
 
 ```bash
@@ -113,5 +129,5 @@ Opens an interactive dashboard in your browser. It walks through which roles gre
 
 ## Layout
 
-- `src/hiring_trends/`: `hn.py` for Hacker News, `jev.py` for the labels, `analysis.py` for the summary tables, `features.py` for the keyword rules
+- `src/hiring_trends/`: `hn.py` for Hacker News, `jev.py` for the labels, `analysis.py` for the summary tables, `features.py` for the keyword rules, `stance.py` for the agree/disagree labels
 - `scripts/`: one script per step

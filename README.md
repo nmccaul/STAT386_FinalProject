@@ -2,6 +2,8 @@
 
 Nathan McCauley and Will Westover. See `proposal.md` for the plan.
 
+Project website: <https://nmccaul.github.io/STAT386_FinalProject/>
+
 We compare what Hacker News comments say AI is doing to tech jobs with what the monthly "Who is hiring?" posts show. The code is a Python package, `hiring_trends`, in `src/`. The scripts in `scripts/` and the dashboard in `app.py` import it.
 
 ## Install
@@ -181,12 +183,11 @@ Opens an interactive dashboard in your browser. It walks through which roles gre
 
 ## Website
 
-```bash
-cd site
-quarto render
-```
+The site source is in `site/` and builds into `docs/`, which GitHub Pages serves. Run a full render before pushing so `docs/` stays up to date.
 
-The project website is a Quarto site in `site/`. Rendering writes it to `docs/`, which GitHub Pages serves.
+```bash
+uv run quarto render site
+```
 
 ## Layout
 
@@ -197,3 +198,4 @@ The project website is a Quarto site in `site/`. Rendering writes it to `docs/`,
 - `src/hiring_trends/analysis.py`: load the labeled posts and build the summary tables
 - `scripts/`: one script per step
 - `app.py`: the Streamlit dashboard
+- `site/`: the project website (Quarto), built into `docs/`

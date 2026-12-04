@@ -2,17 +2,24 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.7.32">
+<meta name="generator" content="quarto-1.10.18">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="author" content="Will Westover and Nathan McCauley">
 
-<title>Report – AI and Tech Hiring</title>
+<title>Technical report – AI and Tech Hiring</title>
 <style>
-code{white-space: pre-wrap;}
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -23,7 +30,7 @@ ul.task-list li input[type="checkbox"] {
 </style>
 
 
-<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="site_libs/quarto-nav/headroom.min.js"></script>
 <script src="site_libs/clipboard/clipboard.min.js"></script>
 <script src="site_libs/quarto-search/autocomplete.umd.js"></script>
@@ -36,10 +43,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-c1fac2584b48ed01fb6e278e36375074.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-445b8638c3d06994fee0907d791121c4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -67,7 +74,39 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
 
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -104,6 +143,10 @@ ul.task-list li input[type="checkbox"] {
     <a class="nav-link" href="./tutorial.html"> 
 <span class="menu-text">Tutorial</span></a>
   </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./data.html"> 
+<span class="menu-text">Data</span></a>
+  </li>  
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item compact">
@@ -127,11 +170,33 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#question" id="toc-question" class="nav-link active" data-scroll-target="#question">Question</a></li>
-  <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data">Data</a></li>
-  <li><a href="#cleaning-and-labeling" id="toc-cleaning-and-labeling" class="nav-link" data-scroll-target="#cleaning-and-labeling">Cleaning and labeling</a></li>
-  <li><a href="#findings" id="toc-findings" class="nav-link" data-scroll-target="#findings">Findings</a></li>
+  <li><a href="#the-question" id="toc-the-question" class="nav-link active" data-scroll-target="#the-question">The question</a></li>
+  <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data">Data</a>
+  <ul class="collapse">
+  <li><a href="#job-posts" id="toc-job-posts" class="nav-link" data-scroll-target="#job-posts">Job posts</a></li>
+  <li><a href="#labels-for-every-post" id="toc-labels-for-every-post" class="nav-link" data-scroll-target="#labels-for-every-post">Labels for every post</a></li>
+  <li><a href="#hacker-news-talk" id="toc-hacker-news-talk" class="nav-link" data-scroll-target="#hacker-news-talk">Hacker News talk</a></li>
+  <li><a href="#salary" id="toc-salary" class="nav-link" data-scroll-target="#salary">Salary</a></li>
+  </ul></li>
+  <li><a href="#preparing-the-data" id="toc-preparing-the-data" class="nav-link" data-scroll-target="#preparing-the-data">Preparing the data</a></li>
+  <li><a href="#ethics" id="toc-ethics" class="nav-link" data-scroll-target="#ethics">Ethics</a></li>
+  <li><a href="#findings" id="toc-findings" class="nav-link" data-scroll-target="#findings">Findings</a>
+  <ul class="collapse">
+  <li><a href="#posts-fell-by-about-half-after-2022" id="toc-posts-fell-by-about-half-after-2022" class="nav-link" data-scroll-target="#posts-fell-by-about-half-after-2022">Posts fell by about half after 2022</a></li>
+  <li><a href="#what-changed-is-which-jobs-get-posted" id="toc-what-changed-is-which-jobs-get-posted" class="nav-link" data-scroll-target="#what-changed-is-which-jobs-get-posted">What changed is which jobs get posted</a></li>
+  <li><a href="#what-ai-engineer-means" id="toc-what-ai-engineer-means" class="nav-link" data-scroll-target="#what-ai-engineer-means">What “AI engineer” means</a></li>
+  <li><a href="#entry-level-posts-dropped-before-chatgpt" id="toc-entry-level-posts-dropped-before-chatgpt" class="nav-link" data-scroll-target="#entry-level-posts-dropped-before-chatgpt">Entry-level posts dropped before ChatGPT</a></li>
+  <li><a href="#asking-for-ai-tools-is-new" id="toc-asking-for-ai-tools-is-new" class="nav-link" data-scroll-target="#asking-for-ai-tools-is-new">Asking for AI tools is new</a></li>
+  <li><a href="#what-hacker-news-says" id="toc-what-hacker-news-says" class="nav-link" data-scroll-target="#what-hacker-news-says">What Hacker News says</a></li>
+  <li><a href="#does-ai-pay-more" id="toc-does-ai-pay-more" class="nav-link" data-scroll-target="#does-ai-pay-more">Does AI pay more?</a></li>
+  </ul></li>
+  <li><a href="#the-answer" id="toc-the-answer" class="nav-link" data-scroll-target="#the-answer">The answer</a></li>
   <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
+  <li><a href="#next-steps" id="toc-next-steps" class="nav-link" data-scroll-target="#next-steps">Next steps</a></li>
+  <li><a href="#how-we-checked-our-work" id="toc-how-we-checked-our-work" class="nav-link" data-scroll-target="#how-we-checked-our-work">How we checked our work</a></li>
+  <li><a href="#member-contributions" id="toc-member-contributions" class="nav-link" data-scroll-target="#member-contributions">Member contributions</a></li>
+  <li><a href="#ai-assistance" id="toc-ai-assistance" class="nav-link" data-scroll-target="#ai-assistance">AI assistance</a></li>
+  <li><a href="#sources" id="toc-sources" class="nav-link" data-scroll-target="#sources">Sources</a></li>
   </ul>
 </nav>
     </div>
@@ -140,13 +205,20 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Report</h1>
+<h1 class="title">Technical report</h1>
+<p class="subtitle lead">What is AI actually doing to tech jobs, compared to what people say it’s doing?</p>
 </div>
 
 
 
 <div class="quarto-title-meta">
 
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Will Westover and Nathan McCauley </p>
+          </div>
+  </div>
     
   
     
@@ -157,33 +229,744 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="question" class="level2">
-<h2 class="anchored" data-anchor-id="question">Question</h2>
-<p>What is AI actually doing to tech jobs, compared to what people say it’s doing? Job posts are a record of what companies hire for and pay, so we compare the claims people make on Hacker News to the job posts on the same site.</p>
-<p>We ask four questions:</p>
+<section id="the-question" class="level2">
+<h2 class="anchored" data-anchor-id="the-question">The question</h2>
+<p>There’s a lot of talk about what AI is doing to programming jobs. People say AI is replacing developers, that junior jobs are disappearing, that everyone builds software by “vibe coding” now, and that AI engineer is the new hot job. Most of this comes from anecdotes and headlines.</p>
+<p>Job posts are a better record of what companies actually do. They show which roles companies hire for, what level they want and what they pay. So our question is: <strong>what is AI actually doing to tech jobs, compared to what people say it’s doing?</strong></p>
+<p>This matters to us because we’re about to look for jobs in this market, and a lot of students are making choices about what to study based on these claims. If the claims are wrong, people are worrying about the wrong things.</p>
+<p>To keep the project small enough to finish, we only use Hacker News. It has both sides in one place: a monthly job thread going back to 2011, and a huge comment section where people argue about AI. We split the question into four parts:</p>
 <ol type="1">
-<li>Which tech roles are growing or shrinking?</li>
-<li>Do the posts back up what people say about AI and jobs?</li>
-<li>What do companies ask for now?</li>
+<li>Which roles grew and which shrank?</li>
+<li>Did entry-level hiring drop, and when?</li>
+<li>Do companies ask people to use AI tools, and what does “AI engineer” mean?</li>
 <li>Do AI jobs pay more?</li>
 </ol>
+<p>For each part, we compare the posts to what people on Hacker News say.</p>
 </section>
 <section id="data" class="level2">
 <h2 class="anchored" data-anchor-id="data">Data</h2>
-<p>Every month since 2011, Hacker News has posted a “Who is hiring?” thread where companies leave one comment per job. We pulled every thread through the Algolia Hacker News Search API, about 93,000 posts.</p>
-<p>For the talk, we counted Hacker News comments each month that match searches for each claim: AI and junior jobs, AI replacing developers, vibe coding, AI engineers and layoffs.</p>
+<section id="job-posts" class="level3">
+<h3 class="anchored" data-anchor-id="job-posts">Job posts</h3>
+<p>At the start of every month, a Hacker News account called whoishiring posts “Ask HN: Who is hiring?”. Companies reply with one top-level comment per job or per company. <strong>One row in our data is one of those top-level comments.</strong></p>
+<p>We found every thread with the <a href="https://hn.algolia.com/api">Algolia Hacker News Search API</a>, then downloaded each thread with its comments. That gave us 185 monthly threads from April 2011 to November 2026 and about 93,000 posts. We downloaded them on November 16, 2026. The same data is on the <a href="https://github.com/HackerNews/API">official Hacker News API</a>.</p>
+<p>For each post we kept the month, the first line (which is usually the company, role and place), whether that line says remote, and the full text. We removed exact duplicate posts within a month.</p>
 </section>
-<section id="cleaning-and-labeling" class="level2">
-<h2 class="anchored" data-anchor-id="cleaning-and-labeling">Cleaning and labeling</h2>
-<p>Posts are free text, so we used an LLM classifier to label each post’s role, seniority and AI type (builds AI, uses AI, AI product only or none). We first compared it to simple keyword rules on 400 posts, and the rules were too loose for role and seniority. We pulled salaries out of the text with our own parser.</p>
+<section id="labels-for-every-post" class="level3">
+<h3 class="anchored" data-anchor-id="labels-for-every-post">Labels for every post</h3>
+<p>The posts are free text, so we needed a way to turn them into columns. We first tried keyword rules, like looking for “frontend” or “senior”. On a sample of 400 posts, the rules were too loose. A post that says “we use React” isn’t always a frontend job, and many posts list several roles.</p>
+<p>So we used Jev, an LLM classifier from <a href="https://typesafe.ai">typesafe.ai</a>, to label every post with:</p>
+<ul>
+<li>the main <strong>role</strong>, from a list of 15 like frontend, backend, ML engineer and AI engineer, plus “not a job post”</li>
+<li>the <strong>level</strong>, like intern, junior, senior or unspecified</li>
+<li>the <strong>AI type</strong>: builds AI, asks people to use AI tools, sells an AI product but the job isn’t AI, or no AI</li>
+</ul>
+<p>When we looked closer, Jev’s level label picked the most junior level in the post. A post saying “senior engineers, also hiring interns” counted as an intern post. To fix that, we asked an OpenAI model three new questions about every post: the main level, whether it hires anyone entry level, and whether it asks candidates to use AI coding tools. We use those for the level and AI tool results.</p>
+</section>
+<section id="hacker-news-talk" class="level3">
+<h3 class="anchored" data-anchor-id="hacker-news-talk">Hacker News talk</h3>
+<p>To measure talk, we counted Hacker News comments each month that match a search for each claim, like “AI junior”, “AI replace developers” and “vibe coding”. These counts also come from the Algolia API.</p>
+<p>A count only shows how much people talk about something, not whether they believe it. So for four claims we took a random sample of about 100 matching comments per year from 2023 to 2026 and had an OpenAI model label each one as agrees, disagrees, mixed, an analogy or joke, or off topic. That’s about 1,400 labeled comments.</p>
+</section>
+<section id="salary" class="level3">
+<h3 class="anchored" data-anchor-id="salary">Salary</h3>
+<p>Some posts list pay. We pulled the first yearly salary out of each post with pattern rules that handle things like “$120k - $160k” and “£60,000 to £80,000”. The <a href="./data.html">data page</a> lists every file and column.</p>
+</section>
+</section>
+<section id="preparing-the-data" class="level2">
+<h2 class="anchored" data-anchor-id="preparing-the-data">Preparing the data</h2>
+<p>These are the choices that matter most for the results.</p>
+<p><strong>Dropping posts that aren’t jobs.</strong> About 1,800 top-level comments are replies, questions or people looking for work. Jev marked these and we dropped them, which leaves about 91,600 job posts.</p>
+<p><strong>Starting most charts in 2015.</strong> Before about 2015, a lot of posts said “full time and interns” in their first line. That made the early entry-level numbers look high for a reason that has nothing to do with the job market. We start the level charts in 2015 so the early years don’t drive the trend.</p>
+<p><strong>Shares, not counts.</strong> Posts fell a lot after 2022, so raw counts for every role fell too. We look at each role’s share of posts instead. For the role changes, we compare each role’s share in 2023–26 to its share in 2017–22. A value of 1 means the role moved with the market.</p>
+<p><strong>Companies, not posts, for the intervals.</strong> The same companies post month after month, so posts aren’t independent. To get 95% confidence intervals for the role changes, we resampled companies 1,000 times instead of resampling posts. The company is the first part of each post’s first line.</p>
+<p><strong>Salary rules.</strong> We skipped amounts next to words like raised, seed, revenue or ARR, since those are funding or sales, not pay. We also skipped amounts under $20,000 or over $1,000,000. A currency code after the number sets the currency, so “<span class="math inline">\(58,000 CAD" isn't counted as US dollars. We only compare US dollar salaries and use the middle of each range. We checked 30 posts by hand and the rules got about 28 right. Most misses were pay in another country written with a plain "\)</span>”.</p>
+<p><strong>Inflation.</strong> We converted all pay to 2026 dollars using the yearly consumer price index (<a href="https://www.bls.gov/cpi/">CPI-U</a>) from the Bureau of Labor Statistics. The 2026 value is our own estimate since the year isn’t over.</p>
+<p><strong>One post per company, role and year for salary.</strong> Some companies post the same job every month. For salary, each company counts once per role and year so they don’t swamp the medians.</p>
+<p><strong>Leaving the job threads out of the talk.</strong> The “Who is hiring?” threads are full of words like “AI engineer”, but those are job ads, not people talking. We leave comments in the whoishiring account’s threads out of the talk counts and the agree or disagree sample.</p>
+</section>
+<section id="ethics" class="level2">
+<h2 class="anchored" data-anchor-id="ethics">Ethics</h2>
+<p>Everything we use is public. Anyone can read these posts and comments on Hacker News, and the APIs are free and don’t need a login. We don’t store usernames. Our tables only have post and comment IDs, the text, and our labels.</p>
+<p>The labels come from language models, and they can be wrong. We checked them in a few ways (see below), but some posts are surely mislabeled. We tried to only report patterns big enough that a few percent of bad labels wouldn’t change them.</p>
+<p>Hacker News is not the whole job market. It leans toward startups, software engineering and the San Francisco Bay Area. So our results describe the kind of companies that post on Hacker News, not all tech hiring.</p>
 </section>
 <section id="findings" class="level2">
 <h2 class="anchored" data-anchor-id="findings">Findings</h2>
-<p>Coming soon.</p>
+<section id="posts-fell-by-about-half-after-2022" class="level3">
+<h3 class="anchored" data-anchor-id="posts-fell-by-about-half-after-2022">Posts fell by about half after 2022</h3>
+<div id="4b15905b" class="cell" data-execution_count="2">
+<div class="cell-output cell-output-display" data-execution_count="2">
+
+<style>
+  #altair-viz-9567114295534afe8a4685c19478c780.vega-embed {
+    width: 100%;
+    display: flex;
+  }
+
+  #altair-viz-9567114295534afe8a4685c19478c780.vega-embed details,
+  #altair-viz-9567114295534afe8a4685c19478c780.vega-embed details summary {
+    position: relative;
+  }
+</style>
+<div id="altair-viz-9567114295534afe8a4685c19478c780"></div>
+<script type="text/javascript">
+  var VEGA_DEBUG = (typeof VEGA_DEBUG == "undefined") ? {} : VEGA_DEBUG;
+  (function(spec, embedOpt){
+    let outputDiv = document.currentScript.previousElementSibling;
+    if (outputDiv.id !== "altair-viz-9567114295534afe8a4685c19478c780") {
+      outputDiv = document.getElementById("altair-viz-9567114295534afe8a4685c19478c780");
+    }
+
+    const paths = {
+      "vega": "https://cdn.jsdelivr.net/npm/vega@6?noext",
+      "vega-lib": "https://cdn.jsdelivr.net/npm/vega-lib?noext",
+      "vega-lite": "https://cdn.jsdelivr.net/npm/vega-lite@6.4.1?noext",
+      "vega-embed": "https://cdn.jsdelivr.net/npm/vega-embed@7?noext",
+    };
+
+    function maybeLoadScript(lib, version) {
+      var key = `${lib.replace("-", "")}_version`;
+      return (VEGA_DEBUG[key] == version) ?
+        Promise.resolve(paths[lib]) :
+        new Promise(function(resolve, reject) {
+          var s = document.createElement('script');
+          document.getElementsByTagName("head")[0].appendChild(s);
+          s.async = true;
+          s.onload = () => {
+            VEGA_DEBUG[key] = version;
+            return resolve(paths[lib]);
+          };
+          s.onerror = () => reject(`Error loading script: ${paths[lib]}`);
+          s.src = paths[lib];
+        });
+    }
+
+    function showError(err) {
+      outputDiv.innerHTML = `<div class="error" style="color:red;">${err}</div>`;
+      throw err;
+    }
+
+    function displayChart(vegaEmbed) {
+      vegaEmbed(outputDiv, spec, embedOpt)
+        .catch(err => showError(`Javascript Error: ${err.message}<br>This usually means there's a typo in your chart specification. See the javascript console for the full traceback.`));
+    }
+
+    if(typeof define === "function" && define.amd) {
+      requirejs.config({paths});
+      let deps = ["vega-embed"];
+      require(deps, displayChart, err => showError(`Error loading script: ${err.message}`));
+    } else {
+      maybeLoadScript("vega", "6")
+        .then(() => maybeLoadScript("vega-lite", "6.4.1"))
+        .then(() => maybeLoadScript("vega-embed", "7"))
+        .catch(showError)
+        .then(() => displayChart(vegaEmbed));
+    }
+  })({"config": {"view": {"continuousWidth": 300, "continuousHeight": 300}}, "data": {"name": "data-d9259b2b32febc2fb32fce20fabdc6ac"}, "mark": {"type": "bar", "color": "#257de0", "cornerRadiusTopLeft": 4, "cornerRadiusTopRight": 4}, "encoding": {"tooltip": [{"field": "year", "type": "quantitative"}, {"field": "posts", "format": ".0f", "type": "quantitative"}], "x": {"axis": {"labelAngle": 0}, "field": "year", "title": null, "type": "ordinal"}, "y": {"field": "posts", "title": "Job posts per month", "type": "quantitative"}}, "height": 280, "width": 600, "$schema": "https://vega.github.io/schema/vega-lite/v6.4.1.json", "datasets": {"data-d9259b2b32febc2fb32fce20fabdc6ac": [{"year": 2011, "posts": 207.14285714285714}, {"year": 2012, "posts": 209.08333333333334}, {"year": 2013, "posts": 278.5}, {"year": 2014, "posts": 351.0833333333333}, {"year": 2015, "posts": 572.1}, {"year": 2016, "posts": 656.75}, {"year": 2017, "posts": 772.25}, {"year": 2018, "posts": 792.5833333333334}, {"year": 2019, "posts": 694.0}, {"year": 2020, "posts": 581.25}, {"year": 2021, "posts": 842.5}, {"year": 2022, "posts": 619.8333333333334}, {"year": 2023, "posts": 338.4166666666667}, {"year": 2024, "posts": 317.25}, {"year": 2025, "posts": 329.75}, {"year": 2026, "posts": 276.3636363636364}]}}, {"mode": "vega-lite"});
+</script>
+</div>
+</div>
+<p>The thread peaked in 2021 with over 800 job posts a month. By 2023 it was down to about 340, and it has stayed around there. Almost every company posts once per thread, so the drop is mostly fewer companies posting, not companies posting less.</p>
+<p>The drop lines up with ChatGPT, but it also lines up with the end of the 2021 hiring boom. Posts were already falling in 2022 before ChatGPT came out in November. We can’t separate those causes with this data.</p>
+</section>
+<section id="what-changed-is-which-jobs-get-posted" class="level3">
+<h3 class="anchored" data-anchor-id="what-changed-is-which-jobs-get-posted">What changed is which jobs get posted</h3>
+<div id="340da39b" class="cell" data-execution_count="3">
+<div class="cell-output cell-output-display" data-execution_count="3">
+
+<style>
+  #altair-viz-11659ba41a694fcdbff8d91d41c11e02.vega-embed {
+    width: 100%;
+    display: flex;
+  }
+
+  #altair-viz-11659ba41a694fcdbff8d91d41c11e02.vega-embed details,
+  #altair-viz-11659ba41a694fcdbff8d91d41c11e02.vega-embed details summary {
+    position: relative;
+  }
+</style>
+<div id="altair-viz-11659ba41a694fcdbff8d91d41c11e02"></div>
+<script type="text/javascript">
+  var VEGA_DEBUG = (typeof VEGA_DEBUG == "undefined") ? {} : VEGA_DEBUG;
+  (function(spec, embedOpt){
+    let outputDiv = document.currentScript.previousElementSibling;
+    if (outputDiv.id !== "altair-viz-11659ba41a694fcdbff8d91d41c11e02") {
+      outputDiv = document.getElementById("altair-viz-11659ba41a694fcdbff8d91d41c11e02");
+    }
+
+    const paths = {
+      "vega": "https://cdn.jsdelivr.net/npm/vega@6?noext",
+      "vega-lib": "https://cdn.jsdelivr.net/npm/vega-lib?noext",
+      "vega-lite": "https://cdn.jsdelivr.net/npm/vega-lite@6.4.1?noext",
+      "vega-embed": "https://cdn.jsdelivr.net/npm/vega-embed@7?noext",
+    };
+
+    function maybeLoadScript(lib, version) {
+      var key = `${lib.replace("-", "")}_version`;
+      return (VEGA_DEBUG[key] == version) ?
+        Promise.resolve(paths[lib]) :
+        new Promise(function(resolve, reject) {
+          var s = document.createElement('script');
+          document.getElementsByTagName("head")[0].appendChild(s);
+          s.async = true;
+          s.onload = () => {
+            VEGA_DEBUG[key] = version;
+            return resolve(paths[lib]);
+          };
+          s.onerror = () => reject(`Error loading script: ${paths[lib]}`);
+          s.src = paths[lib];
+        });
+    }
+
+    function showError(err) {
+      outputDiv.innerHTML = `<div class="error" style="color:red;">${err}</div>`;
+      throw err;
+    }
+
+    function displayChart(vegaEmbed) {
+      vegaEmbed(outputDiv, spec, embedOpt)
+        .catch(err => showError(`Javascript Error: ${err.message}<br>This usually means there's a typo in your chart specification. See the javascript console for the full traceback.`));
+    }
+
+    if(typeof define === "function" && define.amd) {
+      requirejs.config({paths});
+      let deps = ["vega-embed"];
+      require(deps, displayChart, err => showError(`Error loading script: ${err.message}`));
+    } else {
+      maybeLoadScript("vega", "6")
+        .then(() => maybeLoadScript("vega-lite", "6.4.1"))
+        .then(() => maybeLoadScript("vega-embed", "7"))
+        .catch(showError)
+        .then(() => displayChart(vegaEmbed));
+    }
+  })({"config": {"view": {"continuousWidth": 300, "continuousHeight": 300}}, "layer": [{"data": {"name": "data-1caa4a5a30247b029dbf10d79db790b6"}, "mark": {"type": "rule", "color": "#999999"}, "encoding": {"x": {"field": "ratio", "type": "quantitative"}}}, {"data": {"name": "data-7c7fb4b684cdcaf63b97762f40921f02"}, "mark": {"type": "rule", "color": "#257de0", "strokeWidth": 2}, "encoding": {"x": {"field": "low", "type": "quantitative"}, "x2": {"field": "high"}, "y": {"field": "role", "sort": ["data scientist", "frontend", "mobile", "QA/test", "data engineer", "backend", "designer", "full stack", "devops/infra", "product manager", "other", "security", "sales/solutions", "ML engineer", "AI engineer"], "title": null, "type": "nominal"}}}, {"data": {"name": "data-7c7fb4b684cdcaf63b97762f40921f02"}, "mark": {"type": "circle", "color": "#257de0", "opacity": 1, "size": 80}, "encoding": {"tooltip": [{"field": "role", "type": "nominal"}, {"field": "ratio", "format": ".2f", "type": "quantitative"}, {"field": "low", "format": ".2f", "type": "quantitative"}, {"field": "high", "format": ".2f", "type": "quantitative"}], "x": {"axis": {"values": [0.5, 1, 2, 5, 10, 20]}, "field": "ratio", "scale": {"domain": [0.3, 25], "type": "log"}, "title": "Share of posts in 2023\u201326 vs 2017\u201322 (log scale, 1 = same)", "type": "quantitative"}, "y": {"field": "role", "sort": ["data scientist", "frontend", "mobile", "QA/test", "data engineer", "backend", "designer", "full stack", "devops/infra", "product manager", "other", "security", "sales/solutions", "ML engineer", "AI engineer"], "title": null, "type": "nominal"}}}], "height": 380, "width": 600, "$schema": "https://vega.github.io/schema/vega-lite/v6.4.1.json", "datasets": {"data-1caa4a5a30247b029dbf10d79db790b6": [{"ratio": 1}], "data-7c7fb4b684cdcaf63b97762f40921f02": [{"role": "data scientist", "before": 1120, "after": 160, "ratio": 0.496, "low": 0.389, "high": 0.615}, {"role": "frontend", "before": 5787, "after": 911, "ratio": 0.547, "low": 0.489, "high": 0.606}, {"role": "mobile", "before": 2269, "after": 394, "ratio": 0.603, "low": 0.494, "high": 0.72}, {"role": "QA/test", "before": 391, "after": 91, "ratio": 0.808, "low": 0.549, "high": 1.129}, {"role": "data engineer", "before": 1562, "after": 390, "ratio": 0.867, "low": 0.733, "high": 1.025}, {"role": "backend", "before": 10028, "after": 2560, "ratio": 0.887, "low": 0.817, "high": 0.961}, {"role": "designer", "before": 639, "after": 164, "ratio": 0.891, "low": 0.676, "high": 1.181}, {"role": "full stack", "before": 16997, "after": 4996, "ratio": 1.021, "low": 0.966, "high": 1.08}, {"role": "devops/infra", "before": 4182, "after": 1291, "ratio": 1.072, "low": 0.965, "high": 1.192}, {"role": "product manager", "before": 769, "after": 242, "ratio": 1.093, "low": 0.876, "high": 1.34}, {"role": "other", "before": 4844, "after": 1659, "ratio": 1.19, "low": 1.082, "high": 1.309}, {"role": "security", "before": 873, "after": 303, "ratio": 1.205, "low": 0.898, "high": 1.564}, {"role": "sales/solutions", "before": 865, "after": 410, "ratio": 1.646, "low": 1.363, "high": 1.999}, {"role": "ML engineer", "before": 1106, "after": 574, "ratio": 1.803, "low": 1.502, "high": 2.152}, {"role": "AI engineer", "before": 197, "after": 720, "ratio": 12.694, "low": 9.562, "high": 18.353}]}}, {"mode": "vega-lite"});
+</script>
+</div>
+</div>
+<p>Each dot is a role’s share of posts after ChatGPT divided by its share before. The lines are 95% intervals from resampling companies.</p>
+<p>AI engineer grew far more than anything else. It was under half a percent of posts each year from 2017 to 2022 and about 7% in 2025 and 2026. Because it started so small, the exact multiple changes a lot depending on which years you pick, so the real takeaway is just that it grew a lot. ML engineer also grew. Frontend, mobile, data scientist and backend all shrank as a share of posts. Security, devops and data engineer have intervals that cross 1, so we can’t say if they changed.</p>
+<div id="a879593d" class="cell" data-execution_count="4">
+<div class="cell-output cell-output-display" data-execution_count="4">
+
+<style>
+  #altair-viz-c8f146090cec48859451671f47cbcc0a.vega-embed {
+    width: 100%;
+    display: flex;
+  }
+
+  #altair-viz-c8f146090cec48859451671f47cbcc0a.vega-embed details,
+  #altair-viz-c8f146090cec48859451671f47cbcc0a.vega-embed details summary {
+    position: relative;
+  }
+</style>
+<div id="altair-viz-c8f146090cec48859451671f47cbcc0a"></div>
+<script type="text/javascript">
+  var VEGA_DEBUG = (typeof VEGA_DEBUG == "undefined") ? {} : VEGA_DEBUG;
+  (function(spec, embedOpt){
+    let outputDiv = document.currentScript.previousElementSibling;
+    if (outputDiv.id !== "altair-viz-c8f146090cec48859451671f47cbcc0a") {
+      outputDiv = document.getElementById("altair-viz-c8f146090cec48859451671f47cbcc0a");
+    }
+
+    const paths = {
+      "vega": "https://cdn.jsdelivr.net/npm/vega@6?noext",
+      "vega-lib": "https://cdn.jsdelivr.net/npm/vega-lib?noext",
+      "vega-lite": "https://cdn.jsdelivr.net/npm/vega-lite@6.4.1?noext",
+      "vega-embed": "https://cdn.jsdelivr.net/npm/vega-embed@7?noext",
+    };
+
+    function maybeLoadScript(lib, version) {
+      var key = `${lib.replace("-", "")}_version`;
+      return (VEGA_DEBUG[key] == version) ?
+        Promise.resolve(paths[lib]) :
+        new Promise(function(resolve, reject) {
+          var s = document.createElement('script');
+          document.getElementsByTagName("head")[0].appendChild(s);
+          s.async = true;
+          s.onload = () => {
+            VEGA_DEBUG[key] = version;
+            return resolve(paths[lib]);
+          };
+          s.onerror = () => reject(`Error loading script: ${paths[lib]}`);
+          s.src = paths[lib];
+        });
+    }
+
+    function showError(err) {
+      outputDiv.innerHTML = `<div class="error" style="color:red;">${err}</div>`;
+      throw err;
+    }
+
+    function displayChart(vegaEmbed) {
+      vegaEmbed(outputDiv, spec, embedOpt)
+        .catch(err => showError(`Javascript Error: ${err.message}<br>This usually means there's a typo in your chart specification. See the javascript console for the full traceback.`));
+    }
+
+    if(typeof define === "function" && define.amd) {
+      requirejs.config({paths});
+      let deps = ["vega-embed"];
+      require(deps, displayChart, err => showError(`Error loading script: ${err.message}`));
+    } else {
+      maybeLoadScript("vega", "6")
+        .then(() => maybeLoadScript("vega-lite", "6.4.1"))
+        .then(() => maybeLoadScript("vega-embed", "7"))
+        .catch(showError)
+        .then(() => displayChart(vegaEmbed));
+    }
+  })({"config": {"view": {"continuousWidth": 300, "continuousHeight": 300}}, "layer": [{"data": {"name": "data-23679d686d8d979784c74bb02bd8288b"}, "mark": {"type": "line", "point": true, "strokeWidth": 2}, "encoding": {"color": {"field": "series", "legend": {"orient": "top"}, "scale": {"domain": ["AI engineer", "ML engineer", "frontend"], "range": ["#f47230", "#257de0", "#999999"]}, "title": null, "type": "nominal"}, "tooltip": [{"field": "year", "type": "quantitative"}, {"field": "series", "type": "nominal"}, {"field": "value", "format": ".1f", "type": "quantitative"}], "x": {"axis": {"format": "d"}, "field": "year", "title": null, "type": "quantitative"}, "y": {"field": "value", "title": "Share of posts (%)", "type": "quantitative"}}}, {"data": {"name": "data-862c4d41e7866bcea1d1af0e8ab45492"}, "mark": {"type": "text", "align": "left", "color": "#444444", "dx": 6}, "encoding": {"text": {"field": "series", "type": "nominal"}, "x": {"field": "year", "type": "quantitative"}, "y": {"field": "label_y", "type": "quantitative"}}}, {"data": {"name": "data-99c0506e1d108931b876fb878ab9aa24"}, "mark": {"type": "rule", "color": "#999999", "strokeDash": [4, 4]}, "encoding": {"x": {"field": "year", "type": "quantitative"}}}], "height": 280, "width": 600, "$schema": "https://vega.github.io/schema/vega-lite/v6.4.1.json", "datasets": {"data-23679d686d8d979784c74bb02bd8288b": [{"year": 2015, "series": "AI engineer", "value": 0.08739730816290858}, {"year": 2016, "series": "AI engineer", "value": 0.34259611724400457}, {"year": 2017, "series": "AI engineer", "value": 0.3453113197367001}, {"year": 2018, "series": "AI engineer", "value": 0.35748081169172535}, {"year": 2019, "series": "AI engineer", "value": 0.5403458213256485}, {"year": 2020, "series": "AI engineer", "value": 0.5161290322580645}, {"year": 2021, "series": "AI engineer", "value": 0.25717111770524237}, {"year": 2022, "series": "AI engineer", "value": 0.32266738370529713}, {"year": 2023, "series": "AI engineer", "value": 1.9699581383895592}, {"year": 2024, "series": "AI engineer", "value": 3.9926451273969}, {"year": 2025, "series": "AI engineer", "value": 6.6969926712155665}, {"year": 2026, "series": "AI engineer", "value": 7.335526315789474}, {"year": 2015, "series": "ML engineer", "value": 1.415836392239119}, {"year": 2016, "series": "ML engineer", "value": 1.9413779977160257}, {"year": 2017, "series": "ML engineer", "value": 2.0610769396784288}, {"year": 2018, "series": "ML engineer", "value": 2.0502575964672483}, {"year": 2019, "series": "ML engineer", "value": 2.005283381364073}, {"year": 2020, "series": "ML engineer", "value": 2.3799283154121866}, {"year": 2021, "series": "ML engineer", "value": 2.0079129574678536}, {"year": 2022, "series": "ML engineer", "value": 2.4737832750739446}, {"year": 2023, "series": "ML engineer", "value": 4.1369120906180745}, {"year": 2024, "series": "ML engineer", "value": 3.808773312319411}, {"year": 2025, "series": "ML engineer", "value": 3.8918372504422547}, {"year": 2026, "series": "ML engineer", "value": 3.519736842105263}, {"year": 2015, "series": "frontend", "value": 13.581541688515994}, {"year": 2016, "series": "frontend", "value": 12.815632533942392}, {"year": 2017, "series": "frontend", "value": 12.06431423330096}, {"year": 2018, "series": "frontend", "value": 10.903164756597624}, {"year": 2019, "series": "frontend", "value": 10.951008645533141}, {"year": 2020, "series": "frontend", "value": 12.043010752688172}, {"year": 2021, "series": "frontend", "value": 11.444114737883284}, {"year": 2022, "series": "frontend", "value": 9.720354934122076}, {"year": 2023, "series": "frontend", "value": 7.953705983747845}, {"year": 2024, "series": "frontend", "value": 7.276070396637772}, {"year": 2025, "series": "frontend", "value": 5.48395248925954}, {"year": 2026, "series": "frontend", "value": 3.0921052631578947}], "data-862c4d41e7866bcea1d1af0e8ab45492": [{"year": 2026, "series": "frontend", "value": 3.0921052631578947, "label_y": 3.0921052631578947}, {"year": 2026, "series": "ML engineer", "value": 3.519736842105263, "label_y": 3.906997764468854}, {"year": 2026, "series": "AI engineer", "value": 7.335526315789474, "label_y": 7.335526315789474}], "data-99c0506e1d108931b876fb878ab9aa24": [{"year": 2022.9}]}}, {"mode": "vega-lite"});
+</script>
+</div>
+</div>
+</section>
+<section id="what-ai-engineer-means" class="level3">
+<h3 class="anchored" data-anchor-id="what-ai-engineer-means">What “AI engineer” means</h3>
+<p>AI engineer is a new title, so we wanted to know if it’s a real kind of job or just a regular software job with a trendy name. We had an LLM read the duties in the AI engineer posts and sort them. About 55 to 65% are mostly AI systems work, like building agents and LLM pipelines. About a third mix AI work with general software work. Only a small share are general software jobs with AI in the title.</p>
+<p>So it’s mostly a real specialty, but it’s often blended with normal software engineering. (We ran this check after the main labels, and its results aren’t in the repository yet.)</p>
+</section>
+<section id="entry-level-posts-dropped-before-chatgpt" class="level3">
+<h3 class="anchored" data-anchor-id="entry-level-posts-dropped-before-chatgpt">Entry-level posts dropped before ChatGPT</h3>
+<div id="df0dbe21" class="cell" data-execution_count="5">
+<div class="cell-output cell-output-display" data-execution_count="5">
+
+<style>
+  #altair-viz-c507c0d429284f779b2d5a8041d22c91.vega-embed {
+    width: 100%;
+    display: flex;
+  }
+
+  #altair-viz-c507c0d429284f779b2d5a8041d22c91.vega-embed details,
+  #altair-viz-c507c0d429284f779b2d5a8041d22c91.vega-embed details summary {
+    position: relative;
+  }
+</style>
+<div id="altair-viz-c507c0d429284f779b2d5a8041d22c91"></div>
+<script type="text/javascript">
+  var VEGA_DEBUG = (typeof VEGA_DEBUG == "undefined") ? {} : VEGA_DEBUG;
+  (function(spec, embedOpt){
+    let outputDiv = document.currentScript.previousElementSibling;
+    if (outputDiv.id !== "altair-viz-c507c0d429284f779b2d5a8041d22c91") {
+      outputDiv = document.getElementById("altair-viz-c507c0d429284f779b2d5a8041d22c91");
+    }
+
+    const paths = {
+      "vega": "https://cdn.jsdelivr.net/npm/vega@6?noext",
+      "vega-lib": "https://cdn.jsdelivr.net/npm/vega-lib?noext",
+      "vega-lite": "https://cdn.jsdelivr.net/npm/vega-lite@6.4.1?noext",
+      "vega-embed": "https://cdn.jsdelivr.net/npm/vega-embed@7?noext",
+    };
+
+    function maybeLoadScript(lib, version) {
+      var key = `${lib.replace("-", "")}_version`;
+      return (VEGA_DEBUG[key] == version) ?
+        Promise.resolve(paths[lib]) :
+        new Promise(function(resolve, reject) {
+          var s = document.createElement('script');
+          document.getElementsByTagName("head")[0].appendChild(s);
+          s.async = true;
+          s.onload = () => {
+            VEGA_DEBUG[key] = version;
+            return resolve(paths[lib]);
+          };
+          s.onerror = () => reject(`Error loading script: ${paths[lib]}`);
+          s.src = paths[lib];
+        });
+    }
+
+    function showError(err) {
+      outputDiv.innerHTML = `<div class="error" style="color:red;">${err}</div>`;
+      throw err;
+    }
+
+    function displayChart(vegaEmbed) {
+      vegaEmbed(outputDiv, spec, embedOpt)
+        .catch(err => showError(`Javascript Error: ${err.message}<br>This usually means there's a typo in your chart specification. See the javascript console for the full traceback.`));
+    }
+
+    if(typeof define === "function" && define.amd) {
+      requirejs.config({paths});
+      let deps = ["vega-embed"];
+      require(deps, displayChart, err => showError(`Error loading script: ${err.message}`));
+    } else {
+      maybeLoadScript("vega", "6")
+        .then(() => maybeLoadScript("vega-lite", "6.4.1"))
+        .then(() => maybeLoadScript("vega-embed", "7"))
+        .catch(showError)
+        .then(() => displayChart(vegaEmbed));
+    }
+  })({"config": {"view": {"continuousWidth": 300, "continuousHeight": 300}}, "layer": [{"data": {"name": "data-d6f5320d348f57dbd4e4896f4b954227"}, "mark": {"type": "line", "point": true, "strokeWidth": 2}, "encoding": {"color": {"field": "series", "legend": {"orient": "top"}, "scale": {"domain": ["Hires entry level", "Mainly senior"], "range": ["#f47230", "#257de0"]}, "title": null, "type": "nominal"}, "tooltip": [{"field": "year", "type": "quantitative"}, {"field": "series", "type": "nominal"}, {"field": "value", "format": ".1f", "type": "quantitative"}], "x": {"axis": {"format": "d"}, "field": "year", "title": null, "type": "quantitative"}, "y": {"field": "value", "title": "Share of posts (%)", "type": "quantitative"}}}, {"data": {"name": "data-704ec9fc9a6c4e2bd6231af98e722037"}, "mark": {"type": "text", "align": "left", "color": "#444444", "dx": 6}, "encoding": {"text": {"field": "series", "type": "nominal"}, "x": {"field": "year", "type": "quantitative"}, "y": {"field": "label_y", "type": "quantitative"}}}, {"data": {"name": "data-99c0506e1d108931b876fb878ab9aa24"}, "mark": {"type": "rule", "color": "#999999", "strokeDash": [4, 4]}, "encoding": {"x": {"field": "year", "type": "quantitative"}}}], "height": 280, "width": 600, "$schema": "https://vega.github.io/schema/vega-lite/v6.4.1.json", "datasets": {"data-d6f5320d348f57dbd4e4896f4b954227": [{"year": 2015, "series": "Hires entry level", "value": 12.375458835867855}, {"year": 2016, "series": "Hires entry level", "value": 12.00355284862327}, {"year": 2017, "series": "Hires entry level", "value": 10.672277975612388}, {"year": 2018, "series": "Hires entry level", "value": 10.640311218589002}, {"year": 2019, "series": "Hires entry level", "value": 10.242555235350624}, {"year": 2020, "series": "Hires entry level", "value": 7.211469534050178}, {"year": 2021, "series": "Hires entry level", "value": 7.448071216617211}, {"year": 2022, "series": "Hires entry level", "value": 9.249798332885184}, {"year": 2023, "series": "Hires entry level", "value": 7.411967495690716}, {"year": 2024, "series": "Hires entry level", "value": 6.094037299711059}, {"year": 2025, "series": "Hires entry level", "value": 7.379327773565833}, {"year": 2026, "series": "Hires entry level", "value": 7.7631578947368425}, {"year": 2015, "series": "Mainly senior", "value": 33.77031987414787}, {"year": 2016, "series": "Mainly senior", "value": 37.82514909275473}, {"year": 2017, "series": "Mainly senior", "value": 41.09204704866731}, {"year": 2018, "series": "Mainly senior", "value": 45.3474923772474}, {"year": 2019, "series": "Mainly senior", "value": 45.96541786743516}, {"year": 2020, "series": "Mainly senior", "value": 51.87096774193548}, {"year": 2021, "series": "Mainly senior", "value": 55.173095944609294}, {"year": 2022, "series": "Mainly senior", "value": 55.297122882495295}, {"year": 2023, "series": "Mainly senior", "value": 58.87712386111795}, {"year": 2024, "series": "Mainly senior", "value": 60.7565011820331}, {"year": 2025, "series": "Mainly senior", "value": 61.23325751832196}, {"year": 2026, "series": "Mainly senior", "value": 64.14473684210526}], "data-704ec9fc9a6c4e2bd6231af98e722037": [{"year": 2026, "series": "Hires entry level", "value": 7.7631578947368425, "label_y": 7.7631578947368425}, {"year": 2026, "series": "Mainly senior", "value": 64.14473684210526, "label_y": 64.14473684210526}], "data-99c0506e1d108931b876fb878ab9aa24": [{"year": 2022.9}]}}, {"mode": "vega-lite"});
+</script>
+</div>
+</div>
+<p>In 2015, about 12% of posts hired at least one intern, new grad or junior person. By 2020 that was about 7%, and it has stayed close to 7% since. The drop happened before ChatGPT, and the years after ChatGPT look like 2020 and 2021.</p>
+<p>The share of posts that are mainly for senior people rose steadily the whole time, from about a third to almost two thirds. Part of that is that more posts state a level now, but the steady climb started long before AI tools.</p>
+</section>
+<section id="asking-for-ai-tools-is-new" class="level3">
+<h3 class="anchored" data-anchor-id="asking-for-ai-tools-is-new">Asking for AI tools is new</h3>
+<div id="c28db2ad" class="cell" data-execution_count="6">
+<div class="cell-output cell-output-display" data-execution_count="6">
+
+<style>
+  #altair-viz-5ffef466098147f8a256adfe1e8bbe00.vega-embed {
+    width: 100%;
+    display: flex;
+  }
+
+  #altair-viz-5ffef466098147f8a256adfe1e8bbe00.vega-embed details,
+  #altair-viz-5ffef466098147f8a256adfe1e8bbe00.vega-embed details summary {
+    position: relative;
+  }
+</style>
+<div id="altair-viz-5ffef466098147f8a256adfe1e8bbe00"></div>
+<script type="text/javascript">
+  var VEGA_DEBUG = (typeof VEGA_DEBUG == "undefined") ? {} : VEGA_DEBUG;
+  (function(spec, embedOpt){
+    let outputDiv = document.currentScript.previousElementSibling;
+    if (outputDiv.id !== "altair-viz-5ffef466098147f8a256adfe1e8bbe00") {
+      outputDiv = document.getElementById("altair-viz-5ffef466098147f8a256adfe1e8bbe00");
+    }
+
+    const paths = {
+      "vega": "https://cdn.jsdelivr.net/npm/vega@6?noext",
+      "vega-lib": "https://cdn.jsdelivr.net/npm/vega-lib?noext",
+      "vega-lite": "https://cdn.jsdelivr.net/npm/vega-lite@6.4.1?noext",
+      "vega-embed": "https://cdn.jsdelivr.net/npm/vega-embed@7?noext",
+    };
+
+    function maybeLoadScript(lib, version) {
+      var key = `${lib.replace("-", "")}_version`;
+      return (VEGA_DEBUG[key] == version) ?
+        Promise.resolve(paths[lib]) :
+        new Promise(function(resolve, reject) {
+          var s = document.createElement('script');
+          document.getElementsByTagName("head")[0].appendChild(s);
+          s.async = true;
+          s.onload = () => {
+            VEGA_DEBUG[key] = version;
+            return resolve(paths[lib]);
+          };
+          s.onerror = () => reject(`Error loading script: ${paths[lib]}`);
+          s.src = paths[lib];
+        });
+    }
+
+    function showError(err) {
+      outputDiv.innerHTML = `<div class="error" style="color:red;">${err}</div>`;
+      throw err;
+    }
+
+    function displayChart(vegaEmbed) {
+      vegaEmbed(outputDiv, spec, embedOpt)
+        .catch(err => showError(`Javascript Error: ${err.message}<br>This usually means there's a typo in your chart specification. See the javascript console for the full traceback.`));
+    }
+
+    if(typeof define === "function" && define.amd) {
+      requirejs.config({paths});
+      let deps = ["vega-embed"];
+      require(deps, displayChart, err => showError(`Error loading script: ${err.message}`));
+    } else {
+      maybeLoadScript("vega", "6")
+        .then(() => maybeLoadScript("vega-lite", "6.4.1"))
+        .then(() => maybeLoadScript("vega-embed", "7"))
+        .catch(showError)
+        .then(() => displayChart(vegaEmbed));
+    }
+  })({"config": {"view": {"continuousWidth": 300, "continuousHeight": 300}}, "layer": [{"data": {"name": "data-ef523d430db8b6a705eabd60360cafd3"}, "mark": {"type": "line", "color": "#257de0", "point": true, "strokeWidth": 2}, "encoding": {"tooltip": [{"field": "year", "type": "quantitative"}, {"field": "share", "format": ".1f", "type": "quantitative"}], "x": {"axis": {"format": "d"}, "field": "year", "title": null, "type": "quantitative"}, "y": {"field": "share", "title": "Posts asking candidates to use AI tools (%)", "type": "quantitative"}}}, {"data": {"name": "data-99c0506e1d108931b876fb878ab9aa24"}, "mark": {"type": "rule", "color": "#999999", "strokeDash": [4, 4]}, "encoding": {"x": {"field": "year", "type": "quantitative"}}}], "height": 280, "width": 600, "$schema": "https://vega.github.io/schema/vega-lite/v6.4.1.json", "datasets": {"data-ef523d430db8b6a705eabd60360cafd3": [{"year": 2020, "share": 0.0}, {"year": 2021, "share": 0.0}, {"year": 2022, "share": 0.0}, {"year": 2023, "share": 0.02462447672986949}, {"year": 2024, "share": 0.3414762280010507}, {"year": 2025, "share": 2.1733636593378822}, {"year": 2026, "share": 11.381578947368421}], "data-99c0506e1d108931b876fb878ab9aa24": [{"year": 2022.9}]}}, {"mode": "vega-lite"});
+</script>
+</div>
+</div>
+<p>Almost no posts asked candidates to use AI coding tools like Copilot or Cursor until 2025. In 2026 it’s about 11%. This label runs a bit high, because the model sometimes counts an AI company describing its product as asking for AI tools. Even so, the jump is recent and real.</p>
+</section>
+<section id="what-hacker-news-says" class="level3">
+<h3 class="anchored" data-anchor-id="what-hacker-news-says">What Hacker News says</h3>
+<div id="edb5c40f" class="cell" data-execution_count="7">
+<div class="cell-output cell-output-display" data-execution_count="7">
+
+<style>
+  #altair-viz-a21be64e79b34418913b99942515d6b7.vega-embed {
+    width: 100%;
+    display: flex;
+  }
+
+  #altair-viz-a21be64e79b34418913b99942515d6b7.vega-embed details,
+  #altair-viz-a21be64e79b34418913b99942515d6b7.vega-embed details summary {
+    position: relative;
+  }
+</style>
+<div id="altair-viz-a21be64e79b34418913b99942515d6b7"></div>
+<script type="text/javascript">
+  var VEGA_DEBUG = (typeof VEGA_DEBUG == "undefined") ? {} : VEGA_DEBUG;
+  (function(spec, embedOpt){
+    let outputDiv = document.currentScript.previousElementSibling;
+    if (outputDiv.id !== "altair-viz-a21be64e79b34418913b99942515d6b7") {
+      outputDiv = document.getElementById("altair-viz-a21be64e79b34418913b99942515d6b7");
+    }
+
+    const paths = {
+      "vega": "https://cdn.jsdelivr.net/npm/vega@6?noext",
+      "vega-lib": "https://cdn.jsdelivr.net/npm/vega-lib?noext",
+      "vega-lite": "https://cdn.jsdelivr.net/npm/vega-lite@6.4.1?noext",
+      "vega-embed": "https://cdn.jsdelivr.net/npm/vega-embed@7?noext",
+    };
+
+    function maybeLoadScript(lib, version) {
+      var key = `${lib.replace("-", "")}_version`;
+      return (VEGA_DEBUG[key] == version) ?
+        Promise.resolve(paths[lib]) :
+        new Promise(function(resolve, reject) {
+          var s = document.createElement('script');
+          document.getElementsByTagName("head")[0].appendChild(s);
+          s.async = true;
+          s.onload = () => {
+            VEGA_DEBUG[key] = version;
+            return resolve(paths[lib]);
+          };
+          s.onerror = () => reject(`Error loading script: ${paths[lib]}`);
+          s.src = paths[lib];
+        });
+    }
+
+    function showError(err) {
+      outputDiv.innerHTML = `<div class="error" style="color:red;">${err}</div>`;
+      throw err;
+    }
+
+    function displayChart(vegaEmbed) {
+      vegaEmbed(outputDiv, spec, embedOpt)
+        .catch(err => showError(`Javascript Error: ${err.message}<br>This usually means there's a typo in your chart specification. See the javascript console for the full traceback.`));
+    }
+
+    if(typeof define === "function" && define.amd) {
+      requirejs.config({paths});
+      let deps = ["vega-embed"];
+      require(deps, displayChart, err => showError(`Error loading script: ${err.message}`));
+    } else {
+      maybeLoadScript("vega", "6")
+        .then(() => maybeLoadScript("vega-lite", "6.4.1"))
+        .then(() => maybeLoadScript("vega-embed", "7"))
+        .catch(showError)
+        .then(() => displayChart(vegaEmbed));
+    }
+  })({"config": {"view": {"continuousWidth": 300, "continuousHeight": 300}}, "layer": [{"data": {"name": "data-f0ec7df8704534f2580acf231826eb4d"}, "mark": {"type": "line", "point": true, "strokeWidth": 2}, "encoding": {"color": {"field": "series", "legend": {"orient": "top"}, "scale": {"domain": ["Vibe coding", "AI and junior jobs", "AI replacing developers", "AI engineer"], "range": ["#f47230", "#257de0", "#2ca58d", "#999999"]}, "title": null, "type": "nominal"}, "tooltip": [{"field": "year", "type": "quantitative"}, {"field": "series", "type": "nominal"}, {"field": "value", "format": ".1f", "type": "quantitative"}], "x": {"axis": {"format": "d"}, "field": "year", "title": null, "type": "quantitative"}, "y": {"field": "value", "title": "Comments per 100,000 HN items", "type": "quantitative"}}}, {"data": {"name": "data-dca7e0b807ebc74584b2eea98abef212"}, "mark": {"type": "text", "align": "left", "color": "#444444", "dx": 6}, "encoding": {"text": {"field": "series", "type": "nominal"}, "x": {"field": "year", "type": "quantitative"}, "y": {"field": "label_y", "type": "quantitative"}}}, {"data": {"name": "data-99c0506e1d108931b876fb878ab9aa24"}, "mark": {"type": "rule", "color": "#999999", "strokeDash": [4, 4]}, "encoding": {"x": {"field": "year", "type": "quantitative"}}}], "height": 280, "width": 600, "$schema": "https://vega.github.io/schema/vega-lite/v6.4.1.json", "datasets": {"data-f0ec7df8704534f2580acf231826eb4d": [{"year": 2020, "series": "Vibe coding", "value": 0.0}, {"year": 2021, "series": "Vibe coding", "value": 0.0}, {"year": 2022, "series": "Vibe coding", "value": 0.0}, {"year": 2023, "series": "Vibe coding", "value": 0.0}, {"year": 2024, "series": "Vibe coding", "value": 0.0}, {"year": 2025, "series": "Vibe coding", "value": 124.5476753115943}, {"year": 2026, "series": "Vibe coding", "value": 141.2077844137036}, {"year": 2020, "series": "AI and junior jobs", "value": 0.5444932673407493}, {"year": 2021, "series": "AI and junior jobs", "value": 0.7701447607412932}, {"year": 2022, "series": "AI and junior jobs", "value": 2.0457745426064022}, {"year": 2023, "series": "AI and junior jobs", "value": 7.262523584288827}, {"year": 2024, "series": "AI and junior jobs", "value": 14.648157679517592}, {"year": 2025, "series": "AI and junior jobs", "value": 44.89479310446851}, {"year": 2026, "series": "AI and junior jobs", "value": 42.24024013306497}, {"year": 2020, "series": "AI replacing developers", "value": 1.4973564851870607}, {"year": 2021, "series": "AI replacing developers", "value": 1.3477533312972632}, {"year": 2022, "series": "AI replacing developers", "value": 5.103195837051135}, {"year": 2023, "series": "AI replacing developers", "value": 14.092754098084272}, {"year": 2024, "series": "AI replacing developers", "value": 17.64741482779176}, {"year": 2025, "series": "AI replacing developers", "value": 42.373480941581455}, {"year": 2026, "series": "AI replacing developers", "value": 41.25408666692338}, {"year": 2020, "series": "AI engineer", "value": 0.21779730693629976}, {"year": 2021, "series": "AI engineer", "value": 0.1684691664121579}, {"year": 2022, "series": "AI engineer", "value": 0.6744311678922205}, {"year": 2023, "series": "AI engineer", "value": 1.7724015890228686}, {"year": 2024, "series": "AI engineer", "value": 3.0260362299551877}, {"year": 2025, "series": "AI engineer", "value": 3.781968244330585}, {"year": 2026, "series": "AI engineer", "value": 4.343771219909406}], "data-dca7e0b807ebc74584b2eea98abef212": [{"year": 2026, "series": "AI engineer", "value": 4.343771219909406, "label_y": 4.343771219909406}, {"year": 2026, "series": "AI replacing developers", "value": 41.25408666692338, "label_y": 41.25408666692338}, {"year": 2026, "series": "AI and junior jobs", "value": 42.24024013306497, "label_y": 49.7265537317456}, {"year": 2026, "series": "Vibe coding", "value": 141.2077844137036, "label_y": 141.2077844137036}], "data-99c0506e1d108931b876fb878ab9aa24": [{"year": 2022.9}]}}, {"mode": "vega-lite"});
+</script>
+</div>
+</div>
+<p>To measure talk, we counted the comments each month that match a search for each claim, and divided by everything posted on Hacker News that month. We left out comments in the job threads, since many “AI engineer” matches were people listing it as their job title.</p>
+<p>Talk about all four claims was close to zero before 2022. After ChatGPT, talk about AI and junior jobs and about AI replacing developers grew every year until 2025, then leveled off. Vibe coding came out of nowhere in 2025 and became the biggest topic by far. Talk about AI engineers stayed small the whole time, even though the job itself grew more than any other.</p>
+<div id="4e9b500e" class="cell" data-execution_count="8">
+<div class="cell-output cell-output-display" data-execution_count="8">
+
+<style>
+  #altair-viz-769cfc4a095d400dafcc54f94ea2e7c6.vega-embed {
+    width: 100%;
+    display: flex;
+  }
+
+  #altair-viz-769cfc4a095d400dafcc54f94ea2e7c6.vega-embed details,
+  #altair-viz-769cfc4a095d400dafcc54f94ea2e7c6.vega-embed details summary {
+    position: relative;
+  }
+</style>
+<div id="altair-viz-769cfc4a095d400dafcc54f94ea2e7c6"></div>
+<script type="text/javascript">
+  var VEGA_DEBUG = (typeof VEGA_DEBUG == "undefined") ? {} : VEGA_DEBUG;
+  (function(spec, embedOpt){
+    let outputDiv = document.currentScript.previousElementSibling;
+    if (outputDiv.id !== "altair-viz-769cfc4a095d400dafcc54f94ea2e7c6") {
+      outputDiv = document.getElementById("altair-viz-769cfc4a095d400dafcc54f94ea2e7c6");
+    }
+
+    const paths = {
+      "vega": "https://cdn.jsdelivr.net/npm/vega@6?noext",
+      "vega-lib": "https://cdn.jsdelivr.net/npm/vega-lib?noext",
+      "vega-lite": "https://cdn.jsdelivr.net/npm/vega-lite@6.4.1?noext",
+      "vega-embed": "https://cdn.jsdelivr.net/npm/vega-embed@7?noext",
+    };
+
+    function maybeLoadScript(lib, version) {
+      var key = `${lib.replace("-", "")}_version`;
+      return (VEGA_DEBUG[key] == version) ?
+        Promise.resolve(paths[lib]) :
+        new Promise(function(resolve, reject) {
+          var s = document.createElement('script');
+          document.getElementsByTagName("head")[0].appendChild(s);
+          s.async = true;
+          s.onload = () => {
+            VEGA_DEBUG[key] = version;
+            return resolve(paths[lib]);
+          };
+          s.onerror = () => reject(`Error loading script: ${paths[lib]}`);
+          s.src = paths[lib];
+        });
+    }
+
+    function showError(err) {
+      outputDiv.innerHTML = `<div class="error" style="color:red;">${err}</div>`;
+      throw err;
+    }
+
+    function displayChart(vegaEmbed) {
+      vegaEmbed(outputDiv, spec, embedOpt)
+        .catch(err => showError(`Javascript Error: ${err.message}<br>This usually means there's a typo in your chart specification. See the javascript console for the full traceback.`));
+    }
+
+    if(typeof define === "function" && define.amd) {
+      requirejs.config({paths});
+      let deps = ["vega-embed"];
+      require(deps, displayChart, err => showError(`Error loading script: ${err.message}`));
+    } else {
+      maybeLoadScript("vega", "6")
+        .then(() => maybeLoadScript("vega-lite", "6.4.1"))
+        .then(() => maybeLoadScript("vega-embed", "7"))
+        .catch(showError)
+        .then(() => displayChart(vegaEmbed));
+    }
+  })({"config": {"view": {"continuousWidth": 300, "continuousHeight": 300}}, "data": {"name": "data-f037ced61bf81f5e28594b873b07ed4a"}, "mark": {"type": "bar", "stroke": "white", "strokeWidth": 2}, "encoding": {"color": {"field": "stance", "legend": {"orient": "top"}, "scale": {"domain": ["agrees", "mixed or unsure", "disagrees"], "range": ["#257de0", "#cccccc", "#f47230"]}, "sort": ["agrees", "mixed or unsure", "disagrees"], "title": null, "type": "nominal"}, "order": {"field": "order", "type": "quantitative"}, "tooltip": [{"field": "claim", "type": "nominal"}, {"field": "stance", "type": "nominal"}, {"field": "share", "format": ".0f", "type": "quantitative"}], "x": {"axis": {"format": "%"}, "field": "share", "stack": "normalize", "title": "Share of comments that take up the claim (%)", "type": "quantitative"}, "y": {"field": "claim", "sort": ["AI will replace developers", "Vibe coding is how people build now", "AI is hurting junior jobs"], "title": null, "type": "nominal"}}, "height": 160, "width": 480, "$schema": "https://vega.github.io/schema/vega-lite/v6.4.1.json", "datasets": {"data-f037ced61bf81f5e28594b873b07ed4a": [{"claim": "AI is hurting junior jobs", "stance": "agrees", "share": 59.541984732824424, "order": 0}, {"claim": "AI will replace developers", "stance": "agrees", "share": 27.164179104477608, "order": 0}, {"claim": "Vibe coding is how people build now", "stance": "agrees", "share": 27.42857142857143, "order": 0}, {"claim": "AI is hurting junior jobs", "stance": "disagrees", "share": 22.900763358778626, "order": 2}, {"claim": "AI will replace developers", "stance": "disagrees", "share": 48.059701492537314, "order": 2}, {"claim": "Vibe coding is how people build now", "stance": "disagrees", "share": 50.857142857142854, "order": 2}, {"claim": "AI is hurting junior jobs", "stance": "mixed or unsure", "share": 17.557251908396946, "order": 1}, {"claim": "AI will replace developers", "stance": "mixed or unsure", "share": 24.776119402985074, "order": 1}, {"claim": "Vibe coding is how people build now", "stance": "mixed or unsure", "share": 21.714285714285715, "order": 1}]}}, {"mode": "vega-lite"});
+</script>
+</div>
+</div>
+<p>Talking about a claim isn’t the same as believing it. Among comments that actually take up the claim (leaving out jokes, analogies and off-topic matches), people disagree that AI will replace developers or that vibe coding is how people build now by almost 2 to 1.</p>
+<p>The junior jobs claim is different. People lean toward agreeing with it. But the posts don’t really back it up. The entry-level share fell before ChatGPT and has been flat since 2020. So the claim people believe most is the one the posts support least, at least for the companies that post on Hacker News.</p>
+<p>Most comments that mention “AI engineer” aren’t about the job at all. They’re off topic or jokes, so we left that claim off this chart.</p>
+</section>
+<section id="does-ai-pay-more" class="level3">
+<h3 class="anchored" data-anchor-id="does-ai-pay-more">Does AI pay more?</h3>
+<div id="6c802c1d" class="cell" data-execution_count="9">
+<div class="cell-output cell-output-display" data-execution_count="9">
+
+<style>
+  #altair-viz-064527b2a2be4417b3c64e656952f72b.vega-embed {
+    width: 100%;
+    display: flex;
+  }
+
+  #altair-viz-064527b2a2be4417b3c64e656952f72b.vega-embed details,
+  #altair-viz-064527b2a2be4417b3c64e656952f72b.vega-embed details summary {
+    position: relative;
+  }
+</style>
+<div id="altair-viz-064527b2a2be4417b3c64e656952f72b"></div>
+<script type="text/javascript">
+  var VEGA_DEBUG = (typeof VEGA_DEBUG == "undefined") ? {} : VEGA_DEBUG;
+  (function(spec, embedOpt){
+    let outputDiv = document.currentScript.previousElementSibling;
+    if (outputDiv.id !== "altair-viz-064527b2a2be4417b3c64e656952f72b") {
+      outputDiv = document.getElementById("altair-viz-064527b2a2be4417b3c64e656952f72b");
+    }
+
+    const paths = {
+      "vega": "https://cdn.jsdelivr.net/npm/vega@6?noext",
+      "vega-lib": "https://cdn.jsdelivr.net/npm/vega-lib?noext",
+      "vega-lite": "https://cdn.jsdelivr.net/npm/vega-lite@6.4.1?noext",
+      "vega-embed": "https://cdn.jsdelivr.net/npm/vega-embed@7?noext",
+    };
+
+    function maybeLoadScript(lib, version) {
+      var key = `${lib.replace("-", "")}_version`;
+      return (VEGA_DEBUG[key] == version) ?
+        Promise.resolve(paths[lib]) :
+        new Promise(function(resolve, reject) {
+          var s = document.createElement('script');
+          document.getElementsByTagName("head")[0].appendChild(s);
+          s.async = true;
+          s.onload = () => {
+            VEGA_DEBUG[key] = version;
+            return resolve(paths[lib]);
+          };
+          s.onerror = () => reject(`Error loading script: ${paths[lib]}`);
+          s.src = paths[lib];
+        });
+    }
+
+    function showError(err) {
+      outputDiv.innerHTML = `<div class="error" style="color:red;">${err}</div>`;
+      throw err;
+    }
+
+    function displayChart(vegaEmbed) {
+      vegaEmbed(outputDiv, spec, embedOpt)
+        .catch(err => showError(`Javascript Error: ${err.message}<br>This usually means there's a typo in your chart specification. See the javascript console for the full traceback.`));
+    }
+
+    if(typeof define === "function" && define.amd) {
+      requirejs.config({paths});
+      let deps = ["vega-embed"];
+      require(deps, displayChart, err => showError(`Error loading script: ${err.message}`));
+    } else {
+      maybeLoadScript("vega", "6")
+        .then(() => maybeLoadScript("vega-lite", "6.4.1"))
+        .then(() => maybeLoadScript("vega-embed", "7"))
+        .catch(showError)
+        .then(() => displayChart(vegaEmbed));
+    }
+  })({"config": {"view": {"continuousWidth": 300, "continuousHeight": 300}}, "layer": [{"data": {"name": "data-d4317e5765a9358dc9d35f14a945d06c"}, "mark": {"type": "line", "color": "#257de0", "point": true, "strokeWidth": 2}, "encoding": {"tooltip": [{"field": "year", "type": "quantitative"}, {"field": "salary", "format": ".0f", "type": "quantitative"}], "x": {"axis": {"format": "d"}, "field": "year", "title": null, "type": "quantitative"}, "y": {"field": "salary", "scale": {"zero": false}, "title": "Median salary (thousands of 2026 dollars)", "type": "quantitative"}}}, {"data": {"name": "data-99c0506e1d108931b876fb878ab9aa24"}, "mark": {"type": "rule", "color": "#999999", "strokeDash": [4, 4]}, "encoding": {"x": {"field": "year", "type": "quantitative"}}}], "height": 280, "width": 600, "$schema": "https://vega.github.io/schema/vega-lite/v6.4.1.json", "datasets": {"data-d4317e5765a9358dc9d35f14a945d06c": [{"year": 2015, "salary": 153.62869198312234}, {"year": 2016, "salary": 158.60416666666666}, {"year": 2017, "salary": 155.30395756833946}, {"year": 2018, "salary": 158.18399044205495}, {"year": 2019, "salary": 161.8107156824404}, {"year": 2020, "salary": 163.0699381761978}, {"year": 2021, "salary": 164.88929889298893}, {"year": 2022, "salary": 158.3190980526136}, {"year": 2023, "salary": 169.46504758779128}, {"year": 2024, "salary": 168.82371692700033}, {"year": 2025, "salary": 183.37523277467415}, {"year": 2026, "salary": 185.0}], "data-99c0506e1d108931b876fb878ab9aa24": [{"year": 2022.9}]}}, {"mode": "vega-lite"});
+</script>
+</div>
+</div>
+<p>After adjusting for inflation, the median posted salary rose from about $155,000 in 2017 to about $185,000 in 2026. In today’s dollars that’s a modest raise. Much of the rise you’d see without adjusting is just inflation.</p>
+<p>There’s another catch. Before about 2021, only a few percent of posts listed pay. After pay transparency laws in places like Colorado, New York and California, that went up to about a quarter. The posts that list pay now are also more often senior. So some of the rise is a change in which posts list pay, not a real raise.</p>
+<p>Since 2023, jobs that build AI pay about 9% more than jobs with no AI. But AI jobs are much more often in San Francisco, where pay is higher. When we compare jobs in the same place, the gap shrinks to about 4 to 8%. AI jobs pay a bit more, but not by much.</p>
+</section>
+</section>
+<section id="the-answer" class="level2">
+<h2 class="anchored" data-anchor-id="the-answer">The answer</h2>
+<p>So what is AI actually doing to tech jobs? Based on Hacker News posts, it’s mostly changing the mix of jobs, not wiping them out.</p>
+<ul>
+<li><strong>AI engineer is a real new job.</strong> It grew from almost nothing to about 7% of posts, and most of those posts are real AI systems work.</li>
+<li><strong>Fewer posts, but not clearly because of AI.</strong> Posts fell by about half, but the drop started with the end of the 2021 hiring boom.</li>
+<li><strong>Entry-level posts dropped before AI tools.</strong> The share fell from 2015 to 2020 and has been flat since. This is the claim people on Hacker News believe most, and the posts don’t support it.</li>
+<li><strong>AI tool use is only starting to show up in posts.</strong> It went from almost nothing to about 1 in 10 posts in 2026.</li>
+<li><strong>AI jobs pay a little more.</strong> The gap is small once you compare jobs in the same place.</li>
+</ul>
 </section>
 <section id="limitations" class="level2">
 <h2 class="anchored" data-anchor-id="limitations">Limitations</h2>
-<p>Coming soon.</p>
+<ul>
+<li>Hacker News leans toward startups and San Francisco. Big companies, non-software jobs and most of the country aren’t well covered.</li>
+<li>Every label comes from a language model. We checked samples, but some labels are wrong, and the AI tools label runs high.</li>
+<li>Our results are associations. Hiring slowed for many reasons at the same time AI took off, and we can’t separate them.</li>
+<li>A post isn’t a hire. One post can be for many jobs or none.</li>
+<li>Few posts listed pay before about 2021, so early salary numbers are noisy, and the posts that list pay aren’t a random sample.</li>
+<li>2026 is a partial year.</li>
+<li>The talk counts come from Algolia search, which matches words, not meaning. That’s why we added the agree or disagree labels.</li>
+</ul>
+</section>
+<section id="next-steps" class="level2">
+<h2 class="anchored" data-anchor-id="next-steps">Next steps</h2>
+<ul>
+<li>Compare to a broader source, like H-1B wage filings or job boards such as Greenhouse, to see if the same patterns show up outside Hacker News.</li>
+<li>Hand label a bigger random sample of posts to measure how often the labels are wrong.</li>
+<li>Look at what skills AI engineer posts ask for, and how that changes over time.</li>
+<li>Track the AI tools share through 2027, since it only just started.</li>
+</ul>
+</section>
+<section id="how-we-checked-our-work" class="level2">
+<h2 class="anchored" data-anchor-id="how-we-checked-our-work">How we checked our work</h2>
+<ul>
+<li>We compared Jev’s labels to keyword rules on a sample of 400 posts and read the posts where they disagreed. That’s how we decided to use Jev.</li>
+<li>We noticed the level problem by reading posts, and relabeled level with a second model.</li>
+<li>We checked the salary rules against 30 posts, and they got about 28 right. Most misses were Canadian or Australian pay written with a plain dollar sign.</li>
+<li>We compared the agree or disagree labels to our own reading of 20 comments, and they matched on 17. The misses were vague comments that could go either way.</li>
+</ul>
+</section>
+<section id="member-contributions" class="level2">
+<h2 class="anchored" data-anchor-id="member-contributions">Member contributions</h2>
+<p><strong>Will Westover</strong> led the Hacker News data: collecting the job threads and comment counts, labeling the posts and comments, the role change and claims analysis, and the dashboard.</p>
+<p><strong>Nathan McCauley</strong> led the salary analysis, including the salary rules, inflation adjustment and comparisons by place, level and role, and deployed the Streamlit app.</p>
+<p>We reviewed each other’s code through pull requests on GitHub and worked on the report and website together.</p>
+</section>
+<section id="ai-assistance" class="level2">
+<h2 class="anchored" data-anchor-id="ai-assistance">AI assistance</h2>
+<p>We used Claude Code to help write and review code and analysis, to run some of the checks above, and to help draft this website. We read and ran the code ourselves and checked the numbers in the report against the data.</p>
+<p>Language models are also part of our method. Jev labeled the role, level and AI type of every post. An OpenAI model labeled the main level, entry-level hiring and AI tool use of every post, and whether sampled comments agree with each claim. We checked samples of these labels by hand as described above.</p>
+</section>
+<section id="sources" class="level2">
+<h2 class="anchored" data-anchor-id="sources">Sources</h2>
+<ul>
+<li>Hacker News “Who is hiring?” threads and comments, through the <a href="https://hn.algolia.com/api">Algolia Hacker News Search API</a> and the <a href="https://github.com/HackerNews/API">official Hacker News API</a>. Job threads downloaded November 16, 2026.</li>
+<li>U.S. Bureau of Labor Statistics, <a href="https://www.bls.gov/cpi/">Consumer Price Index for All Urban Consumers (CPI-U)</a>, yearly averages.</li>
+<li><a href="https://typesafe.ai">Jev</a> by typesafe.ai, for the role, level and AI type labels.</li>
+<li><a href="https://platform.openai.com/docs">OpenAI API</a>, for the level, AI tool and agree or disagree labels.</li>
+</ul>
 
 
 </section>
@@ -240,13 +1023,14 @@ ul.task-list li input[type="checkbox"] {
       e.clearSelection();
     }
     const getTextToCopy = function(trigger) {
-        const codeEl = trigger.previousElementSibling.cloneNode(true);
-        for (const childEl of codeEl.children) {
-          if (isCodeAnnotation(childEl)) {
-            childEl.remove();
-          }
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
         }
-        return codeEl.innerText;
+      }
+      return codeEl.innerText;
     }
     const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
       text: getTextToCopy
@@ -261,7 +1045,7 @@ ul.task-list li input[type="checkbox"] {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/nmccaul\.github\.io\/STAT386_FinalProject\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

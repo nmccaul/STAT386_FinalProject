@@ -1,5 +1,95 @@
 ---
 title: "Tutorial"
+subtitle: "Find which tech roles grew after ChatGPT"
 ---
 
-Coming soon: a walkthrough of rebuilding the dataset and charts from a fresh clone. For now, see the steps in the [README](https://github.com/nmccaul/STAT386_FinalProject#readme).
+This tutorial uses the `hiring_trends` package to answer one question: which tech roles grew or shrank in Hacker News job posts after ChatGPT came out? It only uses data that's already in the repository, so you don't need any API keys.
+
+## 1. Install
+
+You need [uv](https://docs.astral.sh/uv/). Clone the repository and install the package and its dependencies:
+
+```bash
+git clone https://github.com/nmccaul/STAT386_FinalProject.git
+cd STAT386_FinalProject
+uv sync
+```
+
+Then start Python with `uv run python` from the repository folder, or open a notebook with `uv run jupyter lab`. The code below is run from the `site/` folder when the website builds, which is why the file paths start with `../`. From the repository folder, leave that part off.
+
+## 2. Load the posts
+
+`data/app/posts.csv.gz` has one row per job post from the "Who is hiring?" threads, with the labels already joined on.
+
+```{python}
+#| echo: true
+import pandas as pd
+
+posts = pd.read_csv("../data/app/posts.csv.gz")
+print(len(posts), "posts")
+posts[["month", "company", "jev_role", "main_level", "hires_entry_level"]].head()
+```
+
+Each post has a role, like backend or AI engineer, that a language model picked from the post's text. The [data page](data.qmd) explains every column.
+
+## 3. Look at role shares by year
+
+`shares_by_year` gives the share of posts in each category of a column, by year. Here are a few roles:
+
+```{python}
+#| echo: true
+from hiring_trends import shares_by_year
+
+shares = shares_by_year(posts, "jev_role")
+shares[["posts", "AI engineer", "ML engineer", "frontend", "data scientist"]].loc[2017:]
+```
+
+The `posts` column is how many posts there were that year, and the rest are shares. AI engineer was well under 1% of posts until 2022 and then took off. Frontend and data scientist went the other way.
+
+## 4. Compare after ChatGPT to before
+
+Shares by year are noisy, so `role_change` compares each role's share in 2023 to 2026 with its share in 2017 to 2022. A ratio of 1 means the role kept up with the job market overall. Above 1 means it grew faster, and below 1 means it shrank.
+
+The same companies post month after month, so the posts aren't independent. `role_change` gets its 95% confidence interval by resampling companies instead of posts.
+
+```{python}
+#| echo: true
+from hiring_trends import role_change
+
+change = role_change(posts)
+change
+```
+
+## 5. Plot it
+
+```{python}
+#| echo: true
+import altair as alt
+
+change = change.reset_index()
+x = alt.X("ratio:Q", scale=alt.Scale(type="log"), title="Share after ChatGPT compared to before (log scale)")
+y = alt.Y("jev_role:N", sort="x", title=None)
+bars = alt.Chart(change).mark_rule().encode(x="low:Q", x2="high:Q", y=y)
+dots = alt.Chart(change).mark_circle(size=70).encode(x=x, y=y, tooltip=["jev_role", "ratio", "low", "high"])
+one = alt.Chart(pd.DataFrame({"ratio": [1]})).mark_rule(color="gray", strokeDash=[4, 4]).encode(x="ratio:Q")
+(bars + dots + one).properties(width=550, height=350)
+```
+
+AI engineer is far to the right of everything else. Its share of posts grew more than ten times, and even the low end of its interval is far above 1. ML engineer and sales or solutions roles also grew. Data scientist, frontend and mobile shrank by about half. Roles whose interval crosses the gray line, like devops and security, didn't clearly change.
+
+This shows what happened in the posts, not why. Hiring also slowed after the 2021 boom, so not every change here is because of AI.
+
+## 6. Try it on your own post
+
+The package can also pull a salary out of a post. Try changing the text:
+
+```{python}
+#| echo: true
+from hiring_trends import parse_salary, usd_salary
+
+post = "Acme | AI Engineer | San Francisco or Remote | $180,000 - $230,000 + equity"
+print(parse_salary(post))
+print(usd_salary(post))
+```
+
+`parse_salary` returns the currency and the low and high ends of the range. `usd_salary` returns the middle of the range, but only for US dollars. It returns `None` for other currencies or when a post doesn't list pay.

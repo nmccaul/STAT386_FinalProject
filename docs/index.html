@@ -2,17 +2,23 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.7.32">
+<meta name="generator" content="quarto-1.10.18">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
 <title>What is AI actually doing to tech jobs? – AI and Tech Hiring</title>
 <style>
-code{white-space: pre-wrap;}
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -36,10 +42,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-c1fac2584b48ed01fb6e278e36375074.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-445b8638c3d06994fee0907d791121c4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -71,7 +77,7 @@ ul.task-list li input[type="checkbox"] {
 
 </head>
 
-<body class="nav-fixed quarto-light">
+<body class="nav-fixed fullcontent quarto-light">
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
@@ -104,6 +110,10 @@ ul.task-list li input[type="checkbox"] {
     <a class="nav-link" href="./tutorial.html"> 
 <span class="menu-text">Tutorial</span></a>
   </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./data.html"> 
+<span class="menu-text">Data</span></a>
+  </li>  
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item compact">
@@ -122,21 +132,14 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active">
-    <h2 id="toc-title">On this page</h2>
-   
-  <ul>
-  <li><a href="#links" id="toc-links" class="nav-link active" data-scroll-target="#links">Links</a></li>
-  </ul>
-</nav>
-    </div>
+    
 <!-- main -->
 <main class="content" id="quarto-document-content">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">What is AI actually doing to tech jobs?</h1>
+<p class="subtitle lead">STAT 386 final project by Will Westover and Nathan McCauley</p>
 </div>
 
 
@@ -153,18 +156,21 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Nathan McCauley and Will Westover, STAT 386, Fall 2026.</p>
-<p>There’s a lot of talk about AI replacing programmers, killing junior jobs and making AI engineer the hot new role. We compare that talk to what companies actually post in Hacker News “Who is hiring?” threads from 2011 to 2026.</p>
-<section id="links" class="level2">
-<h2 class="anchored" data-anchor-id="links">Links</h2>
+<p>People say a lot of things about AI and programming jobs. AI is replacing developers. Junior jobs are gone. Everyone vibe codes now. AI engineer is the new hot job.</p>
+<p>We wanted to check those claims against what companies actually post. Every month since 2011, Hacker News has a “Who is hiring?” thread where companies leave one comment per job. We collected about 93,000 of those posts, labeled each one with its role, level and how it relates to AI, and pulled salaries out of the text. Then we compared that to how often people on Hacker News talk about each claim and whether they agree with it.</p>
+<section id="explore-the-project" class="level2">
+<h2 class="anchored" data-anchor-id="explore-the-project">Explore the project</h2>
 <ul>
-<li><a href="./report.html">Report</a>: the question, data, findings and limitations</li>
-<li><a href="./package.html">Package</a>: the <code>hiring_trends</code> Python package</li>
-<li><a href="./tutorial.html">Tutorial</a>: how to rebuild the data and charts</li>
-<li><a href="https://stat386-ai-hiring.streamlit.app">Dashboard</a>: explore roles, claims and salaries</li>
-<li><a href="https://github.com/nmccaul/STAT386_FinalProject">Repository</a></li>
-<li><a href="https://github.com/nmccaul/STAT386_FinalProject/tree/main/data">Dataset</a>: job post labels and the dashboard data</li>
+<li><strong><a href="https://stat386-ai-hiring.streamlit.app">Interactive dashboard</a></strong>: filter by year, role and level and see the charts change.</li>
+<li><strong><a href="./report.html">Technical report</a></strong>: the full write-up, from the data to the answer.</li>
+<li><strong><a href="https://github.com/nmccaul/STAT386_FinalProject">GitHub repository</a></strong>: all the code, with setup steps in the README.</li>
+<li><strong><a href="https://github.com/nmccaul/STAT386_FinalProject/tree/main/data">Dataset</a></strong>: the job posts and labels we built, and the <a href="./data.html">data dictionary</a> that explains every column.</li>
+<li><strong><a href="./package.html">Package docs</a></strong> and <strong><a href="./tutorial.html">tutorial</a></strong>: how to install and use our <code>hiring_trends</code> Python package.</li>
 </ul>
+</section>
+<section id="short-answer" class="level2">
+<h2 class="anchored" data-anchor-id="short-answer">Short answer</h2>
+<p>AI has changed what kinds of tech jobs get posted more than how many. AI engineer went from almost nothing to about 7% of posts, and some older roles like frontend and mobile shrank. Posts fell by about half after 2022, but that started when the hiring boom ended. Entry-level posts dropped before ChatGPT came out and have been flat since. Asking candidates to use AI coding tools only showed up in 2025 and 2026. See the <a href="./report.html">report</a> for the details and the limits.</p>
 
 
 </section>
@@ -221,13 +227,14 @@ ul.task-list li input[type="checkbox"] {
       e.clearSelection();
     }
     const getTextToCopy = function(trigger) {
-        const codeEl = trigger.previousElementSibling.cloneNode(true);
-        for (const childEl of codeEl.children) {
-          if (isCodeAnnotation(childEl)) {
-            childEl.remove();
-          }
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
         }
-        return codeEl.innerText;
+      }
+      return codeEl.innerText;
     }
     const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
       text: getTextToCopy
@@ -242,7 +249,7 @@ ul.task-list li input[type="checkbox"] {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/nmccaul\.github\.io\/STAT386_FinalProject\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

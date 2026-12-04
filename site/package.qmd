@@ -1,18 +1,113 @@
 ---
-title: "Package"
+title: "Package docs"
+subtitle: "The hiring_trends Python package"
 ---
 
-All the code lives in the `hiring_trends` package in `src/hiring_trends/`. Install it from the project folder with:
+`hiring_trends` holds all the code behind this project: getting the Hacker News data, cleaning and labeling it, and building the tables and charts in the report and the dashboard.
+
+## Install
+
+You need [uv](https://docs.astral.sh/uv/).
 
 ```bash
+git clone https://github.com/nmccaul/STAT386_FinalProject.git
+cd STAT386_FinalProject
 uv sync
 ```
 
-## Modules
+Run code from the repository folder with `uv run`, so the package and the data paths work. The main functions can be imported straight from the package:
 
-- `hn`: downloads the Hacker News "Who is hiring?" threads and comment counts
-- `jev`: labels each post's role, seniority and AI type
-- `features`: cleans post text and pulls out salaries with `parse_salary` and `usd_salary`
-- `analysis`: builds the job post table, yearly shares, role changes and salary tables
+```python
+from hiring_trends import job_posts, role_change, parse_salary
+```
 
-More detail on each function is coming soon.
+The functions that call Jev or OpenAI need `JEV_API_KEY`, `JEV_MODEL` or `OPENAI_API_KEY` in a `.env` file. Everything else works without keys, and the [tutorial](tutorial.qmd) only uses the committed data.
+
+```{python}
+import inspect
+
+import hiring_trends
+
+
+def show(names):
+    # Print each function's signature and docstring as it is in the code.
+    for name in names:
+        func = getattr(hiring_trends, name)
+        print(f"### `{name}{inspect.signature(func)}`\n")
+        print("```text")
+        print(inspect.getdoc(func))
+        print("```\n")
+```
+
+## Getting Hacker News data
+
+These download the "Who is hiring?" threads and count comments that match each claim. They call the Hacker News and Algolia APIs, so they take a while. You only need them to rebuild the raw data.
+
+```{python}
+#| output: asis
+show(["find_hiring_threads", "fetch_thread", "thread_posts", "jobs_table", "talk_counts"])
+```
+
+## Cleaning text and pulling out salaries
+
+These work on the text of one post. They're the keyword rules we compared the labels to, and the salary parser.
+
+```{python}
+#| output: asis
+show(["clean_html", "mentions", "seniority", "roles", "ai_type", "parse_salary", "usd_salary"])
+```
+
+Example:
+
+```{python}
+#| echo: true
+from hiring_trends import parse_salary, roles, usd_salary
+
+post = "Acme | Senior Backend Engineer | Remote (US) | $150k - $190k + equity"
+print(parse_salary(post))
+print(usd_salary(post))
+print(roles(post))
+```
+
+## Labeling posts and comments
+
+These send text to a language model. `label_post` uses Jev. The stance functions find comments about a claim and ask an OpenAI model whether each one agrees.
+
+```{python}
+#| output: asis
+show(["label_post", "whoishiring_story_ids", "candidates", "label_comment"])
+```
+
+## Loading the prepared data
+
+These read the cleaned posts and join on the labels. They read files from `data/processed`, which you get by running the scripts in the README. You can pass your own file paths.
+
+```{python}
+#| output: asis
+show(["job_posts", "salary_posts", "company_key", "location"])
+```
+
+## Analysis
+
+These take a table of posts and return a summary by year. They work on the committed file `data/app/posts.csv.gz`, which has every column they need.
+
+```{python}
+#| output: asis
+show(["shares_by_year", "role_change", "entry_level_share", "ai_tools_share", "posts_per_month", "claim_talk", "median_ci"])
+```
+
+Example:
+
+```{python}
+#| echo: true
+import pandas as pd
+
+from hiring_trends import entry_level_share, median_ci
+
+posts = pd.read_csv("../data/app/posts.csv.gz")
+print((entry_level_share(posts) * 100).round(1).tail())
+
+salaries = posts.loc[posts["year"] == 2026, "salary_2026usd"].dropna()
+median, low, high = median_ci(salaries)
+print(f"2026 median salary: ${median:,.0f} (95% CI ${low:,.0f} to ${high:,.0f})")
+```

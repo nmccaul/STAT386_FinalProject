@@ -1,79 +1,247 @@
 [
   {
-    "objectID": "report.html",
-    "href": "report.html",
-    "title": "Report",
+    "objectID": "data.html",
+    "href": "data.html",
+    "title": "Data",
     "section": "",
-    "text": "What is AI actually doing to tech jobs, compared to what people say it’s doing? Job posts are a record of what companies hire for and pay, so we compare the claims people make on Hacker News to the job posts on the same site.\nWe ask four questions:\n\nWhich tech roles are growing or shrinking?\nDo the posts back up what people say about AI and jobs?\nWhat do companies ask for now?\nDo AI jobs pay more?"
+    "text": "All the files below are in the data/ folder of the repository. Each one is marked as raw (straight from the source), prepared (cleaned from raw data) or generated (labels or results we made)."
   },
   {
-    "objectID": "report.html#question",
-    "href": "report.html#question",
-    "title": "Report",
-    "section": "",
-    "text": "What is AI actually doing to tech jobs, compared to what people say it’s doing? Job posts are a record of what companies hire for and pay, so we compare the claims people make on Hacker News to the job posts on the same site.\nWe ask four questions:\n\nWhich tech roles are growing or shrinking?\nDo the posts back up what people say about AI and jobs?\nWhat do companies ask for now?\nDo AI jobs pay more?"
+    "objectID": "data.html#where-the-data-comes-from",
+    "href": "data.html#where-the-data-comes-from",
+    "title": "Data",
+    "section": "Where the data comes from",
+    "text": "Where the data comes from\n\n\n\nSource\nWhat we got\nCollected\n\n\n\n\nAlgolia Hacker News Search API\nEvery “Ask HN: Who is hiring?” thread and its top-level comments, April 2011 to November 2026 (185 threads)\nNovember 16, 2026\n\n\nAlgolia Hacker News Search API\nMonthly counts of comments matching each claim search, and a sample of matching comments\nCounts: December 4, 2026. Comment sample: December 4, 2026\n\n\nJev (typesafe.ai)\nRole, level and AI type for every post\nNovember 18–20, 2026\n\n\nOpenAI API\nMain level, entry level and AI tool labels for every post, and agree or disagree labels for sampled comments\nDecember 4, 2026\n\n\nBLS CPI-U\nYearly consumer price index, typed into the code\n2026 value is our estimate\n\n\n\nEverything from Hacker News is public. We don’t store usernames."
   },
   {
-    "objectID": "report.html#data",
-    "href": "report.html#data",
-    "title": "Report",
-    "section": "Data",
-    "text": "Data\nEvery month since 2011, Hacker News has posted a “Who is hiring?” thread where companies leave one comment per job. We pulled every thread through the Algolia Hacker News Search API, about 93,000 posts.\nFor the talk, we counted Hacker News comments each month that match searches for each claim: AI and junior jobs, AI replacing developers, vibe coding, AI engineers and layoffs."
+    "objectID": "data.html#committed-files",
+    "href": "data.html#committed-files",
+    "title": "Data",
+    "section": "Committed files",
+    "text": "Committed files\n\ndata/app/posts.csv.gz\nGenerated. One row per job post, after dropping comments that aren’t job posts. About 91,600 rows. The dashboard and report read this file.\n\n\n\n\n\n\n\n\nColumn\nType\nMeaning\n\n\n\n\npost_id\ninteger\nHacker News comment ID. Links to https://news.ycombinator.com/item?id=&lt;post_id&gt;\n\n\nmonth\ntext (YYYY-MM)\nMonth of the thread\n\n\nyear\ninteger\nYear of the thread\n\n\ncompany\ntext\nCompany name, taken from the first part of the post’s first line and lowercased. Blank if none was found\n\n\njev_role\ntext\nMain role, from Jev (frontend, backend, full stack, mobile, devops/infra, data scientist, data engineer, ML engineer, AI engineer, security, QA/test, designer, product manager, sales/solutions, other)\n\n\njev_ai_type\ntext\nbuilds AI, uses AI, AI product only or none\n\n\nmain_level\ntext\nLevel of the main job, from an OpenAI model: intern, new grad, junior, mid, senior or unspecified\n\n\nhires_entry_level\ntrue/false\nWhether the post hires at least one intern, new grad or junior person\n\n\nasks_for_ai_tools\ntrue/false\nWhether the post asks candidates to use AI coding tools. Runs a bit high\n\n\nsalary_usd\nnumber\nYearly salary in US dollars pulled from the text, middle of the range. Blank if none\n\n\nsalary_2026usd\nnumber\nSame salary in 2026 dollars. Only filled for one post per company, role and year\n\n\nlocation\ntext\nPlace from the first line: SF Bay, NYC, Seattle, remote, other US or outside US. Only filled where salary_2026usd is\n\n\n\n\n\ndata/app/role_change.csv\nGenerated. One row per role. Compares each role’s share of posts in 2023–26 to 2017–22.\n\n\n\n\n\n\n\n\nColumn\nType\nMeaning\n\n\n\n\njev_role\ntext\nRole\n\n\nbefore\ninteger\nPosts for the role in 2017–22\n\n\nafter\ninteger\nPosts for the role in 2023–26\n\n\nratio\nnumber\nShare after divided by share before. 1 means it moved with the market\n\n\nlow, high\nnumber\n95% interval from resampling companies 1,000 times\n\n\n\n\n\ndata/app/talk_counts.csv\nRaw (copied from the Algolia pull). One row per month from April 2011.\nAll claim counts leave out comments in the Who is hiring, Who wants to be hired and Freelancer threads, since those are job ads.\n\n\n\n\n\n\n\n\nColumn\nType\nMeaning\n\n\n\n\nmonth\ntext (YYYY-MM)\nMonth\n\n\nhn_items\ninteger\nAll Hacker News items (stories and comments) that month, from the jump in item IDs\n\n\nai\ninteger\nComments that say “AI”\n\n\nai_junior\ninteger\nComments matching “AI junior”\n\n\nai_replace_developers\ninteger\nComments matching “AI” with replace, replaces, replacing or replaced and developers, engineers, programmers, devs or coders, each comment counted once\n\n\nvibe_coding\ninteger\nComments that say “vibe coding”\n\n\nai_engineer\ninteger\nComments that say “AI engineer”\n\n\nlayoffs\ninteger\nComments that say “layoffs”\n\n\n\n\n\ndata/labels/jev_all.csv\nGenerated. Jev’s labels for all 93,454 top-level comments, including the ones that aren’t job posts.\n\n\n\n\n\n\n\n\nColumn\nType\nMeaning\n\n\n\n\npost_id\ninteger\nHacker News comment ID\n\n\njev_role\ntext\nMain role, or “not a job post”\n\n\njev_seniority\ntext\nLevel from Jev: intern, new grad, junior, mid, senior or unspecified. Picks the most junior level a post mentions, which is why we relabeled level with a second model\n\n\njev_ai_type\ntext\nAI type (see above)\n\n\njev_role_conf, jev_seniority_conf, jev_ai_type_conf\nnumber (0 to 1)\nJev’s confidence in each label\n\n\n\n\n\ndata/labels/openai_labels.csv\nGenerated. An OpenAI model’s labels for every top-level comment. Join to the posts on post_id.\n\n\n\n\n\n\n\n\nColumn\nType\nMeaning\n\n\n\n\npost_id\ninteger\nHacker News comment ID\n\n\nmain_level\ntext\nLevel the post emphasizes most: intern, new grad, junior, mid, senior or unspecified\n\n\nhires_entry_level\ntrue/false\nHires at least one intern, new grad or junior person\n\n\nasks_for_ai_tools\ntrue/false\nAsks candidates to use AI coding tools or says the team is AI-native. Runs a little high\n\n\n\n\n\ndata/labels/jev_sample.csv\nGenerated. The 400-post sample (25 per year) we used to compare Jev to keyword rules.\n\n\n\n\n\n\n\n\nColumn\nType\nMeaning\n\n\n\n\npost_id, month, year\n\nPost ID and date\n\n\ncompany, header\ntext\nCompany and first line of the post\n\n\nremote\ntrue/false\nFirst line says remote\n\n\nseniority\ntext\nLevel from keyword rules\n\n\nmentions_ai\ntrue/false\nText mentions AI, from keyword rules\n\n\njev_*\n\nJev’s labels and confidence, as in jev_all.csv\n\n\nrule_roles\ntext\nRoles found by keyword rules, separated by “;”\n\n\nrule_ai_type\ntext\nAI type from keyword rules\n\n\n\n\n\ndata/labels/review.csv\nGenerated. 50 sampled posts where Jev and the rules disagreed or Jev wasn’t confident, with the full text and blank my_role, my_seniority and my_ai_type columns for hand labels. Other columns match jev_sample.csv.\n\n\ndata/labels/stance.csv\nGenerated. About 1,400 sampled Hacker News comments from 2023 to 2026 that match one of the claims, with an OpenAI model’s label for whether the comment agrees.\n\n\n\n\n\n\n\n\nColumn\nType\nMeaning\n\n\n\n\ncomment_id\ninteger\nHacker News comment ID\n\n\nclaim\ntext\nai_junior, ai_replace_developers, vibe_coding or ai_engineer\n\n\nyear\ninteger\nYear of the comment\n\n\nstance\ntext\nagrees, disagrees, mixed or unsure, analogy or joke, or off topic\n\n\nsnippet\ntext\nFirst 200 characters of the comment\n\n\n\n\n\ndata/labels/stance_check.csv\nGenerated. 15 random comments per claim from stance.csv, with a link, the full text, the model’s stance and a blank our_stance column for our own label."
   },
   {
-    "objectID": "report.html#cleaning-and-labeling",
-    "href": "report.html#cleaning-and-labeling",
-    "title": "Report",
-    "section": "Cleaning and labeling",
-    "text": "Cleaning and labeling\nPosts are free text, so we used an LLM classifier to label each post’s role, seniority and AI type (builds AI, uses AI, AI product only or none). We first compared it to simple keyword rules on 400 posts, and the rules were too loose for role and seniority. We pulled salaries out of the text with our own parser."
+    "objectID": "data.html#files-that-arent-committed",
+    "href": "data.html#files-that-arent-committed",
+    "title": "Data",
+    "section": "Files that aren’t committed",
+    "text": "Files that aren’t committed\nThese are too big or easy to rebuild, so they’re in .gitignore. Run the commands from the project root after uv sync.\n\n\n\n\n\n\n\n\nFile\nKind\nHow to rebuild\n\n\n\n\ndata/raw/hn/hiring_threads.json\nRaw\nuv run python scripts/collect_hn_jobs.py\n\n\ndata/raw/hn/jobs/&lt;thread_id&gt;.json\nRaw, one per thread\nSame script. Skips threads it already has\n\n\ndata/processed/hn_jobs.csv\nPrepared, one row per top-level comment with month, company, first line, remote and text\nuv run python scripts/clean_hn_jobs.py\n\n\ndata/raw/hn/talk_counts.csv\nRaw\nuv run python scripts/collect_hn_talk.py (about 30 minutes)\n\n\ndata/raw/hn/stance_sample.csv\nRaw comment sample\nMade by scripts/label_stance.py\n\n\ndata/processed/role_shares.csv, seniority_shares.csv, ai_type_shares.csv\nGenerated\nuv run python scripts/job_shares.py\n\n\ndata/processed/role_change.csv\nGenerated\nuv run python scripts/plot_role_change.py\n\n\ndata/processed/talk_shares.csv\nGenerated\nuv run python scripts/talk_shares.py\n\n\ndata/processed/salary_*.csv\nGenerated\nscripts/salary_coverage.py, plot_salary_ai_type.py, salary_by_group.py\n\n\ndata/processed/claims_vs_posts.csv\nGenerated\nuv run python scripts/plot_claims.py\n\n\nfigures/*.png\nGenerated\nThe plot_* scripts\n\n\n\nTo rebuild the dashboard files in data/app/, run scripts/build_app_data.py and then scripts/plot_role_change.py. The README walks through every step in order."
   },
   {
-    "objectID": "report.html#findings",
-    "href": "report.html#findings",
-    "title": "Report",
-    "section": "Findings",
-    "text": "Findings\nComing soon."
-  },
-  {
-    "objectID": "report.html#limitations",
-    "href": "report.html#limitations",
-    "title": "Report",
-    "section": "Limitations",
-    "text": "Limitations\nComing soon."
-  },
-  {
-    "objectID": "package.html",
-    "href": "package.html",
-    "title": "Package",
-    "section": "",
-    "text": "All the code lives in the hiring_trends package in src/hiring_trends/. Install it from the project folder with:"
-  },
-  {
-    "objectID": "package.html#modules",
-    "href": "package.html#modules",
-    "title": "Package",
-    "section": "Modules",
-    "text": "Modules\n\nhn: downloads the Hacker News “Who is hiring?” threads and comment counts\njev: labels each post’s role, seniority and AI type\nfeatures: cleans post text and pulls out salaries with parse_salary and usd_salary\nanalysis: builds the job post table, yearly shares, role changes and salary tables\n\nMore detail on each function is coming soon."
-  },
-  {
-    "objectID": "tutorial.html",
-    "href": "tutorial.html",
-    "title": "Tutorial",
-    "section": "",
-    "text": "Coming soon: a walkthrough of rebuilding the dataset and charts from a fresh clone. For now, see the steps in the README."
+    "objectID": "data.html#api-keys",
+    "href": "data.html#api-keys",
+    "title": "Data",
+    "section": "API keys",
+    "text": "API keys\nCollecting the Hacker News data needs no key. Only the labeling steps do. The labels are already committed, so you only need keys to relabel. Put them in a .env file in the project root, which is never committed.\n\n\n\n\n\n\n\nVariable\nUsed by\n\n\n\n\nJEV_API_KEY, JEV_MODEL\nscripts/label_all.py and scripts/label_sample.py (Jev labels)\n\n\nOPENAI_API_KEY\nscripts/label_openai.py (level and AI tool labels) and scripts/label_stance.py (agree or disagree labels)"
   },
   {
     "objectID": "index.html",
     "href": "index.html",
     "title": "What is AI actually doing to tech jobs?",
     "section": "",
-    "text": "Nathan McCauley and Will Westover, STAT 386, Fall 2026.\nThere’s a lot of talk about AI replacing programmers, killing junior jobs and making AI engineer the hot new role. We compare that talk to what companies actually post in Hacker News “Who is hiring?” threads from 2011 to 2026."
+    "text": "People say a lot of things about AI and programming jobs. AI is replacing developers. Junior jobs are gone. Everyone vibe codes now. AI engineer is the new hot job.\nWe wanted to check those claims against what companies actually post. Every month since 2011, Hacker News has a “Who is hiring?” thread where companies leave one comment per job. We collected about 93,000 of those posts, labeled each one with its role, level and how it relates to AI, and pulled salaries out of the text. Then we compared that to how often people on Hacker News talk about each claim and whether they agree with it."
   },
   {
-    "objectID": "index.html#links",
-    "href": "index.html#links",
+    "objectID": "index.html#explore-the-project",
+    "href": "index.html#explore-the-project",
     "title": "What is AI actually doing to tech jobs?",
-    "section": "Links",
-    "text": "Links\n\nReport: the question, data, findings and limitations\nPackage: the hiring_trends Python package\nTutorial: how to rebuild the data and charts\nDashboard: explore roles, claims and salaries\nRepository\nDataset: job post labels and the dashboard data"
+    "section": "Explore the project",
+    "text": "Explore the project\n\nInteractive dashboard: filter by year, role and level and see the charts change.\nTechnical report: the full write-up, from the data to the answer.\nGitHub repository: all the code, with setup steps in the README.\nDataset: the job posts and labels we built, and the data dictionary that explains every column.\nPackage docs and tutorial: how to install and use our hiring_trends Python package."
+  },
+  {
+    "objectID": "index.html#short-answer",
+    "href": "index.html#short-answer",
+    "title": "What is AI actually doing to tech jobs?",
+    "section": "Short answer",
+    "text": "Short answer\nAI has changed what kinds of tech jobs get posted more than how many. AI engineer went from almost nothing to about 7% of posts, and some older roles like frontend and mobile shrank. Posts fell by about half after 2022, but that started when the hiring boom ended. Entry-level posts dropped before ChatGPT came out and have been flat since. Asking candidates to use AI coding tools only showed up in 2025 and 2026. See the report for the details and the limits."
+  },
+  {
+    "objectID": "tutorial.html",
+    "href": "tutorial.html",
+    "title": "Tutorial",
+    "section": "",
+    "text": "This tutorial uses the hiring_trends package to answer one question: which tech roles grew or shrank in Hacker News job posts after ChatGPT came out? It only uses data that’s already in the repository, so you don’t need any API keys."
+  },
+  {
+    "objectID": "tutorial.html#install",
+    "href": "tutorial.html#install",
+    "title": "Tutorial",
+    "section": "1. Install",
+    "text": "1. Install\nYou need uv. Clone the repository and install the package and its dependencies:\ngit clone https://github.com/nmccaul/STAT386_FinalProject.git\ncd STAT386_FinalProject\nuv sync\nThen start Python with uv run python from the repository folder, or open a notebook with uv run jupyter lab. The code below is run from the site/ folder when the website builds, which is why the file paths start with ../. From the repository folder, leave that part off."
+  },
+  {
+    "objectID": "tutorial.html#load-the-posts",
+    "href": "tutorial.html#load-the-posts",
+    "title": "Tutorial",
+    "section": "2. Load the posts",
+    "text": "2. Load the posts\ndata/app/posts.csv.gz has one row per job post from the “Who is hiring?” threads, with the labels already joined on.\n\nimport pandas as pd\n\nposts = pd.read_csv(\"../data/app/posts.csv.gz\")\nprint(len(posts), \"posts\")\nposts[[\"month\", \"company\", \"jev_role\", \"main_level\", \"hires_entry_level\"]].head()\n\n91610 posts\n\n\n\n\n\n\n\n\n\nmonth\ncompany\njev_role\nmain_level\nhires_entry_level\n\n\n\n\n0\n2011-04\ntoronto\nbackend\nsenior\nTrue\n\n\n1\n2011-04\nphiladelphia\nfull stack\nunspecified\nFalse\n\n\n2\n2011-04\nmontreal\nbackend\nunspecified\nFalse\n\n\n3\n2011-04\nNaN\nmobile\nunspecified\nFalse\n\n\n4\n2011-04\nsan francisco\nfrontend\nunspecified\nFalse\n\n\n\n\n\n\n\nEach post has a role, like backend or AI engineer, that a language model picked from the post’s text. The data page explains every column."
+  },
+  {
+    "objectID": "tutorial.html#look-at-role-shares-by-year",
+    "href": "tutorial.html#look-at-role-shares-by-year",
+    "title": "Tutorial",
+    "section": "3. Look at role shares by year",
+    "text": "3. Look at role shares by year\nshares_by_year gives the share of posts in each category of a column, by year. Here are a few roles:\n\nfrom hiring_trends import shares_by_year\n\nshares = shares_by_year(posts, \"jev_role\")\nshares[[\"posts\", \"AI engineer\", \"ML engineer\", \"frontend\", \"data scientist\"]].loc[2017:]\n\n\n\n\n\n\n\njev_role\nposts\nAI engineer\nML engineer\nfrontend\ndata scientist\n\n\nyear\n\n\n\n\n\n\n\n\n\n2017\n9267\n0.003\n0.021\n0.121\n0.025\n\n\n2018\n9511\n0.004\n0.021\n0.109\n0.026\n\n\n2019\n8328\n0.005\n0.020\n0.110\n0.022\n\n\n2020\n6975\n0.005\n0.024\n0.120\n0.019\n\n\n2021\n10110\n0.003\n0.020\n0.114\n0.020\n\n\n2022\n7438\n0.003\n0.025\n0.097\n0.016\n\n\n2023\n4061\n0.020\n0.041\n0.080\n0.011\n\n\n2024\n3807\n0.040\n0.038\n0.073\n0.015\n\n\n2025\n3957\n0.067\n0.039\n0.055\n0.008\n\n\n2026\n3040\n0.073\n0.035\n0.031\n0.009\n\n\n\n\n\n\n\nThe posts column is how many posts there were that year, and the rest are shares. AI engineer was well under 1% of posts until 2022 and then took off. Frontend and data scientist went the other way."
+  },
+  {
+    "objectID": "tutorial.html#compare-after-chatgpt-to-before",
+    "href": "tutorial.html#compare-after-chatgpt-to-before",
+    "title": "Tutorial",
+    "section": "4. Compare after ChatGPT to before",
+    "text": "4. Compare after ChatGPT to before\nShares by year are noisy, so role_change compares each role’s share in 2023 to 2026 with its share in 2017 to 2022. A ratio of 1 means the role kept up with the job market overall. Above 1 means it grew faster, and below 1 means it shrank.\nThe same companies post month after month, so the posts aren’t independent. role_change gets its 95% confidence interval by resampling companies instead of posts.\n\nfrom hiring_trends import role_change\n\nchange = role_change(posts)\nchange\n\n\n\n\n\n\n\n\nbefore\nafter\nratio\nlow\nhigh\n\n\njev_role\n\n\n\n\n\n\n\n\n\ndata scientist\n1120\n160\n0.496\n0.389\n0.615\n\n\nfrontend\n5787\n911\n0.547\n0.489\n0.606\n\n\nmobile\n2269\n394\n0.603\n0.494\n0.720\n\n\nQA/test\n391\n91\n0.808\n0.549\n1.129\n\n\ndata engineer\n1562\n390\n0.867\n0.733\n1.025\n\n\nbackend\n10028\n2560\n0.887\n0.817\n0.961\n\n\ndesigner\n639\n164\n0.891\n0.676\n1.181\n\n\nfull stack\n16997\n4996\n1.021\n0.966\n1.080\n\n\ndevops/infra\n4182\n1291\n1.072\n0.965\n1.192\n\n\nproduct manager\n769\n242\n1.093\n0.876\n1.340\n\n\nother\n4844\n1659\n1.190\n1.082\n1.309\n\n\nsecurity\n873\n303\n1.205\n0.898\n1.564\n\n\nsales/solutions\n865\n410\n1.646\n1.363\n1.999\n\n\nML engineer\n1106\n574\n1.803\n1.502\n2.152\n\n\nAI engineer\n197\n720\n12.694\n9.562\n18.353"
+  },
+  {
+    "objectID": "tutorial.html#plot-it",
+    "href": "tutorial.html#plot-it",
+    "title": "Tutorial",
+    "section": "5. Plot it",
+    "text": "5. Plot it\n\nimport altair as alt\n\nchange = change.reset_index()\nx = alt.X(\"ratio:Q\", scale=alt.Scale(type=\"log\"), title=\"Share after ChatGPT compared to before (log scale)\")\ny = alt.Y(\"jev_role:N\", sort=\"x\", title=None)\nbars = alt.Chart(change).mark_rule().encode(x=\"low:Q\", x2=\"high:Q\", y=y)\ndots = alt.Chart(change).mark_circle(size=70).encode(x=x, y=y, tooltip=[\"jev_role\", \"ratio\", \"low\", \"high\"])\none = alt.Chart(pd.DataFrame({\"ratio\": [1]})).mark_rule(color=\"gray\", strokeDash=[4, 4]).encode(x=\"ratio:Q\")\n(bars + dots + one).properties(width=550, height=350)\n\n\n\n\n\n\n\nAI engineer is far to the right of everything else. Its share of posts grew more than ten times, and even the low end of its interval is far above 1. ML engineer and sales or solutions roles also grew. Data scientist, frontend and mobile shrank by about half. Roles whose interval crosses the gray line, like devops and security, didn’t clearly change.\nThis shows what happened in the posts, not why. Hiring also slowed after the 2021 boom, so not every change here is because of AI."
+  },
+  {
+    "objectID": "tutorial.html#try-it-on-your-own-post",
+    "href": "tutorial.html#try-it-on-your-own-post",
+    "title": "Tutorial",
+    "section": "6. Try it on your own post",
+    "text": "6. Try it on your own post\nThe package can also pull a salary out of a post. Try changing the text:\n\nfrom hiring_trends import parse_salary, usd_salary\n\npost = \"Acme | AI Engineer | San Francisco or Remote | $180,000 - $230,000 + equity\"\nprint(parse_salary(post))\nprint(usd_salary(post))\n\n('USD', 180000.0, 230000.0)\n205000.0\n\n\nparse_salary returns the currency and the low and high ends of the range. usd_salary returns the middle of the range, but only for US dollars. It returns None for other currencies or when a post doesn’t list pay."
+  },
+  {
+    "objectID": "package.html",
+    "href": "package.html",
+    "title": "Package docs",
+    "section": "",
+    "text": "hiring_trends holds all the code behind this project: getting the Hacker News data, cleaning and labeling it, and building the tables and charts in the report and the dashboard."
+  },
+  {
+    "objectID": "package.html#install",
+    "href": "package.html#install",
+    "title": "Package docs",
+    "section": "Install",
+    "text": "Install\nYou need uv.\ngit clone https://github.com/nmccaul/STAT386_FinalProject.git\ncd STAT386_FinalProject\nuv sync\nRun code from the repository folder with uv run, so the package and the data paths work. The main functions can be imported straight from the package:\nfrom hiring_trends import job_posts, role_change, parse_salary\nThe functions that call Jev or OpenAI need JEV_API_KEY, JEV_MODEL or OPENAI_API_KEY in a .env file. Everything else works without keys, and the tutorial only uses the committed data."
+  },
+  {
+    "objectID": "package.html#getting-hacker-news-data",
+    "href": "package.html#getting-hacker-news-data",
+    "title": "Package docs",
+    "section": "Getting Hacker News data",
+    "text": "Getting Hacker News data\nThese download the “Who is hiring?” threads and count comments that match each claim. They call the Hacker News and Algolia APIs, so they take a while. You only need them to rebuild the raw data.\n\nfind_hiring_threads()\nFind every \"Ask HN: Who is hiring?\" thread and save the list.\n\nReturns:\n    A list of dicts with thread_id, month and title, oldest first. Also\n    written to RAW_DIR/hiring_threads.json.\n\n\nfetch_thread(thread_id)\nDownload one thread with all its comments, or read it if saved already.\n\nArgs:\n    thread_id: Hacker News item ID of the thread.\n\nReturns:\n    The thread as a dict from the Algolia items API.\n\n\nthread_posts(thread)\nGet the top-level comments (the job posts) from a thread.\n\nArgs:\n    thread: A thread from fetch_thread().\n\nReturns:\n    A list of comment dicts that have text.\n\n\njobs_table()\nBuild the cleaned job posts table from the saved threads.\n\nAssumes scripts/collect_hn_jobs.py has already saved the threads to RAW_DIR.\n\nReturns:\n    One row per post with post_id, month, company, header, remote and text.\n    Exact repeats within a month are dropped.\n\n\ntalk_counts(path=PosixPath('data/raw/hn/talk_counts.csv'), workers=8)\nCount Hacker News comments each month for each search, leaving out job threads.\n\nAppends to path and skips months already there, so it can be stopped and\nrerun. Runs through last month, a few months at a time in parallel.\n\nReturns:\n    The full table of monthly counts, with hn_items as the month's total."
+  },
+  {
+    "objectID": "package.html#cleaning-text-and-pulling-out-salaries",
+    "href": "package.html#cleaning-text-and-pulling-out-salaries",
+    "title": "Package docs",
+    "section": "Cleaning text and pulling out salaries",
+    "text": "Cleaning text and pulling out salaries\nThese work on the text of one post. They’re the keyword rules we compared the labels to, and the salary parser.\n\nclean_html(text)\nTurn Hacker News comment HTML into plain text.\n\nArgs:\n    text: Comment HTML from the Algolia API.\n\nReturns:\n    Plain text, with each &lt;p&gt; on a new line.\n\n\nmentions(text, pattern)\nCheck if a regex matches anywhere in the text, ignoring case.\n\nArgs:\n    text: Text to search.\n    pattern: Regex, like AI_PATTERN.\n\nReturns:\n    True if it matches.\n\n\nseniority(text)\nGuess a post's level with keyword rules.\n\nArgs:\n    text: Post header or full text.\n\nReturns:\n    The first level in SENIORITY_PATTERNS that matches, or \"unspecified\".\n\n\nroles(text)\nFind every role a post mentions with keyword rules.\n\nArgs:\n    text: Post header or full text.\n\nReturns:\n    A list of role names from ROLE_PATTERNS.\n\n\nai_type(text)\nGuess how AI relates to a job with keyword rules.\n\nArgs:\n    text: Post text.\n\nReturns:\n    \"builds AI\", \"uses AI\" or \"none\".\n\n\nparse_salary(text)\nFind the first yearly salary in a post.\n\nAmounts next to funding or price words, and amounts outside SALARY_RANGE,\nare skipped.\n\nArgs:\n    text: Post text, like \"Backend | $120k - $160k | Remote\".\n\nReturns:\n    A tuple of (currency, low, high), like (\"USD\", 120000.0, 160000.0),\n    or None if no salary is found.\n\n\nusd_salary(text)\nGet the middle of a post's salary range if it's in US dollars.\n\nArgs:\n    text: Post text.\n\nReturns:\n    The salary as a float, or None if there's no USD salary.\nExample:\n\nfrom hiring_trends import parse_salary, roles, usd_salary\n\npost = \"Acme | Senior Backend Engineer | Remote (US) | $150k - $190k + equity\"\nprint(parse_salary(post))\nprint(usd_salary(post))\nprint(roles(post))\n\n('USD', 150000.0, 190000.0)\n170000.0\n['backend']"
+  },
+  {
+    "objectID": "package.html#labeling-posts-and-comments",
+    "href": "package.html#labeling-posts-and-comments",
+    "title": "Package docs",
+    "section": "Labeling posts and comments",
+    "text": "Labeling posts and comments\nThese send text to a language model. label_post uses Jev. The stance functions find comments about a claim and ask an OpenAI model whether each one agrees.\n\nlabel_post(text)\nAsk Jev for a post's role, seniority and AI type.\n\nNeeds JEV_API_KEY and JEV_MODEL in .env. Only the first MAX_CHARS are sent.\n\nArgs:\n    text: Post text.\n\nReturns:\n    A dict with jev_role, jev_seniority and jev_ai_type, each with a _conf\n    confidence.\n\n\nwhoishiring_story_ids()\nGet the IDs of every story posted by the \"Who is hiring?\" bot.\n\nReturns:\n    A set of story IDs, so their comments can be left out.\n\n\ncandidates(claim, year)\nSearch for comments that might be about a claim in one year.\n\nArgs:\n    claim: A key in CLAIMS, like \"ai_junior\".\n    year: Year to search, month by month.\n\nReturns:\n    One row per comment with comment_id, story_id, created_at and text.\n\n\nlabel_comment(claim, text)\nAsk an OpenAI model for a comment's stance on a claim.\n\nNeeds OPENAI_API_KEY in the environment.\n\nArgs:\n    claim: A key in CLAIMS.\n    text: Comment text.\n\nReturns:\n    One of STANCES, or None if every try failed."
+  },
+  {
+    "objectID": "package.html#loading-the-prepared-data",
+    "href": "package.html#loading-the-prepared-data",
+    "title": "Package docs",
+    "section": "Loading the prepared data",
+    "text": "Loading the prepared data\nThese read the cleaned posts and join on the labels. They read files from data/processed, which you get by running the scripts in the README. You can pass your own file paths.\n\njob_posts(jobs_csv=PosixPath('data/processed/hn_jobs.csv'), labels_csv=PosixPath('data/labels/jev_all.csv'), level_labels_csv=PosixPath('data/labels/openai_labels.csv'))\nLoad job posts joined with their labels.\n\nArgs:\n    jobs_csv: Cleaned posts from scripts/clean_hn_jobs.py.\n    labels_csv: Jev labels from scripts/label_all.py.\n    level_labels_csv: OpenAI labels from scripts/label_openai.py.\n\nReturns:\n    One row per post with month, year, remote, company, the jev_ columns,\n    main_level, hires_entry_level and asks_for_ai_tools.\n    Posts Jev marked \"not a job post\" are dropped.\n\n\nsalary_posts(jobs_csv=PosixPath('data/processed/hn_jobs.csv'), labels_csv=PosixPath('data/labels/jev_all.csv'))\nLoad job posts that list a yearly salary in US dollars.\n\nCompanies that post every month would count many times, so only one post\nper company, role and year is kept.\n\nArgs:\n    jobs_csv: Cleaned posts from scripts/clean_hn_jobs.py.\n    labels_csv: Jev labels from scripts/label_all.py.\n\nReturns:\n    The job_posts() columns plus salary_usd (middle of the range),\n    salary_2026usd (adjusted with CPI) and location.\n\n\ncompany_key(header)\nGet a company name from a post's header line.\n\nArgs:\n    header: First line of a post, like \"Acme | Backend Engineer | Remote\".\n\nReturns:\n    The lowercased first part of the header, or None if it isn't a company name.\n\n\nlocation(header)\nGroup a post into a place from its header.\n\nArgs:\n    header: First line of a post.\n\nReturns:\n    The first matching place in LOCATIONS, or \"other US\"."
+  },
+  {
+    "objectID": "package.html#analysis",
+    "href": "package.html#analysis",
+    "title": "Package docs",
+    "section": "Analysis",
+    "text": "Analysis\nThese take a table of posts and return a summary by year. They work on the committed file data/app/posts.csv.gz, which has every column they need.\n\nshares_by_year(df, col)\nShare of posts in each category of a column, by year.\n\nArgs:\n    df: Posts from job_posts().\n    col: Column to split by, like \"jev_role\".\n\nReturns:\n    One row per year with a posts count and the share for each category.\n\n\nrole_change(df, before=(2017, 2022), after=(2023, 2026), reps=1000)\nCompare each role's share of posts after to before.\n\nThe same companies post month after month, so the 95% CI comes from\nresampling companies, not posts.\n\nArgs:\n    df: Posts from job_posts().\n    before: First and last year of the before period.\n    after: First and last year of the after period.\n    reps: Number of bootstrap resamples.\n\nReturns:\n    One row per role with post counts, the ratio (1 means it moved with\n    the market) and its 95% CI in low and high.\n\n\nentry_level_share(df)\nShare of posts each year that hire at least one intern, new grad or junior.\n\nArgs:\n    df: Posts from job_posts().\n\nReturns:\n    A series of shares indexed by year.\n\n\nai_tools_share(df)\nShare of posts each year that ask candidates to use AI coding tools.\n\nArgs:\n    df: Posts from job_posts().\n\nReturns:\n    A series of shares indexed by year. Runs a little high, since some\n    AI companies describing their product get counted.\n\n\nposts_per_month(df)\nAverage number of posts per monthly thread, by year.\n\nArgs:\n    df: Posts from job_posts().\n\nReturns:\n    A series indexed by year.\n\n\nclaim_talk(path=PosixPath('data/raw/hn/talk_counts.csv'))\nEach claim's comments per 100,000 Hacker News items, by year.\n\nArgs:\n    path: Monthly comment counts from scripts/collect_hn_talk.py.\n\nReturns:\n    One row per year and one column per claim (AI and juniors, AI replacing\n    developers, vibe coding and AI engineers).\n\n\nmedian_ci(values, n_boot=2000, seed=0)\nMedian with a 95% bootstrap confidence interval.\n\nArgs:\n    values: Numbers to take the median of.\n    n_boot: Number of bootstrap resamples.\n    seed: Random seed.\n\nReturns:\n    A tuple of (median, low, high).\nExample:\n\nimport pandas as pd\n\nfrom hiring_trends import entry_level_share, median_ci\n\nposts = pd.read_csv(\"../data/app/posts.csv.gz\")\nprint((entry_level_share(posts) * 100).round(1).tail())\n\nsalaries = posts.loc[posts[\"year\"] == 2026, \"salary_2026usd\"].dropna()\nmedian, low, high = median_ci(salaries)\nprint(f\"2026 median salary: ${median:,.0f} (95% CI ${low:,.0f} to ${high:,.0f})\")\n\nyear\n2022    9.2\n2023    7.4\n2024    6.1\n2025    7.4\n2026    7.8\nName: hires_entry_level, dtype: float64\n2026 median salary: $185,000 (95% CI $180,000 to $189,500)"
+  },
+  {
+    "objectID": "report.html",
+    "href": "report.html",
+    "title": "Technical report",
+    "section": "",
+    "text": "There’s a lot of talk about what AI is doing to programming jobs. People say AI is replacing developers, that junior jobs are disappearing, that everyone builds software by “vibe coding” now, and that AI engineer is the new hot job. Most of this comes from anecdotes and headlines.\nJob posts are a better record of what companies actually do. They show which roles companies hire for, what level they want and what they pay. So our question is: what is AI actually doing to tech jobs, compared to what people say it’s doing?\nThis matters to us because we’re about to look for jobs in this market, and a lot of students are making choices about what to study based on these claims. If the claims are wrong, people are worrying about the wrong things.\nTo keep the project small enough to finish, we only use Hacker News. It has both sides in one place: a monthly job thread going back to 2011, and a huge comment section where people argue about AI. We split the question into four parts:\n\nWhich roles grew and which shrank?\nDid entry-level hiring drop, and when?\nDo companies ask people to use AI tools, and what does “AI engineer” mean?\nDo AI jobs pay more?\n\nFor each part, we compare the posts to what people on Hacker News say."
+  },
+  {
+    "objectID": "report.html#the-question",
+    "href": "report.html#the-question",
+    "title": "Technical report",
+    "section": "",
+    "text": "There’s a lot of talk about what AI is doing to programming jobs. People say AI is replacing developers, that junior jobs are disappearing, that everyone builds software by “vibe coding” now, and that AI engineer is the new hot job. Most of this comes from anecdotes and headlines.\nJob posts are a better record of what companies actually do. They show which roles companies hire for, what level they want and what they pay. So our question is: what is AI actually doing to tech jobs, compared to what people say it’s doing?\nThis matters to us because we’re about to look for jobs in this market, and a lot of students are making choices about what to study based on these claims. If the claims are wrong, people are worrying about the wrong things.\nTo keep the project small enough to finish, we only use Hacker News. It has both sides in one place: a monthly job thread going back to 2011, and a huge comment section where people argue about AI. We split the question into four parts:\n\nWhich roles grew and which shrank?\nDid entry-level hiring drop, and when?\nDo companies ask people to use AI tools, and what does “AI engineer” mean?\nDo AI jobs pay more?\n\nFor each part, we compare the posts to what people on Hacker News say."
+  },
+  {
+    "objectID": "report.html#data",
+    "href": "report.html#data",
+    "title": "Technical report",
+    "section": "Data",
+    "text": "Data\n\nJob posts\nAt the start of every month, a Hacker News account called whoishiring posts “Ask HN: Who is hiring?”. Companies reply with one top-level comment per job or per company. One row in our data is one of those top-level comments.\nWe found every thread with the Algolia Hacker News Search API, then downloaded each thread with its comments. That gave us 185 monthly threads from April 2011 to November 2026 and about 93,000 posts. We downloaded them on November 16, 2026. The same data is on the official Hacker News API.\nFor each post we kept the month, the first line (which is usually the company, role and place), whether that line says remote, and the full text. We removed exact duplicate posts within a month.\n\n\nLabels for every post\nThe posts are free text, so we needed a way to turn them into columns. We first tried keyword rules, like looking for “frontend” or “senior”. On a sample of 400 posts, the rules were too loose. A post that says “we use React” isn’t always a frontend job, and many posts list several roles.\nSo we used Jev, an LLM classifier from typesafe.ai, to label every post with:\n\nthe main role, from a list of 15 like frontend, backend, ML engineer and AI engineer, plus “not a job post”\nthe level, like intern, junior, senior or unspecified\nthe AI type: builds AI, asks people to use AI tools, sells an AI product but the job isn’t AI, or no AI\n\nWhen we looked closer, Jev’s level label picked the most junior level in the post. A post saying “senior engineers, also hiring interns” counted as an intern post. To fix that, we asked an OpenAI model three new questions about every post: the main level, whether it hires anyone entry level, and whether it asks candidates to use AI coding tools. We use those for the level and AI tool results.\n\n\nHacker News talk\nTo measure talk, we counted Hacker News comments each month that match a search for each claim, like “AI junior”, “AI replace developers” and “vibe coding”. These counts also come from the Algolia API.\nA count only shows how much people talk about something, not whether they believe it. So for four claims we took a random sample of about 100 matching comments per year from 2023 to 2026 and had an OpenAI model label each one as agrees, disagrees, mixed, an analogy or joke, or off topic. That’s about 1,400 labeled comments.\n\n\nSalary\nSome posts list pay. We pulled the first yearly salary out of each post with pattern rules that handle things like “$120k - $160k” and “£60,000 to £80,000”. The data page lists every file and column."
+  },
+  {
+    "objectID": "report.html#preparing-the-data",
+    "href": "report.html#preparing-the-data",
+    "title": "Technical report",
+    "section": "Preparing the data",
+    "text": "Preparing the data\nThese are the choices that matter most for the results.\nDropping posts that aren’t jobs. About 1,800 top-level comments are replies, questions or people looking for work. Jev marked these and we dropped them, which leaves about 91,600 job posts.\nStarting most charts in 2015. Before about 2015, a lot of posts said “full time and interns” in their first line. That made the early entry-level numbers look high for a reason that has nothing to do with the job market. We start the level charts in 2015 so the early years don’t drive the trend.\nShares, not counts. Posts fell a lot after 2022, so raw counts for every role fell too. We look at each role’s share of posts instead. For the role changes, we compare each role’s share in 2023–26 to its share in 2017–22. A value of 1 means the role moved with the market.\nCompanies, not posts, for the intervals. The same companies post month after month, so posts aren’t independent. To get 95% confidence intervals for the role changes, we resampled companies 1,000 times instead of resampling posts. The company is the first part of each post’s first line.\nSalary rules. We skipped amounts next to words like raised, seed, revenue or ARR, since those are funding or sales, not pay. We also skipped amounts under $20,000 or over $1,000,000. A currency code after the number sets the currency, so “\\(58,000 CAD\" isn't counted as US dollars. We only compare US dollar salaries and use the middle of each range. We checked 30 posts by hand and the rules got about 28 right. Most misses were pay in another country written with a plain \"\\)”.\nInflation. We converted all pay to 2026 dollars using the yearly consumer price index (CPI-U) from the Bureau of Labor Statistics. The 2026 value is our own estimate since the year isn’t over.\nOne post per company, role and year for salary. Some companies post the same job every month. For salary, each company counts once per role and year so they don’t swamp the medians.\nLeaving the job threads out of the talk. The “Who is hiring?” threads are full of words like “AI engineer”, but those are job ads, not people talking. We leave comments in the whoishiring account’s threads out of the talk counts and the agree or disagree sample."
+  },
+  {
+    "objectID": "report.html#ethics",
+    "href": "report.html#ethics",
+    "title": "Technical report",
+    "section": "Ethics",
+    "text": "Ethics\nEverything we use is public. Anyone can read these posts and comments on Hacker News, and the APIs are free and don’t need a login. We don’t store usernames. Our tables only have post and comment IDs, the text, and our labels.\nThe labels come from language models, and they can be wrong. We checked them in a few ways (see below), but some posts are surely mislabeled. We tried to only report patterns big enough that a few percent of bad labels wouldn’t change them.\nHacker News is not the whole job market. It leans toward startups, software engineering and the San Francisco Bay Area. So our results describe the kind of companies that post on Hacker News, not all tech hiring."
+  },
+  {
+    "objectID": "report.html#findings",
+    "href": "report.html#findings",
+    "title": "Technical report",
+    "section": "Findings",
+    "text": "Findings\n\nPosts fell by about half after 2022\n\n\n\n\n\n\n\n\nThe thread peaked in 2021 with over 800 job posts a month. By 2023 it was down to about 340, and it has stayed around there. Almost every company posts once per thread, so the drop is mostly fewer companies posting, not companies posting less.\nThe drop lines up with ChatGPT, but it also lines up with the end of the 2021 hiring boom. Posts were already falling in 2022 before ChatGPT came out in November. We can’t separate those causes with this data.\n\n\nWhat changed is which jobs get posted\n\n\n\n\n\n\n\n\nEach dot is a role’s share of posts after ChatGPT divided by its share before. The lines are 95% intervals from resampling companies.\nAI engineer grew far more than anything else. It was under half a percent of posts each year from 2017 to 2022 and about 7% in 2025 and 2026. Because it started so small, the exact multiple changes a lot depending on which years you pick, so the real takeaway is just that it grew a lot. ML engineer also grew. Frontend, mobile, data scientist and backend all shrank as a share of posts. Security, devops and data engineer have intervals that cross 1, so we can’t say if they changed.\n\n\n\n\n\n\n\n\n\n\nWhat “AI engineer” means\nAI engineer is a new title, so we wanted to know if it’s a real kind of job or just a regular software job with a trendy name. We had an LLM read the duties in the AI engineer posts and sort them. About 55 to 65% are mostly AI systems work, like building agents and LLM pipelines. About a third mix AI work with general software work. Only a small share are general software jobs with AI in the title.\nSo it’s mostly a real specialty, but it’s often blended with normal software engineering. (We ran this check after the main labels, and its results aren’t in the repository yet.)\n\n\nEntry-level posts dropped before ChatGPT\n\n\n\n\n\n\n\n\nIn 2015, about 12% of posts hired at least one intern, new grad or junior person. By 2020 that was about 7%, and it has stayed close to 7% since. The drop happened before ChatGPT, and the years after ChatGPT look like 2020 and 2021.\nThe share of posts that are mainly for senior people rose steadily the whole time, from about a third to almost two thirds. Part of that is that more posts state a level now, but the steady climb started long before AI tools.\n\n\nAsking for AI tools is new\n\n\n\n\n\n\n\n\nAlmost no posts asked candidates to use AI coding tools like Copilot or Cursor until 2025. In 2026 it’s about 11%. This label runs a bit high, because the model sometimes counts an AI company describing its product as asking for AI tools. Even so, the jump is recent and real.\n\n\nWhat Hacker News says\n\n\n\n\n\n\n\n\nTo measure talk, we counted the comments each month that match a search for each claim, and divided by everything posted on Hacker News that month. We left out comments in the job threads, since many “AI engineer” matches were people listing it as their job title.\nTalk about all four claims was close to zero before 2022. After ChatGPT, talk about AI and junior jobs and about AI replacing developers grew every year until 2025, then leveled off. Vibe coding came out of nowhere in 2025 and became the biggest topic by far. Talk about AI engineers stayed small the whole time, even though the job itself grew more than any other.\n\n\n\n\n\n\n\n\nTalking about a claim isn’t the same as believing it. Among comments that actually take up the claim (leaving out jokes, analogies and off-topic matches), people disagree that AI will replace developers or that vibe coding is how people build now by almost 2 to 1.\nThe junior jobs claim is different. People lean toward agreeing with it. But the posts don’t really back it up. The entry-level share fell before ChatGPT and has been flat since 2020. So the claim people believe most is the one the posts support least, at least for the companies that post on Hacker News.\nMost comments that mention “AI engineer” aren’t about the job at all. They’re off topic or jokes, so we left that claim off this chart.\n\n\nDoes AI pay more?\n\n\n\n\n\n\n\n\nAfter adjusting for inflation, the median posted salary rose from about $155,000 in 2017 to about $185,000 in 2026. In today’s dollars that’s a modest raise. Much of the rise you’d see without adjusting is just inflation.\nThere’s another catch. Before about 2021, only a few percent of posts listed pay. After pay transparency laws in places like Colorado, New York and California, that went up to about a quarter. The posts that list pay now are also more often senior. So some of the rise is a change in which posts list pay, not a real raise.\nSince 2023, jobs that build AI pay about 9% more than jobs with no AI. But AI jobs are much more often in San Francisco, where pay is higher. When we compare jobs in the same place, the gap shrinks to about 4 to 8%. AI jobs pay a bit more, but not by much."
+  },
+  {
+    "objectID": "report.html#the-answer",
+    "href": "report.html#the-answer",
+    "title": "Technical report",
+    "section": "The answer",
+    "text": "The answer\nSo what is AI actually doing to tech jobs? Based on Hacker News posts, it’s mostly changing the mix of jobs, not wiping them out.\n\nAI engineer is a real new job. It grew from almost nothing to about 7% of posts, and most of those posts are real AI systems work.\nFewer posts, but not clearly because of AI. Posts fell by about half, but the drop started with the end of the 2021 hiring boom.\nEntry-level posts dropped before AI tools. The share fell from 2015 to 2020 and has been flat since. This is the claim people on Hacker News believe most, and the posts don’t support it.\nAI tool use is only starting to show up in posts. It went from almost nothing to about 1 in 10 posts in 2026.\nAI jobs pay a little more. The gap is small once you compare jobs in the same place."
+  },
+  {
+    "objectID": "report.html#limitations",
+    "href": "report.html#limitations",
+    "title": "Technical report",
+    "section": "Limitations",
+    "text": "Limitations\n\nHacker News leans toward startups and San Francisco. Big companies, non-software jobs and most of the country aren’t well covered.\nEvery label comes from a language model. We checked samples, but some labels are wrong, and the AI tools label runs high.\nOur results are associations. Hiring slowed for many reasons at the same time AI took off, and we can’t separate them.\nA post isn’t a hire. One post can be for many jobs or none.\nFew posts listed pay before about 2021, so early salary numbers are noisy, and the posts that list pay aren’t a random sample.\n2026 is a partial year.\nThe talk counts come from Algolia search, which matches words, not meaning. That’s why we added the agree or disagree labels."
+  },
+  {
+    "objectID": "report.html#next-steps",
+    "href": "report.html#next-steps",
+    "title": "Technical report",
+    "section": "Next steps",
+    "text": "Next steps\n\nCompare to a broader source, like H-1B wage filings or job boards such as Greenhouse, to see if the same patterns show up outside Hacker News.\nHand label a bigger random sample of posts to measure how often the labels are wrong.\nLook at what skills AI engineer posts ask for, and how that changes over time.\nTrack the AI tools share through 2027, since it only just started."
+  },
+  {
+    "objectID": "report.html#how-we-checked-our-work",
+    "href": "report.html#how-we-checked-our-work",
+    "title": "Technical report",
+    "section": "How we checked our work",
+    "text": "How we checked our work\n\nWe compared Jev’s labels to keyword rules on a sample of 400 posts and read the posts where they disagreed. That’s how we decided to use Jev.\nWe noticed the level problem by reading posts, and relabeled level with a second model.\nWe checked the salary rules against 30 posts, and they got about 28 right. Most misses were Canadian or Australian pay written with a plain dollar sign.\nWe compared the agree or disagree labels to our own reading of 20 comments, and they matched on 17. The misses were vague comments that could go either way."
+  },
+  {
+    "objectID": "report.html#member-contributions",
+    "href": "report.html#member-contributions",
+    "title": "Technical report",
+    "section": "Member contributions",
+    "text": "Member contributions\nWill Westover led the Hacker News data: collecting the job threads and comment counts, labeling the posts and comments, the role change and claims analysis, and the dashboard.\nNathan McCauley led the salary analysis, including the salary rules, inflation adjustment and comparisons by place, level and role, and deployed the Streamlit app.\nWe reviewed each other’s code through pull requests on GitHub and worked on the report and website together."
+  },
+  {
+    "objectID": "report.html#ai-assistance",
+    "href": "report.html#ai-assistance",
+    "title": "Technical report",
+    "section": "AI assistance",
+    "text": "AI assistance\nWe used Claude Code to help write and review code and analysis, to run some of the checks above, and to help draft this website. We read and ran the code ourselves and checked the numbers in the report against the data.\nLanguage models are also part of our method. Jev labeled the role, level and AI type of every post. An OpenAI model labeled the main level, entry-level hiring and AI tool use of every post, and whether sampled comments agree with each claim. We checked samples of these labels by hand as described above."
+  },
+  {
+    "objectID": "report.html#sources",
+    "href": "report.html#sources",
+    "title": "Technical report",
+    "section": "Sources",
+    "text": "Sources\n\nHacker News “Who is hiring?” threads and comments, through the Algolia Hacker News Search API and the official Hacker News API. Job threads downloaded November 16, 2026.\nU.S. Bureau of Labor Statistics, Consumer Price Index for All Urban Consumers (CPI-U), yearly averages.\nJev by typesafe.ai, for the role, level and AI type labels.\nOpenAI API, for the level, AI tool and agree or disagree labels."
   }
 ]

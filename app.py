@@ -33,8 +33,8 @@ CLAIMS = [
         "title": "AI engineer is the new hot job",
         "talk": "ai_engineer",
         "posts_label": "AI engineer share of posts (%)",
-        "story": "This is where the talk and the posts line up best. AI engineer went from almost no posts "
-                 "to one of the bigger roles in a few years.",
+        "story": "AI engineer went from almost no posts to one of the bigger roles in a few years. "
+                 "Talk about AI engineers on HN grew much less than the posts did.",
     },
 ]
 

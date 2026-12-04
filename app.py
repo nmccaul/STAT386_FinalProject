@@ -1,5 +1,4 @@
 import altair as alt
-import numpy as np
 import pandas as pd
 import streamlit as st
 
@@ -70,21 +69,6 @@ def posts_measure(posts, talk_col):
     return (posts["jev_role"] == "AI engineer").groupby(posts["year"]).mean() * 100
 
 
-def role_change(posts):
-    # Each role's share of posts in 2023-26 divided by its share in 2017-22.
-    before = posts[posts["year"].between(2017, 2022)]["jev_role"].value_counts()
-    after = posts[posts["year"].between(2023, 2026)]["jev_role"].value_counts()
-    ratio = (after / after.sum()) / (before / before.sum())
-    # 95% confidence interval, done on the log scale.
-    se = np.sqrt(1 / after - 1 / after.sum() + 1 / before - 1 / before.sum())
-    return pd.DataFrame({
-        "role": ratio.index,
-        "ratio": ratio,
-        "low": ratio * np.exp(-1.96 * se),
-        "high": ratio * np.exp(1.96 * se),
-    }).dropna()
-
-
 st.set_page_config(page_title="AI and Tech Hiring", layout="wide")
 posts, talk = load()
 
@@ -96,12 +80,10 @@ with st.sidebar:
     )
     levels = st.multiselect("Levels", sorted(posts["jev_seniority"].unique()))
 
-all_years = posts
 posts = posts[posts["year"].between(*years)]
 talk = talk.loc[years[0]:years[1]]
 if levels:
     posts = posts[posts["jev_seniority"].isin(levels)]
-    all_years = all_years[all_years["jev_seniority"].isin(levels)]
 
 st.title("What AI is doing to tech jobs")
 st.write(
@@ -114,7 +96,8 @@ st.write(
     "Each dot is a role's share of posts after ChatGPT compared to before. Anything right of the gray line "
     "grew faster than the job market, and anything left of it shrank. AI engineer grew the most by far."
 )
-change = role_change(all_years)
+# Precomputed by scripts/plot_role_change.py since the intervals resample companies.
+change = pd.read_csv("data/app/role_change.csv").rename(columns={"jev_role": "role"})
 order = change.sort_values("ratio")["role"].tolist()
 x = alt.X("ratio:Q", scale=alt.Scale(type="log"), title="Change in share of posts (1 = same as the market)")
 y = alt.Y("role:N", sort=order, title=None)

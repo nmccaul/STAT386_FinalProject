@@ -11,9 +11,9 @@ NOT_COMPANIES = {"", "remote", "onsite", "company", "location", "hiring", "hi", 
 
 
 def company_key(header):
-    # The company is usually the first chunk of the header, before a | or - or (.
-    header = re.sub(r"https?://(www\.)?", "", str(header).lower())
-    key = re.split(r"\||\s[-–—•/]\s|\(|,|:|\bis\b|\bin\b", header)[0].strip(" .[]")
+    # The company is usually the first part of the header, like "Acme | Backend Engineer | Remote".
+    header = str(header).lower().replace("https://", "").replace("http://", "").replace("www.", "")
+    key = re.split(r"\||\(| - |,|:", header)[0].strip(" .")
     return None if key in NOT_COMPANIES else key
 
 
@@ -33,33 +33,32 @@ def shares_by_year(df, col):
     return shares
 
 
-def role_change(df, before=(2017, 2022), after=(2023, 2026), reps=1000, seed=386):
-    # Each role's share after over its share before, so 1 means it moved with
-    # the market. The same companies post month after month, so the 95% CI
-    # comes from resampling companies instead of posts.
-    df = df[df["year"].between(before[0], after[1])]
-    period = np.where(df["year"] <= before[1], "before", "after")
-    company = df["company"].fillna(df["post_id"].astype(str))
-    counts = pd.crosstab(company, [period, df["jev_role"]])
+def share_ratio(counts):
+    # Each role's share of posts after, divided by its share before.
+    after = counts["after"].sum()
+    before = counts["before"].sum()
+    return (after / after.sum()) / (before / before.sum())
 
-    def ratio(totals):
-        share_after = totals["after"].div(totals["after"].sum(axis=1), axis=0)
-        share_before = totals["before"].div(totals["before"].sum(axis=1), axis=0)
-        return share_after / share_before
 
-    rng = np.random.default_rng(seed)
-    n = len(counts)
+def role_change(df, before=(2017, 2022), after=(2023, 2026), reps=1000):
+    # 1 means the role moved with the market. The same companies post month
+    # after month, so the 95% CI comes from resampling companies, not posts.
+    df = df[df["year"].between(before[0], after[1])].copy()
+    df["period"] = np.where(df["year"] <= before[1], "before", "after")
+    df["company"] = df["company"].fillna(df["post_id"].astype(str))
+    counts = pd.crosstab(df["company"], [df["period"], df["jev_role"]])
+
+    rng = np.random.default_rng(386)
     boot = []
     for _ in range(reps):
-        weights = np.bincount(rng.integers(0, n, n), minlength=n)
-        boot.append(weights @ counts.to_numpy())
-    boot = ratio(pd.DataFrame(boot, columns=counts.columns))
+        resample = counts.sample(len(counts), replace=True, random_state=rng)
+        boot.append(share_ratio(resample))
+    boot = pd.DataFrame(boot)
 
-    totals = counts.sum().to_frame().T
     out = pd.DataFrame({
-        "before": totals["before"].iloc[0],
-        "after": totals["after"].iloc[0],
-        "ratio": ratio(totals).iloc[0],
+        "before": counts["before"].sum(),
+        "after": counts["after"].sum(),
+        "ratio": share_ratio(counts),
         "low": boot.quantile(0.025),
         "high": boot.quantile(0.975),
     })

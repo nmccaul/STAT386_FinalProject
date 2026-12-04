@@ -49,7 +49,11 @@ This drops posts Jev marked as not a job post and writes the share of posts by y
 uv run python scripts/plot_role_change.py
 ```
 
-This compares each role's share of posts in 2023–26 to 2017–22, so 1 means the role moved with the market. It writes `data/processed/role_change.csv` with 95% confidence intervals and saves the chart to `figures/role_change.png`.
+This compares each role's share of posts in 2023–26 to 2017–22, so 1 means the role moved with the market. It writes `data/processed/role_change.csv` with 95% confidence intervals, saves the chart to `figures/role_change.png`, and copies the table to `data/app/role_change.csv` for the dashboard.
+
+The same companies post in thread after thread, so posts aren't independent. The intervals come from resampling companies 1,000 times instead of treating each post on its own. The company is the first part of each post's header, and almost every post has one.
+
+AI engineer went from under half a percent of posts each year in 2017–22 to about 7% in 2025 and 2026. It started so small that the exact multiple changes a lot depending on which years you compare, so the takeaway is that it grew a lot, not the specific number.
 
 ## Salary
 
@@ -97,7 +101,7 @@ Both start in 2015. Before that, many posts say "full time and interns" and Jev 
 uv run streamlit run app.py
 ```
 
-Opens an interactive dashboard in your browser. It walks through which roles grew and shrank, what people say vs what the posts show, and salaries. You can filter by year, role and level. It reads the small committed files in `data/app/`, so it works from a fresh clone. To rebuild those files after changing the labels or talk counts, run `uv run python scripts/build_app_data.py`.
+Opens an interactive dashboard in your browser. It walks through which roles grew and shrank, what people say vs what the posts show, and salaries. You can filter by year, role and level. It reads the small committed files in `data/app/`, so it works from a fresh clone. To rebuild those files after changing the labels or talk counts, run `uv run python scripts/build_app_data.py` and `uv run python scripts/plot_role_change.py`. The role change chart doesn't follow the level filter.
 
 ## Layout
 

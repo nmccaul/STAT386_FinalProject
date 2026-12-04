@@ -6,11 +6,13 @@ from hiring_trends import analysis
 
 OUT_CSV = Path("data/processed/role_change.csv")
 OUT_PNG = Path("figures/role_change.png")
+APP_CSV = Path("data/app/role_change.csv")
 
 
 def main():
     change = analysis.role_change(analysis.job_posts())
     change.to_csv(OUT_CSV)
+    change.to_csv(APP_CSV)
     print(change.to_string())
 
     fig, ax = plt.subplots(figsize=(7, 5.5))

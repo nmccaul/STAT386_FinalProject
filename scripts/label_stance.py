@@ -2,16 +2,15 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pandas as pd
-from dotenv import find_dotenv, load_dotenv
+from dotenv import load_dotenv
 
 from hiring_trends import stance
 
-load_dotenv(find_dotenv(usecwd=True))
+load_dotenv()
 
-ROOT = Path(__file__).resolve().parent.parent
-SAMPLE_CSV = ROOT / "data/raw/hn/stance_sample.csv"
-LABELS_CSV = ROOT / "data/labels/stance.csv"
-CHECK_CSV = ROOT / "data/labels/stance_check.csv"
+SAMPLE_CSV = Path("data/raw/hn/stance_sample.csv")
+LABELS_CSV = Path("data/labels/stance.csv")
+CHECK_CSV = Path("data/labels/stance_check.csv")
 YEARS = [2023, 2024, 2025, 2026]
 PER_YEAR = 100
 

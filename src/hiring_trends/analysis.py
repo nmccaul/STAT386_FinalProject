@@ -3,7 +3,7 @@
 import numpy as np
 import pandas as pd
 
-from hiring_trends import hn, jev
+from hiring_trends import features, hn, jev
 
 
 def job_posts():
@@ -57,3 +57,17 @@ def claim_talk():
     totals = df.drop(columns="month").groupby("year").sum()
     claims = [q for q in hn.TALK_QUERIES if q not in ("ai", "layoffs")]
     return totals[claims].div(totals["ai"], axis=0)
+
+
+def salary_posts():
+    text = pd.read_csv(hn.JOBS_CSV, usecols=["post_id", "text"])
+    df = job_posts().merge(text, on="post_id")
+    df["salary_usd"] = df["text"].map(features.usd_salary)
+    return df[df["salary_usd"].notna()].drop(columns="text")
+
+
+def median_ci(values, n_boot=2000, seed=0):
+    rng = np.random.default_rng(seed)
+    values = np.asarray(values)
+    boots = np.median(rng.choice(values, (n_boot, len(values))), axis=1)
+    return np.median(values), *np.percentile(boots, [2.5, 97.5])

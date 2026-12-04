@@ -59,6 +59,14 @@ uv run python scripts/salary_coverage.py
 
 `parse_salary` in `features.py` pulls the first yearly salary out of a post as (currency, low, high), like `$120k - $160k` or `£60,000 to £80,000`. A code after the amount sets the currency, so `$58,000 CAD` is CAD. `usd_salary` gives the midpoint of a USD range. It needs a currency symbol and skips amounts under 20,000 or over 1,000,000 so hourly rates and funding rounds don't count. The script writes the share of job posts with a salary and the median USD midpoint by year to `data/processed/salary_coverage.csv`.
 
+## Salary by AI type
+
+```bash
+uv run python scripts/plot_salary_ai_type.py
+```
+
+Compares the median posted USD salary for each AI type in 2017–22 and 2023–26, with 95% bootstrap confidence intervals. Groups with fewer than 20 salaries are left out, which drops "uses AI" before 2023. It writes `data/processed/salary_by_ai_type.csv` and `figures/salary_by_ai_type.png`.
+
 ## Hacker News talk
 
 ```bash

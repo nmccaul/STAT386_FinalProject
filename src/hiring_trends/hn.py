@@ -1,4 +1,4 @@
-"""Hacker News job posts and comment counts from the Algolia API."""
+"""Collect Hacker News job posts and comment counts from the Algolia API."""
 
 import json
 import time
@@ -28,6 +28,12 @@ def get_json(url, params=None, tries=5):
 
 
 def find_hiring_threads():
+    """Find every "Ask HN: Who is hiring?" thread and save the list.
+
+    Returns:
+        A list of dicts with thread_id, month and title, oldest first. Also
+        written to RAW_DIR/hiring_threads.json.
+    """
     data = get_json(
         f"{API_URL}/search_by_date",
         params={"tags": "story,author_whoishiring", "hitsPerPage": 1000},
@@ -44,6 +50,14 @@ def find_hiring_threads():
 
 
 def fetch_thread(thread_id):
+    """Download one thread with all its comments, or read it if saved already.
+
+    Args:
+        thread_id: Hacker News item ID of the thread.
+
+    Returns:
+        The thread as a dict from the Algolia items API.
+    """
     path = RAW_DIR / "jobs" / f"{thread_id}.json"
     if path.exists():
         return json.loads(path.read_text())
@@ -54,10 +68,26 @@ def fetch_thread(thread_id):
 
 
 def thread_posts(thread):
+    """Get the top-level comments (the job posts) from a thread.
+
+    Args:
+        thread: A thread from fetch_thread().
+
+    Returns:
+        A list of comment dicts that have text.
+    """
     return [c for c in thread["children"] if c.get("text")]
 
 
 def jobs_table():
+    """Build the cleaned job posts table from the saved threads.
+
+    Assumes scripts/collect_hn_jobs.py has already saved the threads to RAW_DIR.
+
+    Returns:
+        One row per post with post_id, month, company, header, remote and text.
+        Exact repeats within a month are dropped.
+    """
     threads = json.loads((RAW_DIR / "hiring_threads.json").read_text())
     rows = []
     for t in threads:
@@ -115,6 +145,14 @@ def comment_count(query, start, end):
 
 
 def talk_counts():
+    """Count Hacker News comments each month for every search in TALK_QUERIES.
+
+    Appends to RAW_DIR/talk_counts.csv and skips months already there, so it
+    can be stopped and rerun. Runs through last month.
+
+    Returns:
+        The full table of monthly counts, with hn_items as the month's total.
+    """
     # Algolia only estimates the total for an empty query, so we use the jump
     # in item IDs (stories and comments) as the monthly total.
     path = RAW_DIR / "talk_counts.csv"

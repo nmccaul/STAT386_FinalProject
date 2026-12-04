@@ -2,6 +2,8 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+from hiring_trends import analysis
+
 CHATGPT = 2022.9
 
 # Each claim: what we search for in HN comments, how we measure it in posts, and what we found.
@@ -59,11 +61,9 @@ def line_chart(df, y, y_title, color="#4c9be8"):
 
 def posts_measure(posts, talk_col):
     if talk_col == "ai_junior":
-        stated = posts[posts["jev_seniority"] != "unspecified"]
-        is_entry = stated["jev_seniority"].isin(["intern", "new grad", "junior"])
-        return is_entry.groupby(stated["year"]).mean() * 100
+        return analysis.entry_level_share(posts) * 100
     if talk_col == "ai_replace_developers":
-        return posts.groupby("year").size() / posts.groupby("year")["month"].nunique()
+        return analysis.posts_per_month(posts)
     if talk_col == "vibe_coding":
         return (posts["jev_ai_type"] == "uses AI").groupby(posts["year"]).mean() * 100
     return (posts["jev_role"] == "AI engineer").groupby(posts["year"]).mean() * 100

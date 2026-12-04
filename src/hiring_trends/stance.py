@@ -76,6 +76,11 @@ def get_json(path, params):
 
 
 def whoishiring_story_ids():
+    """Get the IDs of every story posted by the "Who is hiring?" bot.
+
+    Returns:
+        A set of story IDs, so their comments can be left out.
+    """
     ids = set()
     page = 0
     while True:
@@ -107,6 +112,15 @@ def search_comments(query, start, end):
 
 
 def candidates(claim, year):
+    """Search for comments that might be about a claim in one year.
+
+    Args:
+        claim: A key in CLAIMS, like "ai_junior".
+        year: Year to search, month by month.
+
+    Returns:
+        One row per comment with comment_id, story_id, created_at and text.
+    """
     rows = []
     for start in pd.date_range(f"{year}-01-01", f"{year}-12-01", freq="MS"):
         end = start + pd.offsets.MonthBegin()
@@ -118,6 +132,17 @@ def candidates(claim, year):
 
 
 def label_comment(claim, text):
+    """Ask an OpenAI model for a comment's stance on a claim.
+
+    Needs OPENAI_API_KEY in the environment.
+
+    Args:
+        claim: A key in CLAIMS.
+        text: Comment text.
+
+    Returns:
+        One of STANCES, or None if every try failed.
+    """
     body = {
         "model": MODEL,
         "messages": [{"role": "user", "content": PROMPT.format(claim=CLAIMS[claim]["claim"], text=text[:MAX_CHARS])}],

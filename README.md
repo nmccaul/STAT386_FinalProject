@@ -2,6 +2,8 @@
 
 Nathan McCauley and Will Westover. See `proposal.md` for the plan.
 
+Project website: <https://nmccaul.github.io/STAT386_FinalProject/>
+
 ## Setup
 
 You need [uv](https://docs.astral.sh/uv/).
@@ -145,7 +147,16 @@ uv run streamlit run app.py
 
 Opens an interactive dashboard in your browser. It walks through which roles grew and shrank, what people say vs what the posts show, and salaries. You can filter by year, role and level. It reads the small committed files in `data/app/`, so it works from a fresh clone. To rebuild those files after changing the labels or talk counts, run `uv run python scripts/build_app_data.py` and `uv run python scripts/plot_role_change.py`. The role change chart doesn't follow the level filter.
 
+## Website
+
+The site source is in `site/` and builds into `docs/`, which GitHub Pages serves. Run a full render before pushing so `docs/` stays up to date.
+
+```bash
+uv run quarto render site
+```
+
 ## Layout
 
 - `src/hiring_trends/`: `hn.py` for Hacker News, `jev.py` for the labels, `analysis.py` for the summary tables, `features.py` for the keyword rules, `stance.py` for the agree/disagree labels
 - `scripts/`: one script per step
+- `site/`: the project website (Quarto), built into `docs/`

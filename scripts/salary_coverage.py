@@ -10,9 +10,8 @@ OUT = Path("data/processed/salary_coverage.csv")
 def main():
     text = pd.read_csv(hn.JOBS_CSV, usecols=["post_id", "text"])
     df = analysis.job_posts().merge(text, on="post_id")
-    salary = df["text"].map(features.parse_salary)
-    df["has_salary"] = salary.notna()
-    df["usd_mid"] = salary.map(lambda s: (s[1] + s[2]) / 2 if s and s[0] == "$" else None)
+    df["has_salary"] = df["text"].map(features.parse_salary).notna()
+    df["usd_mid"] = df["text"].map(features.usd_salary)
 
     out = df.groupby("year").agg(
         posts=("post_id", "size"),

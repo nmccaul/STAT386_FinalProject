@@ -134,18 +134,31 @@ for claim in CLAIMS:
 
 st.header("Does AI pay more?")
 st.write(
-    "Only some posts list a salary, so this is a rough picture. Salaries went up over time, "
-    "and jobs that build AI pay a bit more than the rest."
+    "Few posts listed a salary before pay transparency laws, so this is a rough picture. "
+    "Salaries are in 2026 dollars, and a company that posts every month only counts once a year. "
+    "Most of the rise in posted pay is inflation, and some of the rest is that more senior jobs list pay now."
 )
-paid = posts[posts["salary_usd"].notna()]
-if roles:
-    paid = paid[paid["jev_role"].isin(roles)]
+paid = posts[posts["salary_2026usd"].notna()]
+by_role = paid[paid["jev_role"].isin(roles)] if roles else paid
 # Skip years with too few salaries to trust.
-by_year = paid.groupby("year")["salary_usd"]
+by_year = by_role.groupby("year")["salary_2026usd"]
 median = by_year.median()[by_year.size() >= 20].rename("salary").reset_index()
-st.altair_chart(line_chart(median, "salary:Q", "Median salary (USD)"), width="stretch")
-by_type = alt.Chart(paid).mark_boxplot(color="#4c9be8").encode(
-    x=alt.X("jev_ai_type:N", title=None, axis=alt.Axis(labelAngle=0)),
-    y=alt.Y("salary_usd:Q", title="Salary (USD)", scale=alt.Scale(domain=[0, 400_000], clamp=True)),
+st.altair_chart(line_chart(median, "salary:Q", "Median salary (2026 dollars)"), width="stretch")
+
+st.write(
+    "Since 2023, jobs that build AI pay a bit more than jobs with no AI. Part of that is because more of them "
+    "are in San Francisco. Compared in the same place, the gap gets smaller."
 )
-st.altair_chart(by_type.properties(height=300), width="stretch")
+all_posts = load()[0]
+recent = all_posts[(all_posts["year"] >= 2023) & all_posts["salary_2026usd"].notna()]
+ai_vs_none = recent[recent["jev_ai_type"].isin(["builds AI", "none"])]
+groups = ai_vs_none.groupby(["location", "jev_ai_type"])["salary_2026usd"]
+by_place = groups.median()[groups.size() >= 20].rename("salary").reset_index()
+place_bars = alt.Chart(by_place).mark_bar().encode(
+    x=alt.X("salary:Q", title="Median salary (2026 dollars)"),
+    y=alt.Y("location:N", title=None),
+    yOffset=alt.YOffset("jev_ai_type:N"),
+    color=alt.Color("jev_ai_type:N", title=None, scale=alt.Scale(range=["#e07b39", "#aaaaaa"])),
+    tooltip=["location", "jev_ai_type", alt.Tooltip("salary", format=",.0f")],
+)
+st.altair_chart(place_bars.properties(height=300), width="stretch")

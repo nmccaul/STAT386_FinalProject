@@ -69,7 +69,13 @@ AI engineer went from under half a percent of posts each year in 2017–22 to ab
 uv run python scripts/salary_coverage.py
 ```
 
-`parse_salary` in `features.py` pulls the first yearly salary out of a post as (currency, low, high), like `$120k - $160k` or `£60,000 to £80,000`. A code after the amount sets the currency, so `$58,000 CAD` is CAD. `usd_salary` gives the midpoint of a USD range. It needs a currency symbol and skips amounts under 20,000 or over 1,000,000 so hourly rates and funding rounds don't count. The script writes the share of job posts with a salary and the median USD midpoint by year to `data/processed/salary_coverage.csv`.
+We pull the first yearly salary out of each post with keyword rules in `features.py`, like `$120k - $160k`, `140K-$180K` or `£60,000 to £80,000`. A code after the amount sets the currency, so `$58,000 CAD` is CAD, and A$ or C$ aren't counted as US dollars. Amounts next to words like raised, seed, revenue, ARR or house are skipped, since those are funding rounds, sales or prices, not pay. So are amounts under 20,000 or over 1,000,000. We checked 30 posts by hand and the rules got about 28 right. The misses were mostly pay in another country written with a plain $.
+
+For salary comparisons we only use US dollars and take the middle of each range. Pay is converted to 2026 dollars with the yearly consumer price index (CPI-U) from the Bureau of Labor Statistics. The 2026 value is our estimate. Some companies post the same job every month, so each company counts once per role and year.
+
+Before about 2021 only a few percent of posts listed pay. After pay transparency laws in places like Colorado, New York and California, that went up to about a quarter. The posts that list pay now are also more often senior. So pay going up over time is mostly inflation plus a change in which posts list pay, not a real raise.
+
+The script writes the share of posts with a salary, the median salary in today's and 2026 dollars, and the senior share of salaried posts by year to `data/processed/salary_coverage.csv`.
 
 ## Salary by AI type
 
@@ -77,7 +83,11 @@ uv run python scripts/salary_coverage.py
 uv run python scripts/plot_salary_ai_type.py
 ```
 
-Compares the median posted USD salary for each AI type in 2017–22 and 2023–26, with 95% bootstrap confidence intervals. Groups with fewer than 20 salaries are left out, which drops "uses AI" before 2023. It writes `data/processed/salary_by_ai_type.csv` and `figures/salary_by_ai_type.png`.
+Compares the median salary for each AI type in 2017–22 and 2023–26, in 2026 dollars, with 95% bootstrap confidence intervals. Groups with fewer than 20 salaries are left out.
+
+Jobs that build AI are much more often in San Francisco, and jobs with no AI are more often remote, so the raw gap is partly about place. The script also groups posts by the place in the header (SF Bay, NYC, Seattle, remote, other US and outside US) and compares building AI to no AI within each place. Since 2023, jobs that build AI pay about 9% more overall but only about 4 to 8% more in the same place.
+
+It writes `data/processed/salary_by_ai_type.csv`, `data/processed/salary_by_place.csv` and `figures/salary_by_ai_type.png`.
 
 ## Salary by level and role
 
@@ -85,7 +95,7 @@ Compares the median posted USD salary for each AI type in 2017–22 and 2023–2
 uv run python scripts/salary_by_group.py
 ```
 
-Checks whether jobs that build AI pay more only because they're more senior. For 2023–26 it compares the median salary of jobs that build AI and jobs with no AI within each level and role, keeping groups with at least 20 salaries on both sides. It writes `data/processed/salary_by_group.csv` and `figures/salary_by_group.png`.
+Checks whether jobs that build AI pay more only because they're more senior, a different role or in a pricier place. For 2023–26 it compares the median salary in 2026 dollars of jobs that build AI and jobs with no AI within each level, role and place, keeping groups with at least 20 salaries on both sides. Building AI still pays a bit more in every group, but the gap is smaller than the overall one, and it only checks one of these at a time. It writes `data/processed/salary_by_group.csv` and `figures/salary_by_group.png`.
 
 ## Hacker News talk
 

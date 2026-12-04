@@ -40,13 +40,24 @@ USES_AI_PATTERN = (
 )
 
 
-AMOUNT = r"(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(k)?"
 SYMBOLS = {"$": "USD", "£": "GBP", "€": "EUR"}
 CODES = r"USD|CAD|AUD|NZD|SGD|GBP|EUR|CHF|PLN|SEK|DKK|NOK|INR|JPY|MXN|BRL|ILS"
-SALARY_PATTERN = (
-    rf"([$£€])\s*{AMOUNT}(?:\s*(?:-|–|—|to)\s*[$£€]?\s*{AMOUNT})?(?:\s*((?-i:{CODES}))\b)?"
-)
+
+# Pieces of a salary like "$120k/yr - $160k/yr USD" or "$80,000 and $120,000".
+SYMBOL = r"([$£€])\s*"
+NUMBER = r"(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(k)?"
+PER_YEAR = r"(?:\s*/\s*(?:yr|year)|\s+(?:per|a)\s+year)?"
+TO = r"\s*(?:-|–|—|to|and)\s*"
+CODE = rf"(?:\s*\(?((?-i:{CODES}))\b)?"
+# The first $ can be missing, like 140K-$180K, if the number looks like pay (140k or 140,000).
+BARE = r"(?<![\w.,$£€])(?=\d{2,3}(?:k|,\d{3}))"
+SALARY_PATTERN = rf"(?:{SYMBOL}|{BARE}){NUMBER}{PER_YEAR}(?:{TO}(?:{SYMBOL})?{NUMBER}{PER_YEAR})?{CODE}"
 SALARY_RANGE = (20_000, 1_000_000)
+# Amounts near these words are funding, revenue, prices or monthly, not yearly pay.
+NOT_PAY = (
+    r"\bmonth|/\s*mo\b|\brais|\bseed\b|\bfund|revenue(?! share)|\barr\b|\bmrr\b|valuation|\bvalued\b"
+    r"|\bhouses?\b|\bhomes\b|home prices|\brent\b"
+)
 
 
 def clean_html(text):
@@ -83,12 +94,33 @@ def to_number(num, k):
     return value * 1000 if k else value
 
 
+def near_words(text, start, end, pattern):
+    # Look a few words either side, but not past a |, a new line or the end of a sentence.
+    before = re.split(r"[|\n]|\. ", text[max(0, start - 40):start])[-1]
+    after = re.split(r"[|\n]|\. ", text[end:end + 25])[0]
+    return mentions(before + " " + after, pattern)
+
+
+def other_dollar(text, start):
+    # A$, C$ and HK$ aren't US dollars, but US$ and USD$ are.
+    before = text[max(0, start - 3):start].lower()
+    return before[-1:].isalpha() and not before.endswith(("us", "usd"))
+
+
 def parse_salary(text):
     for m in re.finditer(SALARY_PATTERN, text, re.IGNORECASE):
-        symbol, num1, k1, num2, k2, code = m.groups()
+        symbol1, num1, k1, symbol2, num2, k2, code = m.groups()
+        symbol = symbol1 or symbol2
+        if not symbol or near_words(text, m.start(), m.end(), NOT_PAY):
+            continue
+        if symbol1 == "$" and other_dollar(text, m.start()):
+            continue
         currency = code or SYMBOLS[symbol]
         low = to_number(num1, k1 or (num2 and k2))
         high = to_number(num2, k2) if num2 else low
+        # A smaller second amount, like "$180k - $210", is a typo, so keep the first.
+        if high < low and symbol1:
+            high = low
         if SALARY_RANGE[0] <= low <= high <= SALARY_RANGE[1]:
             return currency, low, high
     return None

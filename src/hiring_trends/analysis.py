@@ -7,6 +7,26 @@ import pandas as pd
 
 from hiring_trends import features, hn, jev
 
+# BLS CPI-U annual averages (US city average, 1982-84 = 100). 2025 is rounded and 2026 is our estimate.
+CPI = {
+    2011: 224.9, 2012: 229.6, 2013: 233.0, 2014: 236.7, 2015: 237.0, 2016: 240.0,
+    2017: 245.1, 2018: 251.1, 2019: 255.7, 2020: 258.8, 2021: 271.0, 2022: 292.7,
+    2023: 304.7, 2024: 313.7, 2025: 322.2, 2026: 331.0,
+}
+
+# Checked in order against the post header, so "SF or remote" counts as SF.
+LOCATIONS = {
+    "SF Bay": r"san francisco|\bsf\b|bay area|palo alto|mountain view|menlo park|redwood city|san mateo"
+              r"|san jose|sunnyvale|santa clara|cupertino|oakland|berkeley|emeryville",
+    "NYC": r"new york|\bnyc\b|brooklyn|manhattan",
+    "Seattle": r"seattle|bellevue|redmond|kirkland",
+    "remote": r"(?<!no )\bremote\b",
+    "outside US": r"london|\buk\b|europe|\beu\b|germany|berlin|munich|amsterdam|netherlands|paris|france|dublin"
+                  r"|ireland|spain|barcelona|lisbon|zurich|switzerland|sweden|stockholm|poland|canada|toronto"
+                  r"|vancouver|montreal|ontario|australia|sydney|melbourne|india|bangalore|israel|tel aviv"
+                  r"|singapore|japan|tokyo|brazil|mexico|hong kong",
+}
+
 NOT_COMPANIES = {"", "remote", "onsite", "company", "location", "hiring", "hi", "worldwide"}
 
 
@@ -85,11 +105,25 @@ def claim_talk():
     return totals[claims].div(totals["ai"], axis=0)
 
 
+def location(header):
+    for place, pattern in LOCATIONS.items():
+        if features.mentions(header, pattern):
+            return place
+    return "other US"
+
+
 def salary_posts():
-    text = pd.read_csv(hn.JOBS_CSV, usecols=["post_id", "text"])
+    # Posts with a USD salary, in 2026 dollars, with one post per company, role and year
+    # so companies that post every month don't count more than once.
+    text = pd.read_csv(hn.JOBS_CSV, usecols=["post_id", "header", "text"])
     df = job_posts().merge(text, on="post_id")
     df["salary_usd"] = df["text"].map(features.usd_salary)
-    return df[df["salary_usd"].notna()].drop(columns="text")
+    df = df[df["salary_usd"].notna()].copy()
+    df["salary_2026usd"] = df["salary_usd"] * CPI[2026] / df["year"].map(CPI)
+    df["location"] = df["header"].map(location)
+    df["company"] = df["company"].fillna(df["post_id"].astype(str))
+    df = df.sort_values("month").drop_duplicates(["company", "jev_role", "year"])
+    return df.drop(columns=["header", "text"])
 
 
 def median_ci(values, n_boot=2000, seed=0):

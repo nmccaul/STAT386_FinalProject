@@ -14,6 +14,8 @@ API_URL = "https://boards-api.greenhouse.io/v1/boards/{slug}/jobs"
 COMPANIES_CSV = Path("data/greenhouse_companies.csv")
 RAW_DIR = Path("data/raw/greenhouse")
 JOBS_CSV = Path("data/processed/greenhouse_jobs.csv")
+# Same table without the job text. Committed, since boards change every day.
+SNAPSHOT_CSV = Path("data/greenhouse_jobs.csv.gz")
 
 
 def fetch_board(slug):

@@ -57,7 +57,7 @@ This compares each role's share of posts in 2023–26 to 2017–22, so 1 means t
 uv run python scripts/salary_coverage.py
 ```
 
-`parse_salary` in `features.py` pulls the first yearly salary out of a post as (currency, low, high), like `$120k - $160k` or `£60,000 to £80,000`. A code after the amount sets the currency, so `$58,000 CAD` is CAD. It needs a currency symbol and skips amounts under 20,000 or over 1,000,000 so hourly rates and funding rounds don't count. The script writes the share of job posts with a salary and the median USD midpoint by year to `data/processed/salary_coverage.csv`.
+`parse_salary` in `features.py` pulls the first yearly salary out of a post as (currency, low, high), like `$120k - $160k` or `£60,000 to £80,000`. A code after the amount or letters before the dollar sign set the currency, so `$58,000 CAD` and `C$58,000` are CAD. It needs a currency symbol and skips amounts under 20,000 or over 1,000,000 so hourly rates and funding rounds don't count. The script writes the share of job posts with a salary and the median USD midpoint by year to `data/processed/salary_coverage.csv`.
 
 Run the tests with `uv run pytest`.
 
@@ -68,7 +68,9 @@ uv run python scripts/collect_greenhouse.py
 uv run python scripts/clean_greenhouse.py
 ```
 
-The first downloads every open job from the company boards in `data/greenhouse_companies.csv` to `data/raw/greenhouse/`. Jobs come down once they're filled, so it never overwrites a board it already has, and each file keeps the date it was pulled. The second writes `data/processed/greenhouse_jobs.csv` with one row per job: company, title, location, link, salary and the full text.
+The first downloads every open job from the company boards in `data/greenhouse_companies.csv` to `data/raw/greenhouse/`. Jobs come down once they're filled, so it never overwrites a board it already has, and each file keeps the date it was pulled. The second writes `data/processed/greenhouse_jobs.csv` with one row per job: company, title, location, link, salary and the full text. It also writes the same table without the text to `data/greenhouse_jobs.csv.gz`, which is committed. Boards change every day, so that file is the snapshot the analysis uses.
+
+About 18% of jobs with a salary list more than one range, usually one per city. `parse_salary` takes the first, which is often the highest-paid city, so Greenhouse salaries lean high.
 
 ## Hacker News talk
 

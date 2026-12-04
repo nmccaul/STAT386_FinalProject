@@ -31,3 +31,10 @@ def test_currency_code_after_amount():
     assert parse_salary("$150,000—$180,000 USD") == ("USD", 150_000, 180_000)
     assert parse_salary("$120k and equity") == ("USD", 120_000, 120_000)
     assert parse_salary("$200k OTE") == ("USD", 200_000, 200_000)
+
+
+def test_currency_prefix():
+    assert parse_salary("C$58,000 - C$63,000") == ("CAD", 58_000, 63_000)
+    assert parse_salary("AU$120k") == ("AUD", 120_000, 120_000)
+    assert parse_salary("US$150,000") == ("USD", 150_000, 150_000)
+    assert parse_salary("SaaS $150k") == ("USD", 150_000, 150_000)

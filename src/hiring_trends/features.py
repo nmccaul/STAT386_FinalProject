@@ -42,7 +42,6 @@ USES_AI_PATTERN = (
 
 AMOUNT = r"(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(k)?"
 SALARY_PATTERN = rf"([$£€])\s*{AMOUNT}(?:\s*(?:-|–|—|to)\s*[$£€]?\s*{AMOUNT})?"
-# Anything outside this is hourly pay, funding or a typo, not a yearly salary.
 SALARY_RANGE = (20_000, 1_000_000)
 
 
@@ -80,11 +79,9 @@ def to_number(num, k):
     return value * 1000 if k else value
 
 
-# First yearly salary in the text as (currency, low, high), or None.
 def parse_salary(text):
     for m in re.finditer(SALARY_PATTERN, text, re.IGNORECASE):
         currency, num1, k1, num2, k2 = m.groups()
-        # In "$120-160k" the k on the second number applies to both.
         low = to_number(num1, k1 or (num2 and k2))
         high = to_number(num2, k2) if num2 else low
         if SALARY_RANGE[0] <= low <= high <= SALARY_RANGE[1]:

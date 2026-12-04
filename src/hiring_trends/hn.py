@@ -16,7 +16,7 @@ JOBS_CSV = Path("data/processed/hn_jobs.csv")
 
 def get_json(url, params=None, tries=5):
     for i in range(tries):
-        time.sleep(1)
+        time.sleep(0.2)
         try:
             resp = requests.get(url, params=params, timeout=30)
             resp.raise_for_status()
@@ -110,11 +110,32 @@ def jobs_table():
 TALK_QUERIES = {
     "ai": '"AI"',
     "ai_junior": "AI junior",
-    "ai_replace_developers": "AI replace developers",
     "vibe_coding": '"vibe coding"',
     "ai_engineer": '"AI engineer"',
     "layoffs": "layoffs",
 }
+
+# Algolia has no OR, so AI replacing developers is every comment that matches
+# any of these searches, each comment counted once.
+REPLACE_QUERIES = []
+for verb in ["replace", "replaces", "replacing", "replaced"]:
+    for role in ["developers", "engineers", "programmers", "devs", "coders"]:
+        REPLACE_QUERIES.append(f'"AI" {verb} {role}')
+
+
+def find_job_threads():
+    # Who is hiring, Who wants to be hired and Freelancer threads. Their
+    # comments are job ads, so we leave them out of the talk counts.
+    data = get_json(
+        f"{API_URL}/search_by_date",
+        params={"tags": "story,author_whoishiring", "hitsPerPage": 1000},
+    )
+    rows = []
+    for hit in data["hits"]:
+        title = hit["title"].lower()
+        if "who is hiring" in title or "who wants to be hired" in title or "freelancer" in title:
+            rows.append({"thread_id": hit["objectID"], "created": pd.Timestamp(hit["created_at"][:10])})
+    return pd.DataFrame(rows)
 
 
 def last_item_before(t):
@@ -125,38 +146,69 @@ def last_item_before(t):
     return int(data["hits"][0]["objectID"])
 
 
-def comment_count(query, start, end):
-    data = get_json(
+def search_comments(query, start, end, tags="comment", hits=0):
+    return get_json(
         f"{API_URL}/search_by_date",
         params={
             "query": query,
-            "tags": "comment",
-            "hitsPerPage": 0,
+            "tags": tags,
+            "hitsPerPage": hits,
+            "attributesToRetrieve": "story_id",
             "typoTolerance": "false",
             "advancedSyntax": "true",
             "numericFilters": f"created_at_i>={int(start.timestamp())},created_at_i<{int(end.timestamp())}",
         },
     )
+
+
+def comment_count(query, start, end, tags="comment"):
+    data = search_comments(query, start, end, tags)
     # Algolia only estimates the count when there are too many hits, so split the window.
     if not data["exhaustiveNbHits"]:
         mid = start + (end - start) / 2
-        return comment_count(query, start, mid) + comment_count(query, mid, end)
+        return comment_count(query, start, mid, tags) + comment_count(query, mid, end, tags)
     return data["nbHits"]
 
 
-def talk_counts():
-    """Count Hacker News comments each month for every search in TALK_QUERIES.
+def comment_hits(query, start, end):
+    data = search_comments(query, start, end, hits=1000)
+    # Algolia returns at most 1000 hits, so split the window if there are more.
+    if data["nbHits"] > 1000:
+        mid = start + (end - start) / 2
+        return comment_hits(query, start, mid) + comment_hits(query, mid, end)
+    return data["hits"]
 
-    Appends to RAW_DIR/talk_counts.csv and skips months already there, so it
-    can be stopped and rerun. Runs through last month.
+
+def talk_count(query, start, end, job_ids):
+    count = comment_count(query, start, end)
+    if count > 0 and job_ids:
+        tags = "comment,(" + ",".join(f"story_{i}" for i in job_ids) + ")"
+        count -= comment_count(query, start, end, tags)
+    return count
+
+
+def replace_count(start, end, job_ids):
+    ids = set()
+    for query in REPLACE_QUERIES:
+        for hit in comment_hits(query, start, end):
+            if str(hit["story_id"]) not in job_ids:
+                ids.add(hit["objectID"])
+    return len(ids)
+
+
+def talk_counts(path=RAW_DIR / "talk_counts.csv"):
+    """Count Hacker News comments each month for each search, leaving out job threads.
+
+    Appends to path and skips months already there, so it can be stopped and
+    rerun. Runs through last month.
 
     Returns:
         The full table of monthly counts, with hn_items as the month's total.
     """
     # Algolia only estimates the total for an empty query, so we use the jump
     # in item IDs (stories and comments) as the monthly total.
-    path = RAW_DIR / "talk_counts.csv"
     done = pd.read_csv(path) if path.exists() else pd.DataFrame(columns=["month"])
+    job_threads = find_job_threads()
     this_month = pd.Timestamp.today().to_period("M").to_timestamp()
     months = pd.date_range("2011-04-01", this_month, freq="MS", inclusive="left")
     for start in months:
@@ -165,8 +217,17 @@ def talk_counts():
             continue
         end = start + pd.offsets.MonthBegin()
         row = {"month": month, "hn_items": last_item_before(end) - last_item_before(start)}
-        for name, query in TALK_QUERIES.items():
-            row[name] = comment_count(query, start, end)
+
+        # A thread posted late last month can still get comments this month.
+        recent = job_threads[(job_threads["created"] >= start - pd.offsets.MonthBegin()) & (job_threads["created"] < end)]
+        job_ids = set(recent["thread_id"])
+
+        row["ai"] = talk_count(TALK_QUERIES["ai"], start, end, job_ids)
+        row["ai_junior"] = talk_count(TALK_QUERIES["ai_junior"], start, end, job_ids)
+        row["ai_replace_developers"] = replace_count(start, end, job_ids)
+        row["vibe_coding"] = talk_count(TALK_QUERIES["vibe_coding"], start, end, job_ids)
+        row["ai_engineer"] = talk_count(TALK_QUERIES["ai_engineer"], start, end, job_ids)
+        row["layoffs"] = talk_count(TALK_QUERIES["layoffs"], start, end, job_ids)
         pd.DataFrame([row]).to_csv(path, mode="a", header=not path.exists(), index=False)
         print(row, flush=True)
     return pd.read_csv(path)

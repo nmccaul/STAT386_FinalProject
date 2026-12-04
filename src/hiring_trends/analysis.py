@@ -151,19 +151,20 @@ def posts_per_month(df):
 
 
 def claim_talk(path=hn.RAW_DIR / "talk_counts.csv"):
-    """Each claim's comments as a share of all comments that say "AI", by year.
+    """Each claim's comments per 100,000 Hacker News items, by year.
 
     Args:
         path: Monthly comment counts from scripts/collect_hn_talk.py.
 
     Returns:
-        One row per year and one column per claim in hn.TALK_QUERIES.
+        One row per year and one column per claim (AI and juniors, AI replacing
+        developers, vibe coding and AI engineers).
     """
     df = pd.read_csv(path)
     df["year"] = df["month"].str[:4].astype(int)
     totals = df.drop(columns="month").groupby("year").sum()
-    claims = [q for q in hn.TALK_QUERIES if q not in ("ai", "layoffs")]
-    return totals[claims].div(totals["ai"], axis=0)
+    claims = ["ai_junior", "ai_replace_developers", "vibe_coding", "ai_engineer"]
+    return totals[claims].div(totals["hn_items"], axis=0) * 100_000
 
 
 def location(header):

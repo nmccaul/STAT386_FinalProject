@@ -37,3 +37,23 @@ def role_change(df, before=(2017, 2022), after=(2023, 2026)):
         "high": ratio * np.exp(1.96 * se),
     })
     return out.sort_values("ratio").round(3)
+
+
+def entry_level_share(df):
+    # Share of posts that state a level and hire intern, new grad or junior.
+    stated = df[df["jev_seniority"] != "unspecified"]
+    entry = stated["jev_seniority"].isin(["intern", "new grad", "junior"])
+    return entry.groupby(stated["year"]).mean()
+
+
+def posts_per_month(df):
+    return df.groupby("year").size() / df.groupby("year")["month"].nunique()
+
+
+def claim_talk():
+    # Each claim's comments as a share of all comments that say "AI", by year.
+    df = pd.read_csv(hn.RAW_DIR / "talk_counts.csv")
+    df["year"] = df["month"].str[:4].astype(int)
+    totals = df.drop(columns="month").groupby("year").sum()
+    claims = [q for q in hn.TALK_QUERIES if q not in ("ai", "layoffs")]
+    return totals[claims].div(totals["ai"], axis=0)

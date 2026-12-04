@@ -72,6 +72,19 @@ The first counts Hacker News comments each month for a few searches and saves th
 
 The second writes `data/processed/talk_shares.csv` with comments per 100,000 Hacker News items for each search by year. 2011 starts in April.
 
+## Claims vs posts
+
+```bash
+uv run python scripts/plot_claims.py
+uv run python scripts/plot_role_lines.py
+```
+
+The first needs the talk counts from the section below. It puts each claim next to the job-post number it should move: AI and junior jobs vs the entry-level share of posts that state a level, AI replacing developers vs posts per month, vibe coding vs posts asking for AI tool use, and AI engineers vs AI engineer posts. Talk is each search's share of comments that say "AI". It writes `data/processed/claims_vs_posts.csv` and `figures/claims_vs_posts.png`. The dashed line is ChatGPT's release.
+
+The second saves `figures/role_lines.png`, each role's share of posts by year with the biggest movers highlighted.
+
+Both start in 2015. Before that, many posts say "full time and interns" and Jev labels them intern, which inflates the entry-level share.
+
 ## Layout
 
 - `src/hiring_trends/`: `hn.py` for Hacker News, `jev.py` for the labels, `analysis.py` for the summary tables, `features.py` for the keyword rules

@@ -1,3 +1,5 @@
+import os
+
 import altair as alt
 import pandas as pd
 import streamlit as st
@@ -45,7 +47,8 @@ CLAIMS = [
 
 
 @st.cache_data
-def load():
+def load(updated):
+    # updated is the file's last change time, so the cache resets when the data changes.
     posts = pd.read_csv("data/app/posts.csv.gz")
     talk = pd.read_csv("data/app/talk_counts.csv")
     talk["year"] = talk["month"].str[:4].astype(int)
@@ -74,7 +77,7 @@ def posts_measure(posts, talk_col):
 
 
 st.set_page_config(page_title="AI and Tech Hiring", layout="wide")
-posts, talk = load()
+posts, talk = load(os.path.getmtime("data/app/posts.csv.gz"))
 
 with st.sidebar:
     years = st.slider("Years", 2011, 2026, (2015, 2026))
@@ -154,7 +157,7 @@ st.write(
     "Since 2023, jobs that build AI pay a bit more than jobs with no AI. Part of that is because more of them "
     "are in San Francisco. Compared in the same place, the gap gets smaller."
 )
-all_posts = load()[0]
+all_posts = load(os.path.getmtime("data/app/posts.csv.gz"))[0]
 recent = all_posts[(all_posts["year"] >= 2023) & all_posts["salary_2026usd"].notna()]
 ai_vs_none = recent[recent["jev_ai_type"].isin(["builds AI", "none"])]
 groups = ai_vs_none.groupby(["location", "jev_ai_type"])["salary_2026usd"]

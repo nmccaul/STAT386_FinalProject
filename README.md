@@ -85,6 +85,14 @@ The second saves `figures/role_lines.png`, each role's share of posts by year wi
 
 Both start in 2015. Before that, many posts say "full time and interns" and Jev labels them intern, which inflates the entry-level share.
 
+## Dashboard
+
+```bash
+uv run streamlit run app.py
+```
+
+Opens an interactive dashboard in your browser. You can filter by year, role, level and AI type and see role shares, the claims vs posts charts, salaries and the posts themselves. It reads the small committed files in `data/app/`, so it works from a fresh clone. To rebuild those files after changing the labels or talk counts, run `uv run python scripts/build_app_data.py`.
+
 ## Layout
 
 - `src/hiring_trends/`: `hn.py` for Hacker News, `jev.py` for the labels, `analysis.py` for the summary tables, `features.py` for the keyword rules

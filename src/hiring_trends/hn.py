@@ -1,7 +1,9 @@
 """Collect Hacker News job posts and comment counts from the Algolia API."""
 
 import json
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pandas as pd
@@ -14,17 +16,24 @@ RAW_DIR = Path("data/raw/hn")
 JOBS_CSV = Path("data/processed/hn_jobs.csv")
 
 
-def get_json(url, params=None, tries=5):
+requests_made = 0
+count_lock = threading.Lock()
+
+
+def get_json(url, params=None, tries=10):
+    global requests_made
     for i in range(tries):
-        time.sleep(0.2)
+        with count_lock:
+            requests_made += 1
         try:
             resp = requests.get(url, params=params, timeout=30)
             resp.raise_for_status()
             return resp.json()
         except requests.RequestException:
+            # Usually a 429 or 403 from Algolia's rate limit, so wait longer each time.
             if i == tries - 1:
                 raise
-            time.sleep(30)
+            time.sleep(5 * (i + 1))
 
 
 def find_hiring_threads():
@@ -196,38 +205,44 @@ def replace_count(start, end, job_ids):
     return len(ids)
 
 
-def talk_counts(path=RAW_DIR / "talk_counts.csv"):
+def month_counts(start, job_threads):
+    end = start + pd.offsets.MonthBegin()
+    # Algolia only estimates the total for an empty query, so we use the jump
+    # in item IDs (stories and comments) as the monthly total.
+    row = {"month": start.strftime("%Y-%m"), "hn_items": last_item_before(end) - last_item_before(start)}
+
+    # A thread posted late last month can still get comments this month.
+    recent = job_threads[(job_threads["created"] >= start - pd.offsets.MonthBegin()) & (job_threads["created"] < end)]
+    job_ids = set(recent["thread_id"])
+
+    row["ai"] = talk_count(TALK_QUERIES["ai"], start, end, job_ids)
+    row["ai_junior"] = talk_count(TALK_QUERIES["ai_junior"], start, end, job_ids)
+    row["ai_replace_developers"] = replace_count(start, end, job_ids)
+    row["vibe_coding"] = talk_count(TALK_QUERIES["vibe_coding"], start, end, job_ids)
+    row["ai_engineer"] = talk_count(TALK_QUERIES["ai_engineer"], start, end, job_ids)
+    row["layoffs"] = talk_count(TALK_QUERIES["layoffs"], start, end, job_ids)
+    return row
+
+
+def talk_counts(path=RAW_DIR / "talk_counts.csv", workers=8):
     """Count Hacker News comments each month for each search, leaving out job threads.
 
     Appends to path and skips months already there, so it can be stopped and
-    rerun. Runs through last month.
+    rerun. Runs through last month, a few months at a time in parallel.
 
     Returns:
         The full table of monthly counts, with hn_items as the month's total.
     """
-    # Algolia only estimates the total for an empty query, so we use the jump
-    # in item IDs (stories and comments) as the monthly total.
     done = pd.read_csv(path) if path.exists() else pd.DataFrame(columns=["month"])
     job_threads = find_job_threads()
     this_month = pd.Timestamp.today().to_period("M").to_timestamp()
     months = pd.date_range("2011-04-01", this_month, freq="MS", inclusive="left")
-    for start in months:
-        month = start.strftime("%Y-%m")
-        if month in done["month"].values:
-            continue
-        end = start + pd.offsets.MonthBegin()
-        row = {"month": month, "hn_items": last_item_before(end) - last_item_before(start)}
+    todo = [m for m in months if m.strftime("%Y-%m") not in done["month"].values]
 
-        # A thread posted late last month can still get comments this month.
-        recent = job_threads[(job_threads["created"] >= start - pd.offsets.MonthBegin()) & (job_threads["created"] < end)]
-        job_ids = set(recent["thread_id"])
-
-        row["ai"] = talk_count(TALK_QUERIES["ai"], start, end, job_ids)
-        row["ai_junior"] = talk_count(TALK_QUERIES["ai_junior"], start, end, job_ids)
-        row["ai_replace_developers"] = replace_count(start, end, job_ids)
-        row["vibe_coding"] = talk_count(TALK_QUERIES["vibe_coding"], start, end, job_ids)
-        row["ai_engineer"] = talk_count(TALK_QUERIES["ai_engineer"], start, end, job_ids)
-        row["layoffs"] = talk_count(TALK_QUERIES["layoffs"], start, end, job_ids)
-        pd.DataFrame([row]).to_csv(path, mode="a", header=not path.exists(), index=False)
-        print(row, flush=True)
+    # Months run in parallel. Each row is saved as soon as it's done, so a rerun picks up where it left off.
+    with ThreadPoolExecutor(workers) as pool:
+        for row in pool.map(lambda start: month_counts(start, job_threads), todo):
+            pd.DataFrame([row]).to_csv(path, mode="a", header=not path.exists(), index=False)
+            print(row, flush=True)
+    print(f"{requests_made} requests to Algolia")
     return pd.read_csv(path)

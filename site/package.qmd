@@ -1,0 +1,18 @@
+---
+title: "Package"
+---
+
+All the code lives in the `hiring_trends` package in `src/hiring_trends/`. Install it from the project folder with:
+
+```bash
+uv sync
+```
+
+## Modules
+
+- `hn`: downloads the Hacker News "Who is hiring?" threads and comment counts
+- `jev`: labels each post's role, seniority and AI type
+- `features`: cleans post text and pulls out salaries with `parse_salary` and `usd_salary`
+- `analysis`: builds the job post table, yearly shares, role changes and salary tables
+
+More detail on each function is coming soon.

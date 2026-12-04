@@ -1,0 +1,32 @@
+---
+title: "Report"
+---
+
+## Question
+
+What is AI actually doing to tech jobs, compared to what people say it's doing? Job posts are a record of what companies hire for and pay, so we compare the claims people make on Hacker News to the job posts on the same site.
+
+We ask four questions:
+
+1. Which tech roles are growing or shrinking?
+2. Do the posts back up what people say about AI and jobs?
+3. What do companies ask for now?
+4. Do AI jobs pay more?
+
+## Data
+
+Every month since 2011, Hacker News has posted a "Who is hiring?" thread where companies leave one comment per job. We pulled every thread through the Algolia Hacker News Search API, about 93,000 posts.
+
+For the talk, we counted Hacker News comments each month that match searches for each claim: AI and junior jobs, AI replacing developers, vibe coding, AI engineers and layoffs.
+
+## Cleaning and labeling
+
+Posts are free text, so we used an LLM classifier to label each post's role, seniority and AI type (builds AI, uses AI, AI product only or none). We first compared it to simple keyword rules on 400 posts, and the rules were too loose for role and seniority. We pulled salaries out of the text with our own parser.
+
+## Findings
+
+Coming soon.
+
+## Limitations
+
+Coming soon.

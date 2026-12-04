@@ -28,9 +28,12 @@ Generated. One row per job post, after dropping comments that aren't job posts. 
 | `post_id` | integer | Hacker News comment ID. Links to `https://news.ycombinator.com/item?id=<post_id>` |
 | `month` | text (YYYY-MM) | Month of the thread |
 | `year` | integer | Year of the thread |
+| `company` | text | Company name, taken from the first part of the post's first line and lowercased. Blank if none was found |
 | `jev_role` | text | Main role, from Jev (frontend, backend, full stack, mobile, devops/infra, data scientist, data engineer, ML engineer, AI engineer, security, QA/test, designer, product manager, sales/solutions, other) |
-| `jev_seniority` | text | Level from Jev: intern, new grad, junior, mid, senior or unspecified. Picks the most junior level in the post |
 | `jev_ai_type` | text | builds AI, uses AI, AI product only or none |
+| `main_level` | text | Level of the main job, from an OpenAI model: intern, new grad, junior, mid, senior or unspecified |
+| `hires_entry_level` | true/false | Whether the post hires at least one intern, new grad or junior person |
+| `asks_for_ai_tools` | true/false | Whether the post asks candidates to use AI coding tools. Runs a bit high |
 | `salary_usd` | number | Yearly salary in US dollars pulled from the text, middle of the range. Blank if none |
 | `salary_2026usd` | number | Same salary in 2026 dollars. Only filled for one post per company, role and year |
 | `location` | text | Place from the first line: SF Bay, NYC, Seattle, remote, other US or outside US. Only filled where `salary_2026usd` is |
@@ -72,7 +75,7 @@ Generated. Jev's labels for all 93,454 top-level comments, including the ones th
 |---|---|---|
 | `post_id` | integer | Hacker News comment ID |
 | `jev_role` | text | Main role, or "not a job post" |
-| `jev_seniority` | text | Level (see above) |
+| `jev_seniority` | text | Level from Jev: intern, new grad, junior, mid, senior or unspecified. Picks the most junior level a post mentions, which is why we relabeled level with a second model |
 | `jev_ai_type` | text | AI type (see above) |
 | `jev_role_conf`, `jev_seniority_conf`, `jev_ai_type_conf` | number (0 to 1) | Jev's confidence in each label |
 

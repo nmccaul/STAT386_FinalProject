@@ -26,10 +26,45 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
-<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="site_libs/quarto-nav/headroom.min.js"></script>
 <script src="site_libs/clipboard/clipboard.min.js"></script>
 <script src="site_libs/quarto-search/autocomplete.umd.js"></script>
@@ -73,6 +108,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
 
 </head>
@@ -137,7 +175,12 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#planned-steps" id="toc-planned-steps" class="nav-link active" data-scroll-target="#planned-steps">Planned steps</a></li>
+  <li><a href="#install" id="toc-install" class="nav-link active" data-scroll-target="#install">1. Install</a></li>
+  <li><a href="#load-the-posts" id="toc-load-the-posts" class="nav-link" data-scroll-target="#load-the-posts">2. Load the posts</a></li>
+  <li><a href="#look-at-role-shares-by-year" id="toc-look-at-role-shares-by-year" class="nav-link" data-scroll-target="#look-at-role-shares-by-year">3. Look at role shares by year</a></li>
+  <li><a href="#compare-after-chatgpt-to-before" id="toc-compare-after-chatgpt-to-before" class="nav-link" data-scroll-target="#compare-after-chatgpt-to-before">4. Compare after ChatGPT to before</a></li>
+  <li><a href="#plot-it" id="toc-plot-it" class="nav-link" data-scroll-target="#plot-it">5. Plot it</a></li>
+  <li><a href="#try-it-on-your-own-post" id="toc-try-it-on-your-own-post" class="nav-link" data-scroll-target="#try-it-on-your-own-post">6. Try it on your own post</a></li>
   </ul>
 </nav>
     </div>
@@ -164,19 +207,472 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<blockquote class="blockquote">
-<p><strong>TODO:</strong> this page is a plan. The code will run when the site is built, so the results below will come from the package itself.</p>
-</blockquote>
-<section id="planned-steps" class="level2">
-<h2 class="anchored" data-anchor-id="planned-steps">Planned steps</h2>
-<ol type="1">
-<li><strong>Install.</strong> Clone the repository and run <code>uv sync</code>.</li>
-<li><strong>Load the posts.</strong> Read the committed job posts and labels from <code>data/</code>, so no API keys are needed.</li>
-<li><strong>Shares by year.</strong> Use the package to get each role’s share of posts by year and look at the table.</li>
-<li><strong>Role change.</strong> Compare each role’s share in 2023–26 to 2017–22, with intervals from resampling companies.</li>
-<li><strong>Plot it.</strong> Make a chart of the result and explain what it shows.</li>
-<li><strong>Try your own.</strong> Pull a salary out of a sample post with the salary parser.</li>
-</ol>
+<p>This tutorial uses the <code>hiring_trends</code> package to answer one question: which tech roles grew or shrank in Hacker News job posts after ChatGPT came out? It only uses data that’s already in the repository, so you don’t need any API keys.</p>
+<section id="install" class="level2">
+<h2 class="anchored" data-anchor-id="install">1. Install</h2>
+<p>You need <a href="https://docs.astral.sh/uv/">uv</a>. Clone the repository and install the package and its dependencies:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/nmccaul/STAT386_FinalProject.git</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> STAT386_FinalProject</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Then start Python with <code>uv run python</code> from the repository folder, or open a notebook with <code>uv run jupyter lab</code>. The code below is run from the <code>site/</code> folder when the website builds, which is why the file paths start with <code>../</code>. From the repository folder, leave that part off.</p>
+</section>
+<section id="load-the-posts" class="level2">
+<h2 class="anchored" data-anchor-id="load-the-posts">2. Load the posts</h2>
+<p><code>data/app/posts.csv.gz</code> has one row per job post from the “Who is hiring?” threads, with the labels already joined on.</p>
+<div id="6b0c56f7" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>posts <span class="op">=</span> pd.read_csv(<span class="st">"../data/app/posts.csv.gz"</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">len</span>(posts), <span class="st">"posts"</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>posts[[<span class="st">"month"</span>, <span class="st">"company"</span>, <span class="st">"jev_role"</span>, <span class="st">"main_level"</span>, <span class="st">"hires_entry_level"</span>]].head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>91610 posts</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">month</th>
+<th data-quarto-table-cell-role="th">company</th>
+<th data-quarto-table-cell-role="th">jev_role</th>
+<th data-quarto-table-cell-role="th">main_level</th>
+<th data-quarto-table-cell-role="th">hires_entry_level</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>2011-04</td>
+<td>toronto</td>
+<td>backend</td>
+<td>senior</td>
+<td>True</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>2011-04</td>
+<td>philadelphia</td>
+<td>full stack</td>
+<td>unspecified</td>
+<td>False</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>2011-04</td>
+<td>montreal</td>
+<td>backend</td>
+<td>unspecified</td>
+<td>False</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>2011-04</td>
+<td>NaN</td>
+<td>mobile</td>
+<td>unspecified</td>
+<td>False</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>2011-04</td>
+<td>san francisco</td>
+<td>frontend</td>
+<td>unspecified</td>
+<td>False</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Each post has a role, like backend or AI engineer, that a language model picked from the post’s text. The <a href="./data.html">data page</a> explains every column.</p>
+</section>
+<section id="look-at-role-shares-by-year" class="level2">
+<h2 class="anchored" data-anchor-id="look-at-role-shares-by-year">3. Look at role shares by year</h2>
+<p><code>shares_by_year</code> gives the share of posts in each category of a column, by year. Here are a few roles:</p>
+<div id="ef127980" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> hiring_trends <span class="im">import</span> shares_by_year</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>shares <span class="op">=</span> shares_by_year(posts, <span class="st">"jev_role"</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>shares[[<span class="st">"posts"</span>, <span class="st">"AI engineer"</span>, <span class="st">"ML engineer"</span>, <span class="st">"frontend"</span>, <span class="st">"data scientist"</span>]].loc[<span class="dv">2017</span>:]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="2">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">jev_role</th>
+<th data-quarto-table-cell-role="th">posts</th>
+<th data-quarto-table-cell-role="th">AI engineer</th>
+<th data-quarto-table-cell-role="th">ML engineer</th>
+<th data-quarto-table-cell-role="th">frontend</th>
+<th data-quarto-table-cell-role="th">data scientist</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2017</th>
+<td>9267</td>
+<td>0.003</td>
+<td>0.021</td>
+<td>0.121</td>
+<td>0.025</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2018</th>
+<td>9511</td>
+<td>0.004</td>
+<td>0.021</td>
+<td>0.109</td>
+<td>0.026</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2019</th>
+<td>8328</td>
+<td>0.005</td>
+<td>0.020</td>
+<td>0.110</td>
+<td>0.022</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2020</th>
+<td>6975</td>
+<td>0.005</td>
+<td>0.024</td>
+<td>0.120</td>
+<td>0.019</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2021</th>
+<td>10110</td>
+<td>0.003</td>
+<td>0.020</td>
+<td>0.114</td>
+<td>0.020</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2022</th>
+<td>7438</td>
+<td>0.003</td>
+<td>0.025</td>
+<td>0.097</td>
+<td>0.016</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2023</th>
+<td>4061</td>
+<td>0.020</td>
+<td>0.041</td>
+<td>0.080</td>
+<td>0.011</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2024</th>
+<td>3807</td>
+<td>0.040</td>
+<td>0.038</td>
+<td>0.073</td>
+<td>0.015</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2025</th>
+<td>3957</td>
+<td>0.067</td>
+<td>0.039</td>
+<td>0.055</td>
+<td>0.008</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2026</th>
+<td>3040</td>
+<td>0.073</td>
+<td>0.035</td>
+<td>0.031</td>
+<td>0.009</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>The <code>posts</code> column is how many posts there were that year, and the rest are shares. AI engineer was well under 1% of posts until 2022 and then took off. Frontend and data scientist went the other way.</p>
+</section>
+<section id="compare-after-chatgpt-to-before" class="level2">
+<h2 class="anchored" data-anchor-id="compare-after-chatgpt-to-before">4. Compare after ChatGPT to before</h2>
+<p>Shares by year are noisy, so <code>role_change</code> compares each role’s share in 2023 to 2026 with its share in 2017 to 2022. A ratio of 1 means the role kept up with the job market overall. Above 1 means it grew faster, and below 1 means it shrank.</p>
+<p>The same companies post month after month, so the posts aren’t independent. <code>role_change</code> gets its 95% confidence interval by resampling companies instead of posts.</p>
+<div id="2c87eedd" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> hiring_trends <span class="im">import</span> role_change</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>change <span class="op">=</span> role_change(posts)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>change</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="3">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">before</th>
+<th data-quarto-table-cell-role="th">after</th>
+<th data-quarto-table-cell-role="th">ratio</th>
+<th data-quarto-table-cell-role="th">low</th>
+<th data-quarto-table-cell-role="th">high</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">jev_role</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">data scientist</th>
+<td>1120</td>
+<td>160</td>
+<td>0.496</td>
+<td>0.389</td>
+<td>0.615</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">frontend</th>
+<td>5787</td>
+<td>911</td>
+<td>0.547</td>
+<td>0.489</td>
+<td>0.606</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">mobile</th>
+<td>2269</td>
+<td>394</td>
+<td>0.603</td>
+<td>0.494</td>
+<td>0.720</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">QA/test</th>
+<td>391</td>
+<td>91</td>
+<td>0.808</td>
+<td>0.549</td>
+<td>1.129</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">data engineer</th>
+<td>1562</td>
+<td>390</td>
+<td>0.867</td>
+<td>0.733</td>
+<td>1.025</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">backend</th>
+<td>10028</td>
+<td>2560</td>
+<td>0.887</td>
+<td>0.817</td>
+<td>0.961</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">designer</th>
+<td>639</td>
+<td>164</td>
+<td>0.891</td>
+<td>0.676</td>
+<td>1.181</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">full stack</th>
+<td>16997</td>
+<td>4996</td>
+<td>1.021</td>
+<td>0.966</td>
+<td>1.080</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">devops/infra</th>
+<td>4182</td>
+<td>1291</td>
+<td>1.072</td>
+<td>0.965</td>
+<td>1.192</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">product manager</th>
+<td>769</td>
+<td>242</td>
+<td>1.093</td>
+<td>0.876</td>
+<td>1.340</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">other</th>
+<td>4844</td>
+<td>1659</td>
+<td>1.190</td>
+<td>1.082</td>
+<td>1.309</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">security</th>
+<td>873</td>
+<td>303</td>
+<td>1.205</td>
+<td>0.898</td>
+<td>1.564</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">sales/solutions</th>
+<td>865</td>
+<td>410</td>
+<td>1.646</td>
+<td>1.363</td>
+<td>1.999</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">ML engineer</th>
+<td>1106</td>
+<td>574</td>
+<td>1.803</td>
+<td>1.502</td>
+<td>2.152</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">AI engineer</th>
+<td>197</td>
+<td>720</td>
+<td>12.694</td>
+<td>9.562</td>
+<td>18.353</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="plot-it" class="level2">
+<h2 class="anchored" data-anchor-id="plot-it">5. Plot it</h2>
+<div id="273b5efc" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> altair <span class="im">as</span> alt</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>change <span class="op">=</span> change.reset_index()</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> alt.X(<span class="st">"ratio:Q"</span>, scale<span class="op">=</span>alt.Scale(<span class="bu">type</span><span class="op">=</span><span class="st">"log"</span>), title<span class="op">=</span><span class="st">"Share after ChatGPT compared to before (log scale)"</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> alt.Y(<span class="st">"jev_role:N"</span>, sort<span class="op">=</span><span class="st">"x"</span>, title<span class="op">=</span><span class="va">None</span>)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>bars <span class="op">=</span> alt.Chart(change).mark_rule().encode(x<span class="op">=</span><span class="st">"low:Q"</span>, x2<span class="op">=</span><span class="st">"high:Q"</span>, y<span class="op">=</span>y)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>dots <span class="op">=</span> alt.Chart(change).mark_circle(size<span class="op">=</span><span class="dv">70</span>).encode(x<span class="op">=</span>x, y<span class="op">=</span>y, tooltip<span class="op">=</span>[<span class="st">"jev_role"</span>, <span class="st">"ratio"</span>, <span class="st">"low"</span>, <span class="st">"high"</span>])</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>one <span class="op">=</span> alt.Chart(pd.DataFrame({<span class="st">"ratio"</span>: [<span class="dv">1</span>]})).mark_rule(color<span class="op">=</span><span class="st">"gray"</span>, strokeDash<span class="op">=</span>[<span class="dv">4</span>, <span class="dv">4</span>]).encode(x<span class="op">=</span><span class="st">"ratio:Q"</span>)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>(bars <span class="op">+</span> dots <span class="op">+</span> one).properties(width<span class="op">=</span><span class="dv">550</span>, height<span class="op">=</span><span class="dv">350</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="4">
+
+<style>
+  #altair-viz-13e2c55e4a524b2b987fc72b414074e8.vega-embed {
+    width: 100%;
+    display: flex;
+  }
+
+  #altair-viz-13e2c55e4a524b2b987fc72b414074e8.vega-embed details,
+  #altair-viz-13e2c55e4a524b2b987fc72b414074e8.vega-embed details summary {
+    position: relative;
+  }
+</style>
+<div id="altair-viz-13e2c55e4a524b2b987fc72b414074e8"></div>
+<script type="text/javascript">
+  var VEGA_DEBUG = (typeof VEGA_DEBUG == "undefined") ? {} : VEGA_DEBUG;
+  (function(spec, embedOpt){
+    let outputDiv = document.currentScript.previousElementSibling;
+    if (outputDiv.id !== "altair-viz-13e2c55e4a524b2b987fc72b414074e8") {
+      outputDiv = document.getElementById("altair-viz-13e2c55e4a524b2b987fc72b414074e8");
+    }
+
+    const paths = {
+      "vega": "https://cdn.jsdelivr.net/npm/vega@6?noext",
+      "vega-lib": "https://cdn.jsdelivr.net/npm/vega-lib?noext",
+      "vega-lite": "https://cdn.jsdelivr.net/npm/vega-lite@6.4.1?noext",
+      "vega-embed": "https://cdn.jsdelivr.net/npm/vega-embed@7?noext",
+    };
+
+    function maybeLoadScript(lib, version) {
+      var key = `${lib.replace("-", "")}_version`;
+      return (VEGA_DEBUG[key] == version) ?
+        Promise.resolve(paths[lib]) :
+        new Promise(function(resolve, reject) {
+          var s = document.createElement('script');
+          document.getElementsByTagName("head")[0].appendChild(s);
+          s.async = true;
+          s.onload = () => {
+            VEGA_DEBUG[key] = version;
+            return resolve(paths[lib]);
+          };
+          s.onerror = () => reject(`Error loading script: ${paths[lib]}`);
+          s.src = paths[lib];
+        });
+    }
+
+    function showError(err) {
+      outputDiv.innerHTML = `<div class="error" style="color:red;">${err}</div>`;
+      throw err;
+    }
+
+    function displayChart(vegaEmbed) {
+      vegaEmbed(outputDiv, spec, embedOpt)
+        .catch(err => showError(`Javascript Error: ${err.message}<br>This usually means there's a typo in your chart specification. See the javascript console for the full traceback.`));
+    }
+
+    if(typeof define === "function" && define.amd) {
+      requirejs.config({paths});
+      let deps = ["vega-embed"];
+      require(deps, displayChart, err => showError(`Error loading script: ${err.message}`));
+    } else {
+      maybeLoadScript("vega", "6")
+        .then(() => maybeLoadScript("vega-lite", "6.4.1"))
+        .then(() => maybeLoadScript("vega-embed", "7"))
+        .catch(showError)
+        .then(() => displayChart(vegaEmbed));
+    }
+  })({"config": {"view": {"continuousWidth": 300, "continuousHeight": 300}}, "layer": [{"mark": {"type": "rule"}, "encoding": {"x": {"field": "low", "type": "quantitative"}, "x2": {"field": "high"}, "y": {"field": "jev_role", "sort": "x", "title": null, "type": "nominal"}}}, {"mark": {"type": "circle", "size": 70}, "encoding": {"tooltip": [{"field": "jev_role", "type": "nominal"}, {"field": "ratio", "type": "quantitative"}, {"field": "low", "type": "quantitative"}, {"field": "high", "type": "quantitative"}], "x": {"field": "ratio", "scale": {"type": "log"}, "title": "Share after ChatGPT compared to before (log scale)", "type": "quantitative"}, "y": {"field": "jev_role", "sort": "x", "title": null, "type": "nominal"}}}, {"data": {"name": "data-1caa4a5a30247b029dbf10d79db790b6"}, "mark": {"type": "rule", "color": "gray", "strokeDash": [4, 4]}, "encoding": {"x": {"field": "ratio", "type": "quantitative"}}}], "data": {"name": "data-35c70e5264f4889ce23e1c52a0d67386"}, "height": 350, "width": 550, "$schema": "https://vega.github.io/schema/vega-lite/v6.4.1.json", "datasets": {"data-35c70e5264f4889ce23e1c52a0d67386": [{"jev_role": "data scientist", "before": 1120, "after": 160, "ratio": 0.496, "low": 0.389, "high": 0.615}, {"jev_role": "frontend", "before": 5787, "after": 911, "ratio": 0.547, "low": 0.489, "high": 0.606}, {"jev_role": "mobile", "before": 2269, "after": 394, "ratio": 0.603, "low": 0.494, "high": 0.72}, {"jev_role": "QA/test", "before": 391, "after": 91, "ratio": 0.808, "low": 0.549, "high": 1.129}, {"jev_role": "data engineer", "before": 1562, "after": 390, "ratio": 0.867, "low": 0.733, "high": 1.025}, {"jev_role": "backend", "before": 10028, "after": 2560, "ratio": 0.887, "low": 0.817, "high": 0.961}, {"jev_role": "designer", "before": 639, "after": 164, "ratio": 0.891, "low": 0.676, "high": 1.181}, {"jev_role": "full stack", "before": 16997, "after": 4996, "ratio": 1.021, "low": 0.966, "high": 1.08}, {"jev_role": "devops/infra", "before": 4182, "after": 1291, "ratio": 1.072, "low": 0.965, "high": 1.192}, {"jev_role": "product manager", "before": 769, "after": 242, "ratio": 1.093, "low": 0.876, "high": 1.34}, {"jev_role": "other", "before": 4844, "after": 1659, "ratio": 1.19, "low": 1.082, "high": 1.309}, {"jev_role": "security", "before": 873, "after": 303, "ratio": 1.205, "low": 0.898, "high": 1.564}, {"jev_role": "sales/solutions", "before": 865, "after": 410, "ratio": 1.646, "low": 1.363, "high": 1.999}, {"jev_role": "ML engineer", "before": 1106, "after": 574, "ratio": 1.803, "low": 1.502, "high": 2.152}, {"jev_role": "AI engineer", "before": 197, "after": 720, "ratio": 12.694, "low": 9.562, "high": 18.353}], "data-1caa4a5a30247b029dbf10d79db790b6": [{"ratio": 1}]}}, {"mode": "vega-lite"});
+</script>
+</div>
+</div>
+<p>AI engineer is far to the right of everything else. Its share of posts grew more than ten times, and even the low end of its interval is far above 1. ML engineer and sales or solutions roles also grew. Data scientist, frontend and mobile shrank by about half. Roles whose interval crosses the gray line, like devops and security, didn’t clearly change.</p>
+<p>This shows what happened in the posts, not why. Hiring also slowed after the 2021 boom, so not every change here is because of AI.</p>
+</section>
+<section id="try-it-on-your-own-post" class="level2">
+<h2 class="anchored" data-anchor-id="try-it-on-your-own-post">6. Try it on your own post</h2>
+<p>The package can also pull a salary out of a post. Try changing the text:</p>
+<div id="5b8faf02" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> hiring_trends <span class="im">import</span> parse_salary, usd_salary</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>post <span class="op">=</span> <span class="st">"Acme | AI Engineer | San Francisco or Remote | $180,000 - $230,000 + equity"</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(parse_salary(post))</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(usd_salary(post))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>('USD', 180000.0, 230000.0)
+205000.0</code></pre>
+</div>
+</div>
+<p><code>parse_salary</code> returns the currency and the low and high ends of the range. <code>usd_salary</code> returns the middle of the range, but only for US dollars. It returns <code>None</code> for other currencies or when a post doesn’t list pay.</p>
 
 
 </section>

@@ -15,7 +15,7 @@ def main():
     paid = analysis.salary_posts()[["post_id", "salary_2026usd", "location"]]
     df = df.merge(paid, on="post_id", how="left")
 
-    cols = ["post_id", "month", "year", "jev_role", "jev_ai_type", "main_level", "hires_entry_level",
+    cols = ["post_id", "month", "year", "company", "jev_role", "jev_ai_type", "main_level", "hires_entry_level",
             "asks_for_ai_tools", "salary_usd", "salary_2026usd", "location"]
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     df[cols].to_csv(OUT_DIR / "posts.csv.gz", index=False)

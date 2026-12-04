@@ -198,7 +198,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td>Algolia Hacker News Search API</td>
 <td>Monthly counts of comments matching each claim search, and a sample of matching comments</td>
-<td>Counts: TODO date of the new pull. Comment sample: December 4, 2026</td>
+<td>Counts: December 4, 2026. Comment sample: December 4, 2026</td>
 </tr>
 <tr class="odd">
 <td>Jev (<a href="https://typesafe.ai">typesafe.ai</a>)</td>
@@ -254,14 +254,14 @@ ul.task-list li input[type="checkbox"] {
 <td>Year of the thread</td>
 </tr>
 <tr class="even">
+<td><code>company</code></td>
+<td>text</td>
+<td>Company name, taken from the first part of the post’s first line and lowercased. Blank if none was found</td>
+</tr>
+<tr class="odd">
 <td><code>jev_role</code></td>
 <td>text</td>
 <td>Main role, from Jev (frontend, backend, full stack, mobile, devops/infra, data scientist, data engineer, ML engineer, AI engineer, security, QA/test, designer, product manager, sales/solutions, other)</td>
-</tr>
-<tr class="odd">
-<td><code>jev_seniority</code></td>
-<td>text</td>
-<td>Level from Jev: intern, new grad, junior, mid, senior or unspecified. Picks the most junior level in the post</td>
 </tr>
 <tr class="even">
 <td><code>jev_ai_type</code></td>
@@ -269,16 +269,31 @@ ul.task-list li input[type="checkbox"] {
 <td>builds AI, uses AI, AI product only or none</td>
 </tr>
 <tr class="odd">
+<td><code>main_level</code></td>
+<td>text</td>
+<td>Level of the main job, from an OpenAI model: intern, new grad, junior, mid, senior or unspecified</td>
+</tr>
+<tr class="even">
+<td><code>hires_entry_level</code></td>
+<td>true/false</td>
+<td>Whether the post hires at least one intern, new grad or junior person</td>
+</tr>
+<tr class="odd">
+<td><code>asks_for_ai_tools</code></td>
+<td>true/false</td>
+<td>Whether the post asks candidates to use AI coding tools. Runs a bit high</td>
+</tr>
+<tr class="even">
 <td><code>salary_usd</code></td>
 <td>number</td>
 <td>Yearly salary in US dollars pulled from the text, middle of the range. Blank if none</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>salary_2026usd</code></td>
 <td>number</td>
 <td>Same salary in 2026 dollars. Only filled for one post per company, role and year</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>location</code></td>
 <td>text</td>
 <td>Place from the first line: SF Bay, NYC, Seattle, remote, other US or outside US. Only filled where <code>salary_2026usd</code> is</td>
@@ -334,9 +349,7 @@ ul.task-list li input[type="checkbox"] {
 <section id="dataapptalk_counts.csv" class="level3">
 <h3 class="anchored" data-anchor-id="dataapptalk_counts.csv"><code>data/app/talk_counts.csv</code></h3>
 <p>Raw (copied from the Algolia pull). One row per month from April 2011.</p>
-<blockquote class="blockquote">
-<p><strong>TODO:</strong> this file is being re-pulled to leave out the job threads. Update the columns below if they change.</p>
-</blockquote>
+<p>All claim counts leave out comments in the Who is hiring, Who wants to be hired and Freelancer threads, since those are job ads.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -374,7 +387,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td><code>ai_replace_developers</code></td>
 <td>integer</td>
-<td>Comments matching “AI replace developers”</td>
+<td>Comments matching “AI” with replace, replaces, replacing or replaced and developers, engineers, programmers, devs or coders, each comment counted once</td>
 </tr>
 <tr class="even">
 <td><code>vibe_coding</code></td>
@@ -424,7 +437,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td><code>jev_seniority</code></td>
 <td>text</td>
-<td>Level (see above)</td>
+<td>Level from Jev: intern, new grad, junior, mid, senior or unspecified. Picks the most junior level a post mentions, which is why we relabeled level with a second model</td>
 </tr>
 <tr class="even">
 <td><code>jev_ai_type</code></td>

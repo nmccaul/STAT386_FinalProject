@@ -173,13 +173,47 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul>
   <li><a href="#install" id="toc-install" class="nav-link active" data-scroll-target="#install">Install</a></li>
-  <li><a href="#planned-outline" id="toc-planned-outline" class="nav-link" data-scroll-target="#planned-outline">Planned outline</a>
+  <li><a href="#getting-hacker-news-data" id="toc-getting-hacker-news-data" class="nav-link" data-scroll-target="#getting-hacker-news-data">Getting Hacker News data</a>
   <ul class="collapse">
-  <li><a href="#getting-hacker-news-data-hiring_trends.hn" id="toc-getting-hacker-news-data-hiring_trends.hn" class="nav-link" data-scroll-target="#getting-hacker-news-data-hiring_trends.hn">Getting Hacker News data (<code>hiring_trends.hn</code>)</a></li>
-  <li><a href="#labeling-posts-hiring_trends.jev" id="toc-labeling-posts-hiring_trends.jev" class="nav-link" data-scroll-target="#labeling-posts-hiring_trends.jev">Labeling posts (<code>hiring_trends.jev</code>)</a></li>
-  <li><a href="#keyword-rules-and-salary-hiring_trends.features" id="toc-keyword-rules-and-salary-hiring_trends.features" class="nav-link" data-scroll-target="#keyword-rules-and-salary-hiring_trends.features">Keyword rules and salary (<code>hiring_trends.features</code>)</a></li>
-  <li><a href="#summary-tables-hiring_trends.analysis" id="toc-summary-tables-hiring_trends.analysis" class="nav-link" data-scroll-target="#summary-tables-hiring_trends.analysis">Summary tables (<code>hiring_trends.analysis</code>)</a></li>
-  <li><a href="#agree-or-disagree-labels-hiring_trends.stance" id="toc-agree-or-disagree-labels-hiring_trends.stance" class="nav-link" data-scroll-target="#agree-or-disagree-labels-hiring_trends.stance">Agree or disagree labels (<code>hiring_trends.stance</code>)</a></li>
+  <li><a href="#find_hiring_threads" id="toc-find_hiring_threads" class="nav-link" data-scroll-target="#find_hiring_threads"><code>find_hiring_threads()</code></a></li>
+  <li><a href="#fetch_threadthread_id" id="toc-fetch_threadthread_id" class="nav-link" data-scroll-target="#fetch_threadthread_id"><code>fetch_thread(thread_id)</code></a></li>
+  <li><a href="#thread_poststhread" id="toc-thread_poststhread" class="nav-link" data-scroll-target="#thread_poststhread"><code>thread_posts(thread)</code></a></li>
+  <li><a href="#jobs_table" id="toc-jobs_table" class="nav-link" data-scroll-target="#jobs_table"><code>jobs_table()</code></a></li>
+  <li><a href="#talk_countspathposixpathdatarawhntalk_counts.csv-workers8" id="toc-talk_countspathposixpathdatarawhntalk_counts.csv-workers8" class="nav-link" data-scroll-target="#talk_countspathposixpathdatarawhntalk_counts.csv-workers8"><code>talk_counts(path=PosixPath('data/raw/hn/talk_counts.csv'), workers=8)</code></a></li>
+  </ul></li>
+  <li><a href="#cleaning-text-and-pulling-out-salaries" id="toc-cleaning-text-and-pulling-out-salaries" class="nav-link" data-scroll-target="#cleaning-text-and-pulling-out-salaries">Cleaning text and pulling out salaries</a>
+  <ul class="collapse">
+  <li><a href="#clean_htmltext" id="toc-clean_htmltext" class="nav-link" data-scroll-target="#clean_htmltext"><code>clean_html(text)</code></a></li>
+  <li><a href="#mentionstext-pattern" id="toc-mentionstext-pattern" class="nav-link" data-scroll-target="#mentionstext-pattern"><code>mentions(text, pattern)</code></a></li>
+  <li><a href="#senioritytext" id="toc-senioritytext" class="nav-link" data-scroll-target="#senioritytext"><code>seniority(text)</code></a></li>
+  <li><a href="#rolestext" id="toc-rolestext" class="nav-link" data-scroll-target="#rolestext"><code>roles(text)</code></a></li>
+  <li><a href="#ai_typetext" id="toc-ai_typetext" class="nav-link" data-scroll-target="#ai_typetext"><code>ai_type(text)</code></a></li>
+  <li><a href="#parse_salarytext" id="toc-parse_salarytext" class="nav-link" data-scroll-target="#parse_salarytext"><code>parse_salary(text)</code></a></li>
+  <li><a href="#usd_salarytext" id="toc-usd_salarytext" class="nav-link" data-scroll-target="#usd_salarytext"><code>usd_salary(text)</code></a></li>
+  </ul></li>
+  <li><a href="#labeling-posts-and-comments" id="toc-labeling-posts-and-comments" class="nav-link" data-scroll-target="#labeling-posts-and-comments">Labeling posts and comments</a>
+  <ul class="collapse">
+  <li><a href="#label_posttext" id="toc-label_posttext" class="nav-link" data-scroll-target="#label_posttext"><code>label_post(text)</code></a></li>
+  <li><a href="#whoishiring_story_ids" id="toc-whoishiring_story_ids" class="nav-link" data-scroll-target="#whoishiring_story_ids"><code>whoishiring_story_ids()</code></a></li>
+  <li><a href="#candidatesclaim-year" id="toc-candidatesclaim-year" class="nav-link" data-scroll-target="#candidatesclaim-year"><code>candidates(claim, year)</code></a></li>
+  <li><a href="#label_commentclaim-text" id="toc-label_commentclaim-text" class="nav-link" data-scroll-target="#label_commentclaim-text"><code>label_comment(claim, text)</code></a></li>
+  </ul></li>
+  <li><a href="#loading-the-prepared-data" id="toc-loading-the-prepared-data" class="nav-link" data-scroll-target="#loading-the-prepared-data">Loading the prepared data</a>
+  <ul class="collapse">
+  <li><a href="#job_postsjobs_csvposixpathdataprocessedhn_jobs.csv-labels_csvposixpathdatalabelsjev_all.csv-level_labels_csvposixpathdatalabelsopenai_labels.csv" id="toc-job_postsjobs_csvposixpathdataprocessedhn_jobs.csv-labels_csvposixpathdatalabelsjev_all.csv-level_labels_csvposixpathdatalabelsopenai_labels.csv" class="nav-link" data-scroll-target="#job_postsjobs_csvposixpathdataprocessedhn_jobs.csv-labels_csvposixpathdatalabelsjev_all.csv-level_labels_csvposixpathdatalabelsopenai_labels.csv"><code>job_posts(jobs_csv=PosixPath('data/processed/hn_jobs.csv'), labels_csv=PosixPath('data/labels/jev_all.csv'), level_labels_csv=PosixPath('data/labels/openai_labels.csv'))</code></a></li>
+  <li><a href="#salary_postsjobs_csvposixpathdataprocessedhn_jobs.csv-labels_csvposixpathdatalabelsjev_all.csv" id="toc-salary_postsjobs_csvposixpathdataprocessedhn_jobs.csv-labels_csvposixpathdatalabelsjev_all.csv" class="nav-link" data-scroll-target="#salary_postsjobs_csvposixpathdataprocessedhn_jobs.csv-labels_csvposixpathdatalabelsjev_all.csv"><code>salary_posts(jobs_csv=PosixPath('data/processed/hn_jobs.csv'), labels_csv=PosixPath('data/labels/jev_all.csv'))</code></a></li>
+  <li><a href="#company_keyheader" id="toc-company_keyheader" class="nav-link" data-scroll-target="#company_keyheader"><code>company_key(header)</code></a></li>
+  <li><a href="#locationheader" id="toc-locationheader" class="nav-link" data-scroll-target="#locationheader"><code>location(header)</code></a></li>
+  </ul></li>
+  <li><a href="#analysis" id="toc-analysis" class="nav-link" data-scroll-target="#analysis">Analysis</a>
+  <ul class="collapse">
+  <li><a href="#shares_by_yeardf-col" id="toc-shares_by_yeardf-col" class="nav-link" data-scroll-target="#shares_by_yeardf-col"><code>shares_by_year(df, col)</code></a></li>
+  <li><a href="#role_changedf-before2017-2022-after2023-2026-reps1000" id="toc-role_changedf-before2017-2022-after2023-2026-reps1000" class="nav-link" data-scroll-target="#role_changedf-before2017-2022-after2023-2026-reps1000"><code>role_change(df, before=(2017, 2022), after=(2023, 2026), reps=1000)</code></a></li>
+  <li><a href="#entry_level_sharedf" id="toc-entry_level_sharedf" class="nav-link" data-scroll-target="#entry_level_sharedf"><code>entry_level_share(df)</code></a></li>
+  <li><a href="#ai_tools_sharedf" id="toc-ai_tools_sharedf" class="nav-link" data-scroll-target="#ai_tools_sharedf"><code>ai_tools_share(df)</code></a></li>
+  <li><a href="#posts_per_monthdf" id="toc-posts_per_monthdf" class="nav-link" data-scroll-target="#posts_per_monthdf"><code>posts_per_month(df)</code></a></li>
+  <li><a href="#claim_talkpathposixpathdatarawhntalk_counts.csv" id="toc-claim_talkpathposixpathdatarawhntalk_counts.csv" class="nav-link" data-scroll-target="#claim_talkpathposixpathdatarawhntalk_counts.csv"><code>claim_talk(path=PosixPath('data/raw/hn/talk_counts.csv'))</code></a></li>
+  <li><a href="#median_civalues-n_boot2000-seed0" id="toc-median_civalues-n_boot2000-seed0" class="nav-link" data-scroll-target="#median_civalues-n_boot2000-seed0"><code>median_ci(values, n_boot=2000, seed=0)</code></a></li>
   </ul></li>
   </ul>
 </nav>
@@ -207,59 +241,370 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<blockquote class="blockquote">
-<p><strong>TODO:</strong> this page is a plan. We’re adding docstrings to the package now and will fill in each function’s arguments, return values, assumptions and an example.</p>
-</blockquote>
+<p><code>hiring_trends</code> holds all the code behind this project: getting the Hacker News data, cleaning and labeling it, and building the tables and charts in the report and the dashboard.</p>
 <section id="install" class="level2">
 <h2 class="anchored" data-anchor-id="install">Install</h2>
+<p>You need <a href="https://docs.astral.sh/uv/">uv</a>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/nmccaul/STAT386_FinalProject.git</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> STAT386_FinalProject</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Then <code>import hiring_trends</code> works inside <code>uv run</code>.</p>
+<p>Run code from the repository folder with <code>uv run</code>, so the package and the data paths work. The main functions can be imported straight from the package:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> hiring_trends <span class="im">import</span> job_posts, role_change, parse_salary</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The functions that call Jev or OpenAI need <code>JEV_API_KEY</code>, <code>JEV_MODEL</code> or <code>OPENAI_API_KEY</code> in a <code>.env</code> file. Everything else works without keys, and the <a href="./tutorial.html">tutorial</a> only uses the committed data.</p>
 </section>
-<section id="planned-outline" class="level2">
-<h2 class="anchored" data-anchor-id="planned-outline">Planned outline</h2>
-<p>The package has one module per job. Each section below will list the functions a user is expected to call.</p>
-<section id="getting-hacker-news-data-hiring_trends.hn" class="level3">
-<h3 class="anchored" data-anchor-id="getting-hacker-news-data-hiring_trends.hn">Getting Hacker News data (<code>hiring_trends.hn</code>)</h3>
-<ul>
-<li>Find every “Who is hiring?” thread and download each one</li>
-<li>Turn the threads into a table with one row per post</li>
-<li>Count comments each month that match a search</li>
-</ul>
+<section id="getting-hacker-news-data" class="level2">
+<h2 class="anchored" data-anchor-id="getting-hacker-news-data">Getting Hacker News data</h2>
+<p>These download the “Who is hiring?” threads and count comments that match each claim. They call the Hacker News and Algolia APIs, so they take a while. You only need them to rebuild the raw data.</p>
+<section id="find_hiring_threads" class="level3">
+<h3 class="anchored" data-anchor-id="find_hiring_threads"><code>find_hiring_threads()</code></h3>
+<pre class="text"><code>Find every "Ask HN: Who is hiring?" thread and save the list.
+
+Returns:
+    A list of dicts with thread_id, month and title, oldest first. Also
+    written to RAW_DIR/hiring_threads.json.</code></pre>
 </section>
-<section id="labeling-posts-hiring_trends.jev" class="level3">
-<h3 class="anchored" data-anchor-id="labeling-posts-hiring_trends.jev">Labeling posts (<code>hiring_trends.jev</code>)</h3>
-<ul>
-<li>Label one post’s role, level and AI type with Jev</li>
-<li>The lists of roles, levels and AI types and what each one means</li>
-</ul>
+<section id="fetch_threadthread_id" class="level3">
+<h3 class="anchored" data-anchor-id="fetch_threadthread_id"><code>fetch_thread(thread_id)</code></h3>
+<pre class="text"><code>Download one thread with all its comments, or read it if saved already.
+
+Args:
+    thread_id: Hacker News item ID of the thread.
+
+Returns:
+    The thread as a dict from the Algolia items API.</code></pre>
 </section>
-<section id="keyword-rules-and-salary-hiring_trends.features" class="level3">
-<h3 class="anchored" data-anchor-id="keyword-rules-and-salary-hiring_trends.features">Keyword rules and salary (<code>hiring_trends.features</code>)</h3>
-<ul>
-<li>Clean the HTML out of a post</li>
-<li>Find the level, roles and AI type with keyword rules</li>
-<li>Pull a yearly salary out of a post, in US dollars</li>
-</ul>
+<section id="thread_poststhread" class="level3">
+<h3 class="anchored" data-anchor-id="thread_poststhread"><code>thread_posts(thread)</code></h3>
+<pre class="text"><code>Get the top-level comments (the job posts) from a thread.
+
+Args:
+    thread: A thread from fetch_thread().
+
+Returns:
+    A list of comment dicts that have text.</code></pre>
 </section>
-<section id="summary-tables-hiring_trends.analysis" class="level3">
-<h3 class="anchored" data-anchor-id="summary-tables-hiring_trends.analysis">Summary tables (<code>hiring_trends.analysis</code>)</h3>
-<ul>
-<li>Load job posts with their labels</li>
-<li>Shares of posts by year</li>
-<li>Role change before and after ChatGPT, with intervals from resampling companies</li>
-<li>Entry-level share and posts per month</li>
-<li>Salary posts in 2026 dollars, one per company, role and year</li>
-<li>Median with a bootstrap interval</li>
-</ul>
+<section id="jobs_table" class="level3">
+<h3 class="anchored" data-anchor-id="jobs_table"><code>jobs_table()</code></h3>
+<pre class="text"><code>Build the cleaned job posts table from the saved threads.
+
+Assumes scripts/collect_hn_jobs.py has already saved the threads to RAW_DIR.
+
+Returns:
+    One row per post with post_id, month, company, header, remote and text.
+    Exact repeats within a month are dropped.</code></pre>
 </section>
-<section id="agree-or-disagree-labels-hiring_trends.stance" class="level3">
-<h3 class="anchored" data-anchor-id="agree-or-disagree-labels-hiring_trends.stance">Agree or disagree labels (<code>hiring_trends.stance</code>)</h3>
-<ul>
-<li>Sample comments that match each claim</li>
-<li>Label whether a comment agrees with a claim</li>
-</ul>
+<section id="talk_countspathposixpathdatarawhntalk_counts.csv-workers8" class="level3">
+<h3 class="anchored" data-anchor-id="talk_countspathposixpathdatarawhntalk_counts.csv-workers8"><code>talk_counts(path=PosixPath('data/raw/hn/talk_counts.csv'), workers=8)</code></h3>
+<pre class="text"><code>Count Hacker News comments each month for each search, leaving out job threads.
+
+Appends to path and skips months already there, so it can be stopped and
+rerun. Runs through last month, a few months at a time in parallel.
+
+Returns:
+    The full table of monthly counts, with hn_items as the month's total.</code></pre>
+</section>
+</section>
+<section id="cleaning-text-and-pulling-out-salaries" class="level2">
+<h2 class="anchored" data-anchor-id="cleaning-text-and-pulling-out-salaries">Cleaning text and pulling out salaries</h2>
+<p>These work on the text of one post. They’re the keyword rules we compared the labels to, and the salary parser.</p>
+<section id="clean_htmltext" class="level3">
+<h3 class="anchored" data-anchor-id="clean_htmltext"><code>clean_html(text)</code></h3>
+<pre class="text"><code>Turn Hacker News comment HTML into plain text.
+
+Args:
+    text: Comment HTML from the Algolia API.
+
+Returns:
+    Plain text, with each &lt;p&gt; on a new line.</code></pre>
+</section>
+<section id="mentionstext-pattern" class="level3">
+<h3 class="anchored" data-anchor-id="mentionstext-pattern"><code>mentions(text, pattern)</code></h3>
+<pre class="text"><code>Check if a regex matches anywhere in the text, ignoring case.
+
+Args:
+    text: Text to search.
+    pattern: Regex, like AI_PATTERN.
+
+Returns:
+    True if it matches.</code></pre>
+</section>
+<section id="senioritytext" class="level3">
+<h3 class="anchored" data-anchor-id="senioritytext"><code>seniority(text)</code></h3>
+<pre class="text"><code>Guess a post's level with keyword rules.
+
+Args:
+    text: Post header or full text.
+
+Returns:
+    The first level in SENIORITY_PATTERNS that matches, or "unspecified".</code></pre>
+</section>
+<section id="rolestext" class="level3">
+<h3 class="anchored" data-anchor-id="rolestext"><code>roles(text)</code></h3>
+<pre class="text"><code>Find every role a post mentions with keyword rules.
+
+Args:
+    text: Post header or full text.
+
+Returns:
+    A list of role names from ROLE_PATTERNS.</code></pre>
+</section>
+<section id="ai_typetext" class="level3">
+<h3 class="anchored" data-anchor-id="ai_typetext"><code>ai_type(text)</code></h3>
+<pre class="text"><code>Guess how AI relates to a job with keyword rules.
+
+Args:
+    text: Post text.
+
+Returns:
+    "builds AI", "uses AI" or "none".</code></pre>
+</section>
+<section id="parse_salarytext" class="level3">
+<h3 class="anchored" data-anchor-id="parse_salarytext"><code>parse_salary(text)</code></h3>
+<pre class="text"><code>Find the first yearly salary in a post.
+
+Amounts next to funding or price words, and amounts outside SALARY_RANGE,
+are skipped.
+
+Args:
+    text: Post text, like "Backend | $120k - $160k | Remote".
+
+Returns:
+    A tuple of (currency, low, high), like ("USD", 120000.0, 160000.0),
+    or None if no salary is found.</code></pre>
+</section>
+<section id="usd_salarytext" class="level3">
+<h3 class="anchored" data-anchor-id="usd_salarytext"><code>usd_salary(text)</code></h3>
+<pre class="text"><code>Get the middle of a post's salary range if it's in US dollars.
+
+Args:
+    text: Post text.
+
+Returns:
+    The salary as a float, or None if there's no USD salary.</code></pre>
+<p>Example:</p>
+<div id="36d3a8c5" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> hiring_trends <span class="im">import</span> parse_salary, roles, usd_salary</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>post <span class="op">=</span> <span class="st">"Acme | Senior Backend Engineer | Remote (US) | $150k - $190k + equity"</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(parse_salary(post))</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(usd_salary(post))</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(roles(post))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>('USD', 150000.0, 190000.0)
+170000.0
+['backend']</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="labeling-posts-and-comments" class="level2">
+<h2 class="anchored" data-anchor-id="labeling-posts-and-comments">Labeling posts and comments</h2>
+<p>These send text to a language model. <code>label_post</code> uses Jev. The stance functions find comments about a claim and ask an OpenAI model whether each one agrees.</p>
+<section id="label_posttext" class="level3">
+<h3 class="anchored" data-anchor-id="label_posttext"><code>label_post(text)</code></h3>
+<pre class="text"><code>Ask Jev for a post's role, seniority and AI type.
+
+Needs JEV_API_KEY and JEV_MODEL in .env. Only the first MAX_CHARS are sent.
+
+Args:
+    text: Post text.
+
+Returns:
+    A dict with jev_role, jev_seniority and jev_ai_type, each with a _conf
+    confidence.</code></pre>
+</section>
+<section id="whoishiring_story_ids" class="level3">
+<h3 class="anchored" data-anchor-id="whoishiring_story_ids"><code>whoishiring_story_ids()</code></h3>
+<pre class="text"><code>Get the IDs of every story posted by the "Who is hiring?" bot.
+
+Returns:
+    A set of story IDs, so their comments can be left out.</code></pre>
+</section>
+<section id="candidatesclaim-year" class="level3">
+<h3 class="anchored" data-anchor-id="candidatesclaim-year"><code>candidates(claim, year)</code></h3>
+<pre class="text"><code>Search for comments that might be about a claim in one year.
+
+Args:
+    claim: A key in CLAIMS, like "ai_junior".
+    year: Year to search, month by month.
+
+Returns:
+    One row per comment with comment_id, story_id, created_at and text.</code></pre>
+</section>
+<section id="label_commentclaim-text" class="level3">
+<h3 class="anchored" data-anchor-id="label_commentclaim-text"><code>label_comment(claim, text)</code></h3>
+<pre class="text"><code>Ask an OpenAI model for a comment's stance on a claim.
+
+Needs OPENAI_API_KEY in the environment.
+
+Args:
+    claim: A key in CLAIMS.
+    text: Comment text.
+
+Returns:
+    One of STANCES, or None if every try failed.</code></pre>
+</section>
+</section>
+<section id="loading-the-prepared-data" class="level2">
+<h2 class="anchored" data-anchor-id="loading-the-prepared-data">Loading the prepared data</h2>
+<p>These read the cleaned posts and join on the labels. They read files from <code>data/processed</code>, which you get by running the scripts in the README. You can pass your own file paths.</p>
+<section id="job_postsjobs_csvposixpathdataprocessedhn_jobs.csv-labels_csvposixpathdatalabelsjev_all.csv-level_labels_csvposixpathdatalabelsopenai_labels.csv" class="level3">
+<h3 class="anchored" data-anchor-id="job_postsjobs_csvposixpathdataprocessedhn_jobs.csv-labels_csvposixpathdatalabelsjev_all.csv-level_labels_csvposixpathdatalabelsopenai_labels.csv"><code>job_posts(jobs_csv=PosixPath('data/processed/hn_jobs.csv'), labels_csv=PosixPath('data/labels/jev_all.csv'), level_labels_csv=PosixPath('data/labels/openai_labels.csv'))</code></h3>
+<pre class="text"><code>Load job posts joined with their labels.
+
+Args:
+    jobs_csv: Cleaned posts from scripts/clean_hn_jobs.py.
+    labels_csv: Jev labels from scripts/label_all.py.
+    level_labels_csv: OpenAI labels from scripts/label_openai.py.
+
+Returns:
+    One row per post with month, year, remote, company, the jev_ columns,
+    main_level, hires_entry_level and asks_for_ai_tools.
+    Posts Jev marked "not a job post" are dropped.</code></pre>
+</section>
+<section id="salary_postsjobs_csvposixpathdataprocessedhn_jobs.csv-labels_csvposixpathdatalabelsjev_all.csv" class="level3">
+<h3 class="anchored" data-anchor-id="salary_postsjobs_csvposixpathdataprocessedhn_jobs.csv-labels_csvposixpathdatalabelsjev_all.csv"><code>salary_posts(jobs_csv=PosixPath('data/processed/hn_jobs.csv'), labels_csv=PosixPath('data/labels/jev_all.csv'))</code></h3>
+<pre class="text"><code>Load job posts that list a yearly salary in US dollars.
+
+Companies that post every month would count many times, so only one post
+per company, role and year is kept.
+
+Args:
+    jobs_csv: Cleaned posts from scripts/clean_hn_jobs.py.
+    labels_csv: Jev labels from scripts/label_all.py.
+
+Returns:
+    The job_posts() columns plus salary_usd (middle of the range),
+    salary_2026usd (adjusted with CPI) and location.</code></pre>
+</section>
+<section id="company_keyheader" class="level3">
+<h3 class="anchored" data-anchor-id="company_keyheader"><code>company_key(header)</code></h3>
+<pre class="text"><code>Get a company name from a post's header line.
+
+Args:
+    header: First line of a post, like "Acme | Backend Engineer | Remote".
+
+Returns:
+    The lowercased first part of the header, or None if it isn't a company name.</code></pre>
+</section>
+<section id="locationheader" class="level3">
+<h3 class="anchored" data-anchor-id="locationheader"><code>location(header)</code></h3>
+<pre class="text"><code>Group a post into a place from its header.
+
+Args:
+    header: First line of a post.
+
+Returns:
+    The first matching place in LOCATIONS, or "other US".</code></pre>
+</section>
+</section>
+<section id="analysis" class="level2">
+<h2 class="anchored" data-anchor-id="analysis">Analysis</h2>
+<p>These take a table of posts and return a summary by year. They work on the committed file <code>data/app/posts.csv.gz</code>, which has every column they need.</p>
+<section id="shares_by_yeardf-col" class="level3">
+<h3 class="anchored" data-anchor-id="shares_by_yeardf-col"><code>shares_by_year(df, col)</code></h3>
+<pre class="text"><code>Share of posts in each category of a column, by year.
+
+Args:
+    df: Posts from job_posts().
+    col: Column to split by, like "jev_role".
+
+Returns:
+    One row per year with a posts count and the share for each category.</code></pre>
+</section>
+<section id="role_changedf-before2017-2022-after2023-2026-reps1000" class="level3">
+<h3 class="anchored" data-anchor-id="role_changedf-before2017-2022-after2023-2026-reps1000"><code>role_change(df, before=(2017, 2022), after=(2023, 2026), reps=1000)</code></h3>
+<pre class="text"><code>Compare each role's share of posts after to before.
+
+The same companies post month after month, so the 95% CI comes from
+resampling companies, not posts.
+
+Args:
+    df: Posts from job_posts().
+    before: First and last year of the before period.
+    after: First and last year of the after period.
+    reps: Number of bootstrap resamples.
+
+Returns:
+    One row per role with post counts, the ratio (1 means it moved with
+    the market) and its 95% CI in low and high.</code></pre>
+</section>
+<section id="entry_level_sharedf" class="level3">
+<h3 class="anchored" data-anchor-id="entry_level_sharedf"><code>entry_level_share(df)</code></h3>
+<pre class="text"><code>Share of posts each year that hire at least one intern, new grad or junior.
+
+Args:
+    df: Posts from job_posts().
+
+Returns:
+    A series of shares indexed by year.</code></pre>
+</section>
+<section id="ai_tools_sharedf" class="level3">
+<h3 class="anchored" data-anchor-id="ai_tools_sharedf"><code>ai_tools_share(df)</code></h3>
+<pre class="text"><code>Share of posts each year that ask candidates to use AI coding tools.
+
+Args:
+    df: Posts from job_posts().
+
+Returns:
+    A series of shares indexed by year. Runs a little high, since some
+    AI companies describing their product get counted.</code></pre>
+</section>
+<section id="posts_per_monthdf" class="level3">
+<h3 class="anchored" data-anchor-id="posts_per_monthdf"><code>posts_per_month(df)</code></h3>
+<pre class="text"><code>Average number of posts per monthly thread, by year.
+
+Args:
+    df: Posts from job_posts().
+
+Returns:
+    A series indexed by year.</code></pre>
+</section>
+<section id="claim_talkpathposixpathdatarawhntalk_counts.csv" class="level3">
+<h3 class="anchored" data-anchor-id="claim_talkpathposixpathdatarawhntalk_counts.csv"><code>claim_talk(path=PosixPath('data/raw/hn/talk_counts.csv'))</code></h3>
+<pre class="text"><code>Each claim's comments per 100,000 Hacker News items, by year.
+
+Args:
+    path: Monthly comment counts from scripts/collect_hn_talk.py.
+
+Returns:
+    One row per year and one column per claim (AI and juniors, AI replacing
+    developers, vibe coding and AI engineers).</code></pre>
+</section>
+<section id="median_civalues-n_boot2000-seed0" class="level3">
+<h3 class="anchored" data-anchor-id="median_civalues-n_boot2000-seed0"><code>median_ci(values, n_boot=2000, seed=0)</code></h3>
+<pre class="text"><code>Median with a 95% bootstrap confidence interval.
+
+Args:
+    values: Numbers to take the median of.
+    n_boot: Number of bootstrap resamples.
+    seed: Random seed.
+
+Returns:
+    A tuple of (median, low, high).</code></pre>
+<p>Example:</p>
+<div id="42607fc1" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> hiring_trends <span class="im">import</span> entry_level_share, median_ci</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>posts <span class="op">=</span> pd.read_csv(<span class="st">"../data/app/posts.csv.gz"</span>)</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>((entry_level_share(posts) <span class="op">*</span> <span class="dv">100</span>).<span class="bu">round</span>(<span class="dv">1</span>).tail())</span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>salaries <span class="op">=</span> posts.loc[posts[<span class="st">"year"</span>] <span class="op">==</span> <span class="dv">2026</span>, <span class="st">"salary_2026usd"</span>].dropna()</span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>median, low, high <span class="op">=</span> median_ci(salaries)</span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"2026 median salary: $</span><span class="sc">{</span>median<span class="sc">:,.0f}</span><span class="ss"> (95% CI $</span><span class="sc">{</span>low<span class="sc">:,.0f}</span><span class="ss"> to $</span><span class="sc">{</span>high<span class="sc">:,.0f}</span><span class="ss">)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>year
+2022    9.2
+2023    7.4
+2024    6.1
+2025    7.4
+2026    7.8
+Name: hires_entry_level, dtype: float64
+2026 median salary: $185,000 (95% CI $180,000 to $189,500)</code></pre>
+</div>
+</div>
 
 
 </section>

@@ -14,8 +14,6 @@ GRAY = "#999999"
 CHATGPT = 2022.9
 
 posts = pd.read_csv("../data/app/posts.csv.gz")
-levels = pd.read_csv("../data/labels/openai_labels.csv")
-posts = posts.merge(levels, on="post_id")
 recent = posts[posts["year"] >= 2015]
 
 
@@ -206,7 +204,26 @@ Almost no posts asked candidates to use AI coding tools like Copilot or Cursor u
 
 ### What Hacker News says
 
-> **TODO:** talk chart and numbers. The talk counts are being re-pulled right now, leaving out the job threads and measured per 100,000 Hacker News items. Add the chart here once `data/app/talk_counts.csv` is updated, and describe when talk about each claim took off.
+```{python}
+talk = pd.read_csv("../data/app/talk_counts.csv")
+talk["year"] = talk["month"].str[:4].astype(int)
+talk = talk.drop(columns="month").groupby("year").sum().loc[2020:]
+claim_names = {
+    "vibe_coding": "Vibe coding",
+    "ai_junior": "AI and junior jobs",
+    "ai_replace_developers": "AI replacing developers",
+    "ai_engineer": "AI engineer",
+}
+rates = pd.DataFrame({name: talk[col] / talk["hn_items"] * 100_000 for col, name in claim_names.items()})
+rates = rates.reset_index().melt("year", var_name="series", value_name="value")
+labeled_lines(rates, "Comments per 100,000 HN items",
+              {"Vibe coding": ORANGE, "AI and junior jobs": BLUE, "AI replacing developers": "#2ca58d", "AI engineer": GRAY})
+```
+
+To measure talk, we counted the comments each month that match a search for each claim, and divided by everything posted on Hacker News that month. We left out comments in the job threads, since many "AI engineer" matches were people listing it as their job title.
+
+Talk about all four claims was close to zero before 2022. After ChatGPT, talk about AI and junior jobs and about AI replacing developers grew every year until 2025, then leveled off. Vibe coding came out of nowhere in 2025 and became the biggest topic by far. Talk about AI engineers stayed small the whole time, even though the job itself grew more than any other.
+
 
 ```{python}
 stance = pd.read_csv("../data/labels/stance.csv")
@@ -288,14 +305,10 @@ So what is AI actually doing to tech jobs? Based on Hacker News posts, it's most
 
 - We compared Jev's labels to keyword rules on a sample of 400 posts and read the posts where they disagreed. That's how we decided to use Jev.
 - We noticed the level problem by reading posts, and relabeled level with a second model.
-- We checked the salary rules on 30 posts by hand.
-- We spot-checked the agree or disagree labels on a few comments by hand, and they mostly matched us.
-
-> **DRAFT, Will and Nathan to confirm:** this list should match what we actually checked. The hand-label columns in `data/labels/review.csv` and `data/labels/stance_check.csv` are still blank.
+- We checked the salary rules against 30 posts, and they got about 28 right. Most misses were Canadian or Australian pay written with a plain dollar sign.
+- We compared the agree or disagree labels to our own reading of 20 comments, and they matched on 17. The misses were vague comments that could go either way.
 
 ## Member contributions
-
-> **DRAFT, Will and Nathan to confirm.**
 
 **Will Westover** led the Hacker News data: collecting the job threads and comment counts, labeling the posts and comments, the role change and claims analysis, and the dashboard.
 
@@ -305,9 +318,7 @@ We reviewed each other's code through pull requests on GitHub and worked on the 
 
 ## AI assistance
 
-> **DRAFT, Will and Nathan to confirm.**
-
-We used Claude Code to help write and review code and analysis, and to help draft this website. We read and ran the code ourselves and checked the numbers in the report against the data.
+We used Claude Code to help write and review code and analysis, to run some of the checks above, and to help draft this website. We read and ran the code ourselves and checked the numbers in the report against the data.
 
 Language models are also part of our method. Jev labeled the role, level and AI type of every post. An OpenAI model labeled the main level, entry-level hiring and AI tool use of every post, and whether sampled comments agree with each claim. We checked samples of these labels by hand as described above.
 

@@ -33,9 +33,11 @@ def main():
          "AI engineer share\nof posts (%)"),
     ]
 
-    table = pd.DataFrame({f"talk_{col}": talk[col] for _, col, _, _ in panels})
+    columns = {}
     for _, col, posts, _ in panels:
-        table[f"posts_{col}"] = posts
+        columns[f"talk_{col}"] = talk[col]
+        columns[f"posts_{col}"] = posts
+    table = pd.DataFrame(columns)
     table.round(3).to_csv(OUT_CSV)
     print(table.round(2).to_string())
 

@@ -34,7 +34,7 @@ H-1B wage filings (stretch goal). The Department of Labor publishes every H-1B a
 
 Most of the cleaning is turning free text into columns. For each post we pull out the main role, seniority, remote or onsite, salary range, years of experience, and whether it uses AI or builds AI. We compared keyword rules to an LLM classifier (Jev) on 400 posts, and the rules were too loose for role and seniority, so we labeled every post with Jev. Jev also drops posts that aren't job listings.
 
-For the discussion data, we count comments by month for each search. Hacker News has grown since 2011, so we divide by total Hacker News activity, and for the AI claims we use the share of AI comments that make the claim, since AI talk grew a lot overall.
+For the discussion data, we count comments by month for each search. Hacker News has grown since 2011, so we divide by total Hacker News activity. We leave out comments in the hiring threads, since those are job ads.
 
 Hiring slowed after 2022 at the same time AI took off, so we compare each role's change to the change in total posts, and we use 2020 as a downturn without AI. For example, if the entry-level share fell as much in 2020 as it did after 2022, the drop after 2022 doesn't need AI to explain it.
 

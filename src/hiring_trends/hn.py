@@ -200,7 +200,8 @@ def replace_count(start, end, job_ids):
     ids = set()
     for query in REPLACE_QUERIES:
         for hit in comment_hits(query, start, end):
-            if str(hit["story_id"]) not in job_ids:
+            # A few comments have no story_id.
+            if str(hit.get("story_id")) not in job_ids:
                 ids.add(hit["objectID"])
     return len(ids)
 

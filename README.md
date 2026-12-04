@@ -4,7 +4,9 @@ Nathan McCauley and Will Westover. See `proposal.md` for the plan.
 
 Project website: <https://nmccaul.github.io/STAT386_FinalProject/>
 
-## Setup
+We compare what Hacker News comments say AI is doing to tech jobs with what the monthly "Who is hiring?" posts show. The code is a Python package, `hiring_trends`, in `src/`. The scripts in `scripts/` and the dashboard in `app.py` import it.
+
+## Install
 
 You need [uv](https://docs.astral.sh/uv/).
 
@@ -12,9 +14,37 @@ You need [uv](https://docs.astral.sh/uv/).
 git clone https://github.com/nmccaul/STAT386_FinalProject.git
 cd STAT386_FinalProject
 uv sync
+uv run streamlit run app.py
 ```
 
-Run every script from the project root. Raw and processed data aren't committed, so run the steps below in order.
+`uv sync` installs the package and its dependencies from `uv.lock`. The dashboard reads the small files committed in `data/app/`, so it works right after cloning.
+
+## Rebuild the data
+
+Raw and processed data aren't committed. To build them, run these from the project root:
+
+```bash
+uv run python scripts/collect_hn_jobs.py   # download every thread to data/raw/hn/
+uv run python scripts/clean_hn_jobs.py     # one row per post in data/processed/hn_jobs.csv
+uv run python scripts/collect_hn_talk.py   # monthly comment counts in data/raw/hn/talk_counts.csv
+uv run python scripts/build_app_data.py    # dashboard data in data/app/
+uv run python scripts/plot_role_change.py  # role change table for the dashboard
+```
+
+The two collect scripts take about 30 minutes each and skip what they already have. The Jev labels in `data/labels/` are committed, so you don't need API keys. The sections below explain each step and the other analysis scripts.
+
+## Using the package
+
+```python
+from hiring_trends import job_posts, role_change, salary_posts, parse_salary
+
+posts = job_posts()                  # labeled posts, one row per post
+change = role_change(posts)          # each role's share after vs before ChatGPT
+paid = salary_posts()                # posts with a US salary in 2026 dollars
+parse_salary("$120k - $160k | Remote")  # ("USD", 120000.0, 160000.0)
+```
+
+Functions that read data take the file path as an argument and default to the paths above, like `job_posts(jobs_csv="my_posts.csv")`. `hiring_trends.__all__` lists every public function.
 
 ## Job posts
 
@@ -106,9 +136,13 @@ uv run python scripts/collect_hn_talk.py
 uv run python scripts/talk_shares.py
 ```
 
-The first counts Hacker News comments each month for a few searches and saves them to `data/raw/hn/talk_counts.csv`. Each search lines up with a claim we compare to the job posts: AI in general, AI and juniors, AI replacing developers, vibe coding, AI engineers, and layoffs. The searches are `TALK_QUERIES` in `src/hiring_trends/hn.py`. It runs through last month, takes about 30 minutes and skips months it already has. Counts come from Algolia search, so they're close but not exact.
+The first counts Hacker News comments each month for a few searches and saves them to `data/raw/hn/talk_counts.csv`. Each search lines up with a claim we compare to the job posts: AI in general, AI and juniors, AI replacing developers, vibe coding, AI engineers, and layoffs. The searches are in `src/hiring_trends/hn.py`. It runs through last month, takes about 10 minutes and skips months it already has. Counts come from Algolia search, so they're close but not exact.
 
-The second writes `data/processed/talk_shares.csv` with comments per 100,000 Hacker News items for each search by year. 2011 starts in April.
+Comments in the Who is hiring, Who wants to be hired and Freelancer threads are left out, since those are job ads and not people talking. Before we did this, more than half the "AI engineer" comments were job ads in most years.
+
+Algolia can't search for one word or another, so for AI replacing developers we run a search for each mix of replace, replaces, replacing or replaced with developers, engineers, programmers, devs or coders, and count each comment once. It still misses other wordings, like "AI will take our jobs".
+
+The second writes `data/processed/talk_shares.csv` with comments per 100,000 Hacker News items (comments and stories) for each search by year. 2011 starts in April.
 
 ## Do people agree?
 
@@ -133,7 +167,7 @@ uv run python scripts/plot_claims.py
 uv run python scripts/plot_role_lines.py
 ```
 
-The first needs the talk counts from the section below. It puts each claim next to the job-post number it should move: AI and junior jobs vs the entry-level share of posts that state a level, AI replacing developers vs posts per month, vibe coding vs posts asking for AI tool use, and AI engineers vs AI engineer posts. Talk is each search's share of comments that say "AI". It writes `data/processed/claims_vs_posts.csv` and `figures/claims_vs_posts.png`. The dashed line is ChatGPT's release.
+The first needs the talk counts from the section above. It puts each claim next to the job-post number it should move: AI and junior jobs vs the entry-level share of posts that state a level, AI replacing developers vs posts per month, vibe coding vs posts asking for AI tool use, and AI engineers vs AI engineer posts. Talk is comments per 100,000 Hacker News items. We don't use the share of comments that say "AI" because AI talk itself grew more than ten times from 2021 to 2026, and many comments about LLMs never say "AI". Talk starts in 2020 since most claims only get a few comments a month before that. It writes `data/processed/claims_vs_posts.csv` and `figures/claims_vs_posts.png`. The dashed line is ChatGPT's release.
 
 The second saves `figures/role_lines.png`, each role's share of posts by year with the biggest movers highlighted.
 
@@ -157,6 +191,11 @@ uv run quarto render site
 
 ## Layout
 
-- `src/hiring_trends/`: `hn.py` for Hacker News, `jev.py` for the labels, `analysis.py` for the summary tables, `features.py` for the keyword rules, `stance.py` for the agree/disagree labels
+- `src/hiring_trends/hn.py`: download Hacker News threads and comment counts, and build the posts table
+- `src/hiring_trends/features.py`: keyword rules for post text, including salaries
+- `src/hiring_trends/jev.py`: Jev labels for role, seniority and AI type
+- `src/hiring_trends/stance.py`: agree/disagree labels for comments
+- `src/hiring_trends/analysis.py`: load the labeled posts and build the summary tables
 - `scripts/`: one script per step
+- `app.py`: the Streamlit dashboard
 - `site/`: the project website (Quarto), built into `docs/`

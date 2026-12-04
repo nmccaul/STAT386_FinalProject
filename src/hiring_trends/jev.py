@@ -68,6 +68,17 @@ QUESTIONS = {
 
 
 def label_post(text):
+    """Ask Jev for a post's role, seniority and AI type.
+
+    Needs JEV_API_KEY and JEV_MODEL in .env. Only the first MAX_CHARS are sent.
+
+    Args:
+        text: Post text.
+
+    Returns:
+        A dict with jev_role, jev_seniority and jev_ai_type, each with a _conf
+        confidence.
+    """
     body = {"model": os.environ["JEV_MODEL"], "state": text[:MAX_CHARS], "questions": QUESTIONS}
     headers = {"Authorization": f"Bearer {os.environ['JEV_API_KEY']}"}
     for attempt in range(4):

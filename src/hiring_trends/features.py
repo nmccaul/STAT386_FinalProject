@@ -61,16 +61,41 @@ NOT_PAY = (
 
 
 def clean_html(text):
+    """Turn Hacker News comment HTML into plain text.
+
+    Args:
+        text: Comment HTML from the Algolia API.
+
+    Returns:
+        Plain text, with each <p> on a new line.
+    """
     text = text.replace("<p>", "\n")
     text = re.sub(r"<[^>]+>", "", text)
     return html.unescape(text).strip()
 
 
 def mentions(text, pattern):
+    """Check if a regex matches anywhere in the text, ignoring case.
+
+    Args:
+        text: Text to search.
+        pattern: Regex, like AI_PATTERN.
+
+    Returns:
+        True if it matches.
+    """
     return bool(re.search(pattern, text, re.IGNORECASE))
 
 
 def seniority(text):
+    """Guess a post's level with keyword rules.
+
+    Args:
+        text: Post header or full text.
+
+    Returns:
+        The first level in SENIORITY_PATTERNS that matches, or "unspecified".
+    """
     for level, pattern in SENIORITY_PATTERNS.items():
         if mentions(text, pattern):
             return level
@@ -78,10 +103,26 @@ def seniority(text):
 
 
 def roles(text):
+    """Find every role a post mentions with keyword rules.
+
+    Args:
+        text: Post header or full text.
+
+    Returns:
+        A list of role names from ROLE_PATTERNS.
+    """
     return [role for role, pattern in ROLE_PATTERNS.items() if mentions(text, pattern)]
 
 
 def ai_type(text):
+    """Guess how AI relates to a job with keyword rules.
+
+    Args:
+        text: Post text.
+
+    Returns:
+        "builds AI", "uses AI" or "none".
+    """
     if mentions(text, BUILDS_AI_PATTERN):
         return "builds AI"
     if mentions(text, USES_AI_PATTERN):
@@ -108,6 +149,18 @@ def other_dollar(text, start):
 
 
 def parse_salary(text):
+    """Find the first yearly salary in a post.
+
+    Amounts next to funding or price words, and amounts outside SALARY_RANGE,
+    are skipped.
+
+    Args:
+        text: Post text, like "Backend | $120k - $160k | Remote".
+
+    Returns:
+        A tuple of (currency, low, high), like ("USD", 120000.0, 160000.0),
+        or None if no salary is found.
+    """
     for m in re.finditer(SALARY_PATTERN, text, re.IGNORECASE):
         symbol1, num1, k1, symbol2, num2, k2, code = m.groups()
         symbol = symbol1 or symbol2
@@ -127,6 +180,14 @@ def parse_salary(text):
 
 
 def usd_salary(text):
+    """Get the middle of a post's salary range if it's in US dollars.
+
+    Args:
+        text: Post text.
+
+    Returns:
+        The salary as a float, or None if there's no USD salary.
+    """
     salary = parse_salary(text)
     if salary and salary[0] == "USD":
         return (salary[1] + salary[2]) / 2

@@ -10,7 +10,7 @@ We wanted to check those claims against what companies actually post. Every mont
 
 ## Explore the project
 
-- **Interactive dashboard** (link coming soon, TODO: add the deployed Streamlit URL): filter by year, role and level and see the charts change.
+- **[Interactive dashboard](https://stat386-ai-hiring.streamlit.app)**: filter by year, role and level and see the charts change.
 - **[Technical report](report.qmd)**: the full write-up, from the data to the answer.
 - **[GitHub repository](https://github.com/nmccaul/STAT386_FinalProject)**: all the code, with setup steps in the README.
 - **[Dataset](https://github.com/nmccaul/STAT386_FinalProject/tree/main/data)**: the job posts and labels we built, and the [data dictionary](data.qmd) that explains every column.

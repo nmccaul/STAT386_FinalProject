@@ -10,7 +10,7 @@ All the files below are in the [`data/` folder](https://github.com/nmccaul/STAT3
 | Source | What we got | Collected |
 |---|---|---|
 | [Algolia Hacker News Search API](https://hn.algolia.com/api) | Every "Ask HN: Who is hiring?" thread and its top-level comments, April 2011 to November 2026 (185 threads) | November 16, 2026 |
-| Algolia Hacker News Search API | Monthly counts of comments matching each claim search, and a sample of matching comments | Counts: TODO date of the new pull. Comment sample: December 4, 2026 |
+| Algolia Hacker News Search API | Monthly counts of comments matching each claim search, and a sample of matching comments | Counts: December 4, 2026. Comment sample: December 4, 2026 |
 | Jev ([typesafe.ai](https://typesafe.ai)) | Role, level and AI type for every post | November 18–20, 2026 |
 | OpenAI API | Main level, entry level and AI tool labels for every post, and agree or disagree labels for sampled comments | December 4, 2026 |
 | [BLS CPI-U](https://www.bls.gov/cpi/) | Yearly consumer price index, typed into the code | 2026 value is our estimate |
@@ -51,7 +51,7 @@ Generated. One row per role. Compares each role's share of posts in 2023–26 to
 
 Raw (copied from the Algolia pull). One row per month from April 2011.
 
-> **TODO:** this file is being re-pulled to leave out the job threads. Update the columns below if they change.
+All claim counts leave out comments in the Who is hiring, Who wants to be hired and Freelancer threads, since those are job ads.
 
 | Column | Type | Meaning |
 |---|---|---|
@@ -59,7 +59,7 @@ Raw (copied from the Algolia pull). One row per month from April 2011.
 | `hn_items` | integer | All Hacker News items (stories and comments) that month, from the jump in item IDs |
 | `ai` | integer | Comments that say "AI" |
 | `ai_junior` | integer | Comments matching "AI junior" |
-| `ai_replace_developers` | integer | Comments matching "AI replace developers" |
+| `ai_replace_developers` | integer | Comments matching "AI" with replace, replaces, replacing or replaced and developers, engineers, programmers, devs or coders, each comment counted once |
 | `vibe_coding` | integer | Comments that say "vibe coding" |
 | `ai_engineer` | integer | Comments that say "AI engineer" |
 | `layoffs` | integer | Comments that say "layoffs" |

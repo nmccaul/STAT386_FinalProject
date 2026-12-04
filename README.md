@@ -2,7 +2,9 @@
 
 Nathan McCauley and Will Westover. See `proposal.md` for the plan.
 
-## Setup
+We compare what Hacker News comments say AI is doing to tech jobs with what the monthly "Who is hiring?" posts show. The code is a Python package, `hiring_trends`, in `src/`. The scripts in `scripts/` and the dashboard in `app.py` import it.
+
+## Install
 
 You need [uv](https://docs.astral.sh/uv/).
 
@@ -10,9 +12,37 @@ You need [uv](https://docs.astral.sh/uv/).
 git clone https://github.com/nmccaul/STAT386_FinalProject.git
 cd STAT386_FinalProject
 uv sync
+uv run streamlit run app.py
 ```
 
-Run every script from the project root. Raw and processed data aren't committed, so run the steps below in order.
+`uv sync` installs the package and its dependencies from `uv.lock`. The dashboard reads the small files committed in `data/app/`, so it works right after cloning.
+
+## Rebuild the data
+
+Raw and processed data aren't committed. To build them, run these from the project root:
+
+```bash
+uv run python scripts/collect_hn_jobs.py   # download every thread to data/raw/hn/
+uv run python scripts/clean_hn_jobs.py     # one row per post in data/processed/hn_jobs.csv
+uv run python scripts/collect_hn_talk.py   # monthly comment counts in data/raw/hn/talk_counts.csv
+uv run python scripts/build_app_data.py    # dashboard data in data/app/
+uv run python scripts/plot_role_change.py  # role change table for the dashboard
+```
+
+The two collect scripts take about 30 minutes each and skip what they already have. The Jev labels in `data/labels/` are committed, so you don't need API keys. The sections below explain each step and the other analysis scripts.
+
+## Using the package
+
+```python
+from hiring_trends import job_posts, role_change, salary_posts, parse_salary
+
+posts = job_posts()                  # labeled posts, one row per post
+change = role_change(posts)          # each role's share after vs before ChatGPT
+paid = salary_posts()                # posts with a US salary in 2026 dollars
+parse_salary("$120k - $160k | Remote")  # ("USD", 120000.0, 160000.0)
+```
+
+Functions that read data take the file path as an argument and default to the paths above, like `job_posts(jobs_csv="my_posts.csv")`. `hiring_trends.__all__` lists every public function.
 
 ## Job posts
 
@@ -147,5 +177,10 @@ Opens an interactive dashboard in your browser. It walks through which roles gre
 
 ## Layout
 
-- `src/hiring_trends/`: `hn.py` for Hacker News, `jev.py` for the labels, `analysis.py` for the summary tables, `features.py` for the keyword rules, `stance.py` for the agree/disagree labels
+- `src/hiring_trends/hn.py`: download Hacker News threads and comment counts, and build the posts table
+- `src/hiring_trends/features.py`: keyword rules for post text, including salaries
+- `src/hiring_trends/jev.py`: Jev labels for role, seniority and AI type
+- `src/hiring_trends/stance.py`: agree/disagree labels for comments
+- `src/hiring_trends/analysis.py`: load the labeled posts and build the summary tables
 - `scripts/`: one script per step
+- `app.py`: the Streamlit dashboard

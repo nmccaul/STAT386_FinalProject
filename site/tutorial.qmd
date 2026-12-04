@@ -1,0 +1,5 @@
+---
+title: "Tutorial"
+---
+
+Coming soon: a walkthrough of rebuilding the dataset and charts from a fresh clone. For now, see the steps in the [README](https://github.com/nmccaul/STAT386_FinalProject#readme).

@@ -1,0 +1,16 @@
+---
+title: "What is AI actually doing to tech jobs?"
+---
+
+Nathan McCauley and Will Westover, STAT 386, Fall 2026.
+
+There's a lot of talk about AI replacing programmers, killing junior jobs and making AI engineer the hot new role. We compare that talk to what companies actually post in Hacker News "Who is hiring?" threads from 2011 to 2026.
+
+## Links
+
+- [Report](report.qmd): the question, data, findings and limitations
+- [Package](package.qmd): the `hiring_trends` Python package
+- [Tutorial](tutorial.qmd): how to rebuild the data and charts
+- [Dashboard](https://stat386-ai-hiring.streamlit.app): explore roles, claims and salaries
+- [Repository](https://github.com/nmccaul/STAT386_FinalProject)
+- [Dataset](https://github.com/nmccaul/STAT386_FinalProject/tree/main/data): job post labels and the dashboard data

@@ -1,0 +1,79 @@
+[
+  {
+    "objectID": "report.html",
+    "href": "report.html",
+    "title": "Report",
+    "section": "",
+    "text": "What is AI actually doing to tech jobs, compared to what people say it’s doing? Job posts are a record of what companies hire for and pay, so we compare the claims people make on Hacker News to the job posts on the same site.\nWe ask four questions:\n\nWhich tech roles are growing or shrinking?\nDo the posts back up what people say about AI and jobs?\nWhat do companies ask for now?\nDo AI jobs pay more?"
+  },
+  {
+    "objectID": "report.html#question",
+    "href": "report.html#question",
+    "title": "Report",
+    "section": "",
+    "text": "What is AI actually doing to tech jobs, compared to what people say it’s doing? Job posts are a record of what companies hire for and pay, so we compare the claims people make on Hacker News to the job posts on the same site.\nWe ask four questions:\n\nWhich tech roles are growing or shrinking?\nDo the posts back up what people say about AI and jobs?\nWhat do companies ask for now?\nDo AI jobs pay more?"
+  },
+  {
+    "objectID": "report.html#data",
+    "href": "report.html#data",
+    "title": "Report",
+    "section": "Data",
+    "text": "Data\nEvery month since 2011, Hacker News has posted a “Who is hiring?” thread where companies leave one comment per job. We pulled every thread through the Algolia Hacker News Search API, about 93,000 posts.\nFor the talk, we counted Hacker News comments each month that match searches for each claim: AI and junior jobs, AI replacing developers, vibe coding, AI engineers and layoffs."
+  },
+  {
+    "objectID": "report.html#cleaning-and-labeling",
+    "href": "report.html#cleaning-and-labeling",
+    "title": "Report",
+    "section": "Cleaning and labeling",
+    "text": "Cleaning and labeling\nPosts are free text, so we used an LLM classifier to label each post’s role, seniority and AI type (builds AI, uses AI, AI product only or none). We first compared it to simple keyword rules on 400 posts, and the rules were too loose for role and seniority. We pulled salaries out of the text with our own parser."
+  },
+  {
+    "objectID": "report.html#findings",
+    "href": "report.html#findings",
+    "title": "Report",
+    "section": "Findings",
+    "text": "Findings\nComing soon."
+  },
+  {
+    "objectID": "report.html#limitations",
+    "href": "report.html#limitations",
+    "title": "Report",
+    "section": "Limitations",
+    "text": "Limitations\nComing soon."
+  },
+  {
+    "objectID": "package.html",
+    "href": "package.html",
+    "title": "Package",
+    "section": "",
+    "text": "All the code lives in the hiring_trends package in src/hiring_trends/. Install it from the project folder with:"
+  },
+  {
+    "objectID": "package.html#modules",
+    "href": "package.html#modules",
+    "title": "Package",
+    "section": "Modules",
+    "text": "Modules\n\nhn: downloads the Hacker News “Who is hiring?” threads and comment counts\njev: labels each post’s role, seniority and AI type\nfeatures: cleans post text and pulls out salaries with parse_salary and usd_salary\nanalysis: builds the job post table, yearly shares, role changes and salary tables\n\nMore detail on each function is coming soon."
+  },
+  {
+    "objectID": "tutorial.html",
+    "href": "tutorial.html",
+    "title": "Tutorial",
+    "section": "",
+    "text": "Coming soon: a walkthrough of rebuilding the dataset and charts from a fresh clone. For now, see the steps in the README."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "What is AI actually doing to tech jobs?",
+    "section": "",
+    "text": "Nathan McCauley and Will Westover, STAT 386, Fall 2026.\nThere’s a lot of talk about AI replacing programmers, killing junior jobs and making AI engineer the hot new role. We compare that talk to what companies actually post in Hacker News “Who is hiring?” threads from 2011 to 2026."
+  },
+  {
+    "objectID": "index.html#links",
+    "href": "index.html#links",
+    "title": "What is AI actually doing to tech jobs?",
+    "section": "Links",
+    "text": "Links\n\nReport: the question, data, findings and limitations\nPackage: the hiring_trends Python package\nTutorial: how to rebuild the data and charts\nDashboard: explore roles, claims and salaries\nRepository\nDataset: job post labels and the dashboard data"
+  }
+]

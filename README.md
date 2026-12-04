@@ -179,6 +179,15 @@ uv run streamlit run app.py
 
 Opens an interactive dashboard in your browser. It walks through which roles grew and shrank, what people say vs what the posts show, and salaries. You can filter by year, role and level. It reads the small committed files in `data/app/`, so it works from a fresh clone. To rebuild those files after changing the labels or talk counts, run `uv run python scripts/build_app_data.py` and `uv run python scripts/plot_role_change.py`. The role change chart doesn't follow the level filter.
 
+## Website
+
+```bash
+cd site
+quarto render
+```
+
+The project website is a Quarto site in `site/`. Rendering writes it to `docs/`, which GitHub Pages serves.
+
 ## Layout
 
 - `src/hiring_trends/hn.py`: download Hacker News threads and comment counts, and build the posts table

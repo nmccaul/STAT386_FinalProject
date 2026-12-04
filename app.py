@@ -4,33 +4,39 @@ import pandas as pd
 import streamlit as st
 
 CHATGPT = 2022.9
-BLUE, RED, GRAY = "#2a6fb0", "#c0504d", "#888888"
-CLAIMS = {
-    "AI and junior jobs": (
-        "ai_junior",
-        "Of all HN comments that mention AI, the % that also mention juniors.",
-        "Of posts that state a level, the % hiring interns, new grads or juniors.",
-        "The entry-level share was already falling from 2015 to 2020, before AI tools. Talk took off after most of the drop.",
-    ),
-    "AI replacing developers": (
-        "ai_replace_developers",
-        "Of all HN comments that mention AI, the % that also mention replacing developers.",
-        "Average number of job posts in each monthly Who is hiring? thread.",
-        "Posts fell by about half in 2023 and stayed down, but that also lines up with the end of the 2021 hiring boom.",
-    ),
-    "Vibe coding": (
-        "vibe_coding",
-        "Of all HN comments that mention AI, the % that say \"vibe coding\".",
-        "% of job posts that ask candidates to use AI tools.",
-        "Posts asking for AI tool use went from about 1% in 2023 to 15% in 2026.",
-    ),
-    "AI engineers": (
-        "ai_engineer",
-        "Of all HN comments that mention AI, the % that say \"AI engineer\".",
-        "% of job posts hiring an AI engineer.",
-        "AI engineer went from under 1% of posts before 2023 to 7% in 2026.",
-    ),
-}
+
+# Each claim: what we search for in HN comments, how we measure it in posts, and what we found.
+CLAIMS = [
+    {
+        "title": "AI is killing junior jobs",
+        "talk": "ai_junior",
+        "posts_label": "Entry-level share of posts (%)",
+        "story": "People started talking about AI and junior jobs a lot more after 2023. "
+                 "But the share of entry-level posts was already falling before AI coding tools existed, "
+                 "and it hasn't dropped much since.",
+    },
+    {
+        "title": "AI is replacing developers",
+        "talk": "ai_replace_developers",
+        "posts_label": "Job posts per month",
+        "story": "Talk about AI replacing developers went up after ChatGPT, and job posts did fall around the same time. "
+                 "But posts started falling in 2022 when the hiring boom ended, so AI isn't the only explanation.",
+    },
+    {
+        "title": "Everyone is vibe coding now",
+        "talk": "vibe_coding",
+        "posts_label": "Posts asking for AI tools (%)",
+        "story": "Vibe coding talk only shows up in 2025. Posts asking people to use AI tools were already growing "
+                 "and are still climbing, so this one holds up.",
+    },
+    {
+        "title": "AI engineer is the new hot job",
+        "talk": "ai_engineer",
+        "posts_label": "AI engineer share of posts (%)",
+        "story": "This is where the talk and the posts line up best. AI engineer went from almost no posts "
+                 "to one of the bigger roles in a few years.",
+    },
+]
 
 
 @st.cache_data
@@ -42,147 +48,121 @@ def load():
     return posts, talk
 
 
-def chatgpt_rule(label=True):
-    df = pd.DataFrame({"year": [CHATGPT], "text": ["ChatGPT"]})
-    rule = alt.Chart(df).mark_rule(strokeDash=[4, 4], color=GRAY).encode(x="year:Q")
-    if not label:
-        return rule
-    text = alt.Chart(df).mark_text(align="right", dx=-4, dy=8, color=GRAY, fontSize=11).encode(
-        x="year:Q", y=alt.value(0), text="text:N")
-    return rule + text
-
-
-def line(df, y, title, color=BLUE, fmt=".1f"):
-    base = alt.Chart(df).encode(
-        x=alt.X("year:Q", axis=alt.Axis(format="d", tickMinStep=1), title=None),
-        y=alt.Y(f"{y}:Q", title=title, scale=alt.Scale(zero=True)),
-        tooltip=[alt.Tooltip("year:Q", format="d"), alt.Tooltip(f"{y}:Q", format=fmt, title=title)],
+def line_chart(df, y, y_title, color="#4c9be8"):
+    line = alt.Chart(df).mark_line(point=alt.OverlayMarkDef(color=color), color=color).encode(
+        x=alt.X("year:Q", title=None, axis=alt.Axis(format="d")),
+        y=alt.Y(y, title=y_title),
+        tooltip=["year", alt.Tooltip(y, format=".2f")],
     )
-    if "role" in df:
-        base = base.encode(color=alt.Color("role:N", title=None), tooltip=[
-            "role:N", alt.Tooltip("year:Q", format="d"), alt.Tooltip(f"{y}:Q", format=fmt, title=title)])
-        chart = base.mark_line(point=True)
-    else:
-        chart = base.mark_line(point=alt.OverlayMarkDef(color=color), color=color)
-    return (chart + chatgpt_rule()).properties(height=300)
+    chatgpt = alt.Chart(pd.DataFrame({"year": [CHATGPT]})).mark_rule(strokeDash=[4, 4], color="gray").encode(x="year:Q")
+    return (line + chatgpt).properties(height=250)
 
 
-def role_change(df, before=(2017, 2022), after=(2023, 2026)):
-    # Each role's share after over its share before; 95% CI from the log ratio.
-    period = np.where(df["year"].between(*before), "before", np.where(df["year"].between(*after), "after", None))
-    counts = pd.crosstab(df["jev_role"], period)
-    totals = counts.sum()
-    ratio = (counts["after"] / totals["after"]) / (counts["before"] / totals["before"])
-    se = np.sqrt(1 / counts["after"] - 1 / totals["after"] + 1 / counts["before"] - 1 / totals["before"])
-    return pd.DataFrame({
-        "role": counts.index, "ratio": ratio, "low": ratio * np.exp(-1.96 * se), "high": ratio * np.exp(1.96 * se),
-    }).replace([np.inf, -np.inf], np.nan).dropna()
-
-
-def posts_series(posts, claim):
-    by_year = posts.groupby("year")
-    if claim == "ai_junior":
+def posts_measure(posts, talk_col):
+    if talk_col == "ai_junior":
         stated = posts[posts["jev_seniority"] != "unspecified"]
-        entry = stated["jev_seniority"].isin(["intern", "new grad", "junior"])
-        return entry.groupby(stated["year"]).mean() * 100
-    if claim == "ai_replace_developers":
-        return by_year.size() / by_year["month"].nunique()
-    if claim == "vibe_coding":
+        is_entry = stated["jev_seniority"].isin(["intern", "new grad", "junior"])
+        return is_entry.groupby(stated["year"]).mean() * 100
+    if talk_col == "ai_replace_developers":
+        return posts.groupby("year").size() / posts.groupby("year")["month"].nunique()
+    if talk_col == "vibe_coding":
         return (posts["jev_ai_type"] == "uses AI").groupby(posts["year"]).mean() * 100
     return (posts["jev_role"] == "AI engineer").groupby(posts["year"]).mean() * 100
+
+
+def role_change(posts):
+    # Each role's share of posts in 2023-26 divided by its share in 2017-22.
+    before = posts[posts["year"].between(2017, 2022)]["jev_role"].value_counts()
+    after = posts[posts["year"].between(2023, 2026)]["jev_role"].value_counts()
+    ratio = (after / after.sum()) / (before / before.sum())
+    # 95% confidence interval, done on the log scale.
+    se = np.sqrt(1 / after - 1 / after.sum() + 1 / before - 1 / before.sum())
+    return pd.DataFrame({
+        "role": ratio.index,
+        "ratio": ratio,
+        "low": ratio * np.exp(-1.96 * se),
+        "high": ratio * np.exp(1.96 * se),
+    }).dropna()
 
 
 st.set_page_config(page_title="AI and Tech Hiring", layout="wide")
 posts, talk = load()
 
-st.title("What AI is doing to tech jobs")
-st.caption("Hacker News \"Who is hiring?\" posts labeled by Jev, and Hacker News comment counts from Algolia. 2026 is a partial year.")
-
 with st.sidebar:
     years = st.slider("Years", 2011, 2026, (2015, 2026))
-    roles = st.multiselect("Roles", sorted(posts["jev_role"].unique()), default=["AI engineer", "ML engineer", "data scientist", "frontend", "mobile"])
+    roles = st.multiselect(
+        "Roles", sorted(posts["jev_role"].unique()),
+        default=["AI engineer", "ML engineer", "data scientist", "frontend", "mobile"],
+    )
     levels = st.multiselect("Levels", sorted(posts["jev_seniority"].unique()))
-    ai_types = st.multiselect("AI type", sorted(posts["jev_ai_type"].unique()))
 
-base = posts
-if levels:
-    base = base[base["jev_seniority"].isin(levels)]
-if ai_types:
-    base = base[base["jev_ai_type"].isin(ai_types)]
-filtered = base[base["year"].between(*years)]
+all_years = posts
 posts = posts[posts["year"].between(*years)]
 talk = talk.loc[years[0]:years[1]]
+if levels:
+    posts = posts[posts["jev_seniority"].isin(levels)]
+    all_years = all_years[all_years["jev_seniority"].isin(levels)]
 
-roles_tab, claims_tab, salary_tab = st.tabs(["Roles", "Claims vs posts", "Salary"])
+st.title("What AI is doing to tech jobs")
+st.write(
+    "We compared what people on Hacker News say AI is doing to tech jobs with what the monthly "
+    "\"Who is hiring?\" job posts actually show. The dashed line in each chart is when ChatGPT came out."
+)
 
-with roles_tab:
-    st.subheader("Change in each role's share of posts, 2023–26 vs 2017–22")
-    change = role_change(base)
-    change["highlight"] = change["role"].isin(roles)
-    order = change.sort_values("ratio")["role"].tolist()
-    x = alt.X("ratio:Q", scale=alt.Scale(type="log"), title="Share ratio (1× = moved with the market)",
-              axis=alt.Axis(values=[0.25, 0.5, 1, 2, 4, 8, 16], format="~g"))
-    y = alt.Y("role:N", sort=order, title=None)
-    bars = alt.Chart(change).mark_rule(strokeWidth=2).encode(x="low:Q", x2="high:Q", y=y,
-        color=alt.condition("datum.highlight", alt.value("#5aa9e6"), alt.value("#777777")))
-    dots = alt.Chart(change).mark_circle(size=80).encode(
-        x=x, y=y, color=alt.condition("datum.highlight", alt.value("#5aa9e6"), alt.value("#777777")),
-        tooltip=["role:N", alt.Tooltip("ratio:Q", format=".2f"), alt.Tooltip("low:Q", format=".2f"), alt.Tooltip("high:Q", format=".2f")])
-    one = alt.Chart(pd.DataFrame({"ratio": [1]})).mark_rule(color=GRAY).encode(x="ratio:Q")
-    st.altair_chart((bars + dots + one).properties(height=420), width="stretch")
+st.header("Which jobs grew and which shrank")
+st.write(
+    "Each dot is a role's share of posts after ChatGPT compared to before. Anything right of the gray line "
+    "grew faster than the job market, and anything left of it shrank. AI engineer grew the most by far."
+)
+change = role_change(all_years)
+order = change.sort_values("ratio")["role"].tolist()
+x = alt.X("ratio:Q", scale=alt.Scale(type="log"), title="Change in share of posts (1 = same as the market)")
+y = alt.Y("role:N", sort=order, title=None)
+error_bars = alt.Chart(change).mark_rule(color="#4c9be8").encode(x="low:Q", x2="high:Q", y=y)
+dots = alt.Chart(change).mark_circle(size=80, color="#4c9be8").encode(x=x, y=y, tooltip=["role", alt.Tooltip("ratio", format=".2f")])
+one = alt.Chart(pd.DataFrame({"ratio": [1]})).mark_rule(color="gray").encode(x="ratio:Q")
+st.altair_chart((error_bars + dots + one).properties(height=400), width="stretch")
 
-    st.subheader("Share of posts by year")
-    shares = pd.crosstab(filtered["year"], filtered["jev_role"], normalize="index") * 100
-    shares = shares[[r for r in roles if r in shares]].reset_index().melt("year", var_name="role", value_name="share")
-    st.altair_chart(line(shares, "share", "Share of posts (%)"), width="stretch")
-    st.caption(f"{len(filtered):,} posts")
+st.write("Here's how the roles picked in the sidebar changed year by year.")
+shares = pd.crosstab(posts["year"], posts["jev_role"], normalize="index") * 100
+shares = shares[[r for r in roles if r in shares.columns]]
+shares = shares.reset_index().melt("year", var_name="role", value_name="share")
+role_lines = alt.Chart(shares).mark_line(point=True).encode(
+    x=alt.X("year:Q", title=None, axis=alt.Axis(format="d")),
+    y=alt.Y("share:Q", title="Share of posts (%)"),
+    color=alt.Color("role:N", title=None),
+    tooltip=["year", "role", alt.Tooltip("share", format=".1f")],
+)
+st.altair_chart(role_lines.properties(height=300), width="stretch")
 
-with claims_tab:
-    name = st.radio("Claim", list(CLAIMS), horizontal=True)
-    col, talk_desc, posts_desc, takeaway = CLAIMS[name]
-    st.markdown(f"**{takeaway}**")
-    talk_share = (talk[col] / talk["ai"] * 100).rename("talk").reset_index()
-    series = posts_series(posts, col).rename("posts").reset_index()
+st.header("What people say vs what the posts show")
+st.write(
+    "For each claim, the red chart is how often Hacker News comments about AI bring it up, "
+    "and the blue chart is what the job posts show."
+)
+for claim in CLAIMS:
+    st.subheader(claim["title"])
+    st.write(claim["story"])
+    talk_share = (talk[claim["talk"]] / talk["ai"] * 100).rename("talk").reset_index()
+    measure = posts_measure(posts, claim["talk"]).rename("posts").reset_index()
     left, right = st.columns(2)
-    with left:
-        st.markdown("##### What Hacker News says")
-        st.caption(talk_desc)
-        st.altair_chart(line(talk_share, "talk", "% of AI comments", color=RED, fmt=".2f"), width="stretch")
-    with right:
-        st.markdown("##### What job posts show")
-        st.caption(posts_desc)
-        chart = line(series, "posts", "Posts per month" if col == "ai_replace_developers" else "% of posts")
-        if col == "ai_junior" and years[0] <= 2020 <= years[1]:
-            band = alt.Chart(pd.DataFrame({"start": [2019.5], "end": [2020.5]})).mark_rect(color="#dddddd", opacity=0.5).encode(x="start:Q", x2="end:Q")
-            chart = band + chart
-        st.altair_chart(chart, width="stretch")
+    left.altair_chart(line_chart(talk_share, "talk:Q", "Share of AI comments (%)", color="#e0605c"), width="stretch")
+    right.altair_chart(line_chart(measure, "posts:Q", claim["posts_label"]), width="stretch")
 
-with salary_tab:
-    paid = filtered[filtered["salary_usd"].notna()]
-    if roles:
-        paid = paid[paid["jev_role"].isin(roles)]
-    st.caption(f"{len(paid):,} posts list a USD salary. Each is the midpoint of the posted range.")
-
-    by_year = paid.groupby("year")["salary_usd"].agg(
-        median="median", q1=lambda s: s.quantile(0.25), q3=lambda s: s.quantile(0.75), n="size").reset_index()
-    by_year = by_year[by_year["n"] >= 20]
-    money = alt.Axis(format="$,.0f")
-    band = alt.Chart(by_year).mark_area(opacity=0.25, color=BLUE).encode(
-        x=alt.X("year:Q", axis=alt.Axis(format="d", tickMinStep=1), title=None),
-        y=alt.Y("q1:Q", title="Salary (USD)", axis=money), y2="q3:Q")
-    med = alt.Chart(by_year).mark_line(point=True, color=BLUE).encode(
-        x="year:Q", y="median:Q",
-        tooltip=[alt.Tooltip("year:Q", format="d"), alt.Tooltip("median:Q", format="$,.0f"),
-                 alt.Tooltip("q1:Q", format="$,.0f", title="25th pct"), alt.Tooltip("q3:Q", format="$,.0f", title="75th pct"), "n:Q"])
-    st.markdown("##### Median salary by year (band is the middle 50%)")
-    st.altair_chart((band + med + chatgpt_rule()).properties(height=300), width="stretch")
-    st.caption("Years with fewer than 20 salaries are left out.")
-
-    counts = paid["jev_ai_type"].value_counts()
-    paid = paid.assign(ai_type=paid["jev_ai_type"] + " (n=" + paid["jev_ai_type"].map(counts).astype(str) + ")")
-    st.markdown("##### Salary by AI type")
-    box = alt.Chart(paid).mark_boxplot(color=BLUE).encode(
-        x=alt.X("ai_type:N", title=None, axis=alt.Axis(labelAngle=0)),
-        y=alt.Y("salary_usd:Q", title="Salary (USD)", axis=money, scale=alt.Scale(domain=[0, 400_000], clamp=True)),
-    ).properties(height=320)
-    st.altair_chart(box, width="stretch")
+st.header("Does AI pay more?")
+st.write(
+    "Only some posts list a salary, so this is a rough picture. Salaries went up over time, "
+    "and jobs that build AI pay a bit more than the rest."
+)
+paid = posts[posts["salary_usd"].notna()]
+if roles:
+    paid = paid[paid["jev_role"].isin(roles)]
+# Skip years with too few salaries to trust.
+by_year = paid.groupby("year")["salary_usd"]
+median = by_year.median()[by_year.size() >= 20].rename("salary").reset_index()
+st.altair_chart(line_chart(median, "salary:Q", "Median salary (USD)"), width="stretch")
+by_type = alt.Chart(paid).mark_boxplot(color="#4c9be8").encode(
+    x=alt.X("jev_ai_type:N", title=None, axis=alt.Axis(labelAngle=0)),
+    y=alt.Y("salary_usd:Q", title="Salary (USD)", scale=alt.Scale(domain=[0, 400_000], clamp=True)),
+)
+st.altair_chart(by_type.properties(height=300), width="stretch")

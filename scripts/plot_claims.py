@@ -10,12 +10,14 @@ OUT_PNG = Path("figures/claims_vs_posts.png")
 CHATGPT = 2022.9
 # Before 2015 many posts say "full time and interns" and Jev labels them intern.
 START = 2015
+# Most claims have only a few comments a month before 2020.
+TALK_START = 2020
 
 
 def main():
     df = analysis.job_posts()
     df = df[df["year"] >= START]
-    talk = analysis.claim_talk().loc[START:] * 100
+    talk = analysis.claim_talk().loc[TALK_START:]
     roles = analysis.shares_by_year(df, "jev_role")
     ai_types = analysis.shares_by_year(df, "jev_ai_type")
 
@@ -31,9 +33,11 @@ def main():
          "AI engineer share\nof posts (%)"),
     ]
 
-    table = pd.DataFrame({f"talk_{col}": talk[col] for _, col, _, _ in panels})
+    columns = {}
     for _, col, posts, _ in panels:
-        table[f"posts_{col}"] = posts
+        columns[f"talk_{col}"] = talk[col]
+        columns[f"posts_{col}"] = posts
+    table = pd.DataFrame(columns)
     table.round(3).to_csv(OUT_CSV)
     print(table.round(2).to_string())
 
@@ -51,7 +55,7 @@ def main():
             ax.spines[["top", "right"]].set_visible(False)
             ax.grid(axis="y", color="#eeeeee")
             ax.set_xticks(range(START, 2027, 3))
-    axes[0, 0].set_ylabel("Share of AI comments (%)", fontsize=9)
+    axes[0, 0].set_ylabel("Comments per\n100,000 HN items", fontsize=9)
     axes[1, 0].axvspan(2019.5, 2020.5, color="#dddddd", zorder=0)
     axes[1, 0].annotate("2020 downturn,\nbefore AI tools", (2020, 2), fontsize=8, ha="center", color="#555555")
     axes[0, 2].annotate("ChatGPT", (CHATGPT, axes[0, 2].get_ylim()[1] * 0.92), xytext=(-4, 0),

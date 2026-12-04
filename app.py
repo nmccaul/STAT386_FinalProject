@@ -5,6 +5,8 @@ import streamlit as st
 from hiring_trends import analysis
 
 CHATGPT = 2022.9
+# Most claims have only a few comments a month before 2020.
+TALK_START = 2020
 
 # Each claim: what we search for in HN comments, how we measure it in posts, and what we found.
 CLAIMS = [
@@ -49,9 +51,9 @@ def load():
     return posts, talk
 
 
-def line_chart(df, y, y_title, color="#4c9be8"):
+def line_chart(df, y, y_title, years, color="#4c9be8"):
     line = alt.Chart(df).mark_line(point=alt.OverlayMarkDef(color=color), color=color).encode(
-        x=alt.X("year:Q", title=None, axis=alt.Axis(format="d")),
+        x=alt.X("year:Q", title=None, axis=alt.Axis(format="d"), scale=alt.Scale(domain=list(years))),
         y=alt.Y(y, title=y_title),
         tooltip=["year", alt.Tooltip(y, format=".2f")],
     )
@@ -120,17 +122,18 @@ st.altair_chart(role_lines.properties(height=300), width="stretch")
 
 st.header("What people say vs what the posts show")
 st.write(
-    "For each claim, the red chart is how often Hacker News comments about AI bring it up, "
-    "and the blue chart is what the job posts show."
+    "For each claim, the red chart is how many Hacker News comments bring it up for every 100,000 "
+    "comments and stories, starting in 2020. The blue chart is what the job posts show."
 )
 for claim in CLAIMS:
     st.subheader(claim["title"])
     st.write(claim["story"])
-    talk_share = (talk[claim["talk"]] / talk["ai"] * 100).rename("talk").reset_index()
+    recent = talk.loc[TALK_START:]
+    rate = (recent[claim["talk"]] / recent["hn_items"] * 100_000).rename("talk").reset_index()
     measure = posts_measure(posts, claim["talk"]).rename("posts").reset_index()
     left, right = st.columns(2)
-    left.altair_chart(line_chart(talk_share, "talk:Q", "Share of AI comments (%)", color="#e0605c"), width="stretch")
-    right.altair_chart(line_chart(measure, "posts:Q", claim["posts_label"]), width="stretch")
+    left.altair_chart(line_chart(rate, "talk:Q", "Comments per 100,000 HN items", years, color="#e0605c"), width="stretch")
+    right.altair_chart(line_chart(measure, "posts:Q", claim["posts_label"], years), width="stretch")
 
 st.header("Does AI pay more?")
 st.write(
@@ -143,7 +146,7 @@ by_role = paid[paid["jev_role"].isin(roles)] if roles else paid
 # Skip years with too few salaries to trust.
 by_year = by_role.groupby("year")["salary_2026usd"]
 median = by_year.median()[by_year.size() >= 20].rename("salary").reset_index()
-st.altair_chart(line_chart(median, "salary:Q", "Median salary (2026 dollars)"), width="stretch")
+st.altair_chart(line_chart(median, "salary:Q", "Median salary (2026 dollars)", years), width="stretch")
 
 st.write(
     "Since 2023, jobs that build AI pay a bit more than jobs with no AI. Part of that is because more of them "

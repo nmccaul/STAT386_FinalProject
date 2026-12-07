@@ -226,6 +226,7 @@ def talk_counts(path=RAW_DIR / "talk_counts.csv", workers=8):
     Returns:
         The full table of monthly counts, with hn_items as the month's total.
     """
+    path.parent.mkdir(parents=True, exist_ok=True)
     done = pd.read_csv(path) if path.exists() else pd.DataFrame(columns=["month"])
     job_threads = find_job_threads()
     this_month = pd.Timestamp.today().to_period("M").to_timestamp()

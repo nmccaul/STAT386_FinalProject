@@ -31,7 +31,7 @@ uv run python scripts/build_app_data.py    # dashboard data in data/app/
 uv run python scripts/plot_role_change.py  # role change table for the dashboard
 ```
 
-The two collect scripts take about 30 minutes each and skip what they already have. The Jev labels in `data/labels/` are committed, so you don't need API keys. The sections below explain each step and the other analysis scripts.
+Collecting the job posts takes about 30 minutes and the talk counts take about 10 minutes. Both skip what they already have. The Jev labels in `data/labels/` are committed, so you don't need API keys. The sections below explain each step and the other analysis scripts.
 
 ## Using the package
 

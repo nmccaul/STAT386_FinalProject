@@ -85,7 +85,7 @@ with st.sidebar:
         "Roles", sorted(posts["jev_role"].unique()),
         default=["AI engineer", "ML engineer", "data scientist", "frontend", "mobile"],
     )
-    levels = st.multiselect("Main level of the job", sorted(posts["main_level"].unique()))
+    levels = st.multiselect("Main level of the job", sorted(posts["main_level"].unique()), placeholder="All levels")
 
 posts = posts[posts["year"].between(*years)]
 talk = talk.loc[years[0]:years[1]]
@@ -97,6 +97,9 @@ st.write(
     "We compared what people on Hacker News say AI is doing to tech jobs with what the monthly "
     "\"Who is hiring?\" job posts actually show. The dashed line in each chart is when ChatGPT came out."
 )
+if posts.empty:
+    st.warning("No posts match these filters. Try more years or levels.")
+    st.stop()
 
 st.header("Which jobs grew and which shrank")
 st.write(
@@ -123,7 +126,10 @@ role_lines = alt.Chart(shares).mark_line(point=True).encode(
     color=alt.Color("role:N", title=None),
     tooltip=["year", "role", alt.Tooltip("share", format=".1f")],
 )
-st.altair_chart(role_lines.properties(height=300), width="stretch")
+if roles:
+    st.altair_chart(role_lines.properties(height=300), width="stretch")
+else:
+    st.info("Pick at least one role in the sidebar to see it here.")
 
 st.header("What people say vs what the posts show")
 st.write(

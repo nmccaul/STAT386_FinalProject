@@ -36,15 +36,16 @@ Collecting the job posts takes about 30 minutes and the talk counts take about 1
 ## Using the package
 
 ```python
-from hiring_trends import job_posts, role_change, salary_posts, parse_salary
+import pandas as pd
+from hiring_trends import role_change, shares_by_year, parse_salary
 
-posts = job_posts()                  # labeled posts, one row per post
-change = role_change(posts)          # each role's share after vs before ChatGPT
-paid = salary_posts()                # posts with a US salary in 2026 dollars
-parse_salary("$120k - $160k | Remote")  # ("USD", 120000.0, 160000.0)
+posts = pd.read_csv("data/app/posts.csv.gz")  # committed, one row per labeled post
+change = role_change(posts)                   # each role's share after vs before ChatGPT
+shares = shares_by_year(posts, "jev_role")    # share of posts in each role by year
+parse_salary("$120k - $160k | Remote")        # ("USD", 120000.0, 160000.0)
 ```
 
-Functions that read data take the file path as an argument and default to the paths above, like `job_posts(jobs_csv="my_posts.csv")`. `hiring_trends.__all__` lists every public function.
+`job_posts()` and `salary_posts()` build these tables from `data/processed/`, so run the rebuild steps above first. Functions that read data take the file path as an argument, like `job_posts(jobs_csv="my_posts.csv")`. `hiring_trends.__all__` lists every public function.
 
 ## Job posts
 

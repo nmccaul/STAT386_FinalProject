@@ -190,6 +190,14 @@ The site source is in `site/` and builds into `docs/`, which GitHub Pages serves
 uv run quarto render site
 ```
 
+## Tests
+
+```bash
+uv run pytest
+```
+
+The tests in `tests/` check the salary parser, the header helpers and the share and role change functions on small made-up tables, so they don't need any data files.
+
 ## Layout
 
 - `src/hiring_trends/hn.py`: download Hacker News threads and comment counts, and build the posts table
@@ -200,3 +208,4 @@ uv run quarto render site
 - `scripts/`: one script per step
 - `app.py`: the Streamlit dashboard
 - `site/`: the project website (Quarto), built into `docs/`
+- `tests/`: pytest tests for the package

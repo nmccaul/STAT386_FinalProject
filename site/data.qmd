@@ -134,7 +134,7 @@ These are too big or easy to rebuild, so they're in `.gitignore`. Run the comman
 | `data/raw/hn/hiring_threads.json` | Raw | `uv run python scripts/collect_hn_jobs.py` |
 | `data/raw/hn/jobs/<thread_id>.json` | Raw, one per thread | Same script. Skips threads it already has |
 | `data/processed/hn_jobs.csv` | Prepared, one row per top-level comment with month, company, first line, remote and text | `uv run python scripts/clean_hn_jobs.py` |
-| `data/raw/hn/talk_counts.csv` | Raw | `uv run python scripts/collect_hn_talk.py` (about 30 minutes) |
+| `data/raw/hn/talk_counts.csv` | Raw | `uv run python scripts/collect_hn_talk.py` (about 10 minutes) |
 | `data/raw/hn/stance_sample.csv` | Raw comment sample | Made by `scripts/label_stance.py` |
 | `data/processed/role_shares.csv`, `seniority_shares.csv`, `ai_type_shares.csv` | Generated | `uv run python scripts/job_shares.py` |
 | `data/processed/role_change.csv` | Generated | `uv run python scripts/plot_role_change.py` |

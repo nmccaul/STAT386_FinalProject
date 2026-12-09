@@ -9,3 +9,5 @@ data/processed/
 figures/
 .quarto/
 *.quarto_ipynb
+.claude/
+STAT386_Final_Project_Description_Fall_2026.pdf

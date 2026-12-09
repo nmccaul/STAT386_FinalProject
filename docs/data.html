@@ -150,6 +150,11 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#datalabelsstance.csv" id="toc-datalabelsstance.csv" class="nav-link" data-scroll-target="#datalabelsstance.csv"><code>data/labels/stance.csv</code></a></li>
   <li><a href="#datalabelsstance_check.csv" id="toc-datalabelsstance_check.csv" class="nav-link" data-scroll-target="#datalabelsstance_check.csv"><code>data/labels/stance_check.csv</code></a></li>
   </ul></li>
+  <li><a href="#snapshot-of-what-we-collected" id="toc-snapshot-of-what-we-collected" class="nav-link" data-scroll-target="#snapshot-of-what-we-collected">Snapshot of what we collected</a>
+  <ul class="collapse">
+  <li><a href="#datasnapshothiring_threads.json" id="toc-datasnapshothiring_threads.json" class="nav-link" data-scroll-target="#datasnapshothiring_threads.json"><code>data/snapshot/hiring_threads.json</code></a></li>
+  <li><a href="#datasnapshothn_jobs_index.csv.gz" id="toc-datasnapshothn_jobs_index.csv.gz" class="nav-link" data-scroll-target="#datasnapshothn_jobs_index.csv.gz"><code>data/snapshot/hn_jobs_index.csv.gz</code></a></li>
+  </ul></li>
   <li><a href="#files-that-arent-committed" id="toc-files-that-arent-committed" class="nav-link" data-scroll-target="#files-that-arent-committed">Files that aren’t committed</a></li>
   <li><a href="#api-keys" id="toc-api-keys" class="nav-link" data-scroll-target="#api-keys">API keys</a></li>
   </ul>
@@ -604,6 +609,60 @@ ul.task-list li input[type="checkbox"] {
 <section id="datalabelsstance_check.csv" class="level3">
 <h3 class="anchored" data-anchor-id="datalabelsstance_check.csv"><code>data/labels/stance_check.csv</code></h3>
 <p>Generated. 15 random comments per claim from <code>stance.csv</code>, with a link, the full text, the model’s <code>stance</code> and a blank <code>our_stance</code> column for our own label.</p>
+</section>
+</section>
+<section id="snapshot-of-what-we-collected" class="level2">
+<h2 class="anchored" data-anchor-id="snapshot-of-what-we-collected">Snapshot of what we collected</h2>
+<p><code>data/snapshot/</code> keeps a small copy of the Hacker News pull from November 16, 2026, so you can see exactly which threads and posts we used even if Hacker News changes later.</p>
+<section id="datasnapshothiring_threads.json" class="level3">
+<h3 class="anchored" data-anchor-id="datasnapshothiring_threads.json"><code>data/snapshot/hiring_threads.json</code></h3>
+<p>Raw. The list of 185 “Who is hiring?” threads we found, one entry per month from April 2011 to November 2026, with <code>thread_id</code>, <code>month</code> (YYYY-MM) and <code>title</code>. The same file the collection script writes to <code>data/raw/hn/hiring_threads.json</code>.</p>
+</section>
+<section id="datasnapshothn_jobs_index.csv.gz" class="level3">
+<h3 class="anchored" data-anchor-id="datasnapshothn_jobs_index.csv.gz"><code>data/snapshot/hn_jobs_index.csv.gz</code></h3>
+<p>Prepared. Every row of <code>data/processed/hn_jobs.csv</code> (93,454 top-level comments) without the post text.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>post_id</code></td>
+<td>integer</td>
+<td>Hacker News item ID. The post is at <code>https://news.ycombinator.com/item?id=&lt;post_id&gt;</code></td>
+</tr>
+<tr class="even">
+<td><code>month</code></td>
+<td>text</td>
+<td>Month of the thread, YYYY-MM</td>
+</tr>
+<tr class="odd">
+<td><code>company</code></td>
+<td>text</td>
+<td>First part of the post’s header line</td>
+</tr>
+<tr class="even">
+<td><code>header</code></td>
+<td>text</td>
+<td>The post’s first line</td>
+</tr>
+<tr class="odd">
+<td><code>remote</code></td>
+<td>true/false</td>
+<td>Whether the header says remote</td>
+</tr>
+</tbody>
+</table>
+<p>We left out the full text (about 39 MB compressed) to keep the repository small and because the posts belong to the people who wrote them. Hacker News still hosts every post, so the text can be fetched by <code>post_id</code>, and a post its author deleted stays deleted. To rebuild the full table, run <code>scripts/collect_hn_jobs.py</code> and <code>scripts/clean_hn_jobs.py</code>. A rebuild today may have a few posts fewer than ours if authors deleted them.</p>
 </section>
 </section>
 <section id="files-that-arent-committed" class="level2">

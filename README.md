@@ -4,6 +4,8 @@ Nathan McCauley and Will Westover. See `proposal.md` for the plan.
 
 Project website: <https://nmccaul.github.io/STAT386_FinalProject/>
 
+The final submitted version is release [v1.0](https://github.com/nmccaul/STAT386_FinalProject/releases/tag/v1.0).
+
 We compare what Hacker News comments say AI is doing to tech jobs with what the monthly "Who is hiring?" posts show. The code is a Python package, `hiring_trends`, in `src/`. The scripts in `scripts/` and the dashboard in `app.py` import it.
 
 ## Install
@@ -21,7 +23,7 @@ uv run streamlit run app.py
 
 ## Rebuild the data
 
-Raw and processed data aren't committed. To build them, run these from the project root:
+Raw and processed data aren't committed, except a small snapshot in `data/snapshot/`: the list of threads we collected and every post's ID, month, company and header from our November 16, 2026 pull. The [data page](https://nmccaul.github.io/STAT386_FinalProject/data.html) explains it. To build the full data, run these from the project root:
 
 ```bash
 uv run python scripts/collect_hn_jobs.py   # download every thread to data/raw/hn/
@@ -205,6 +207,7 @@ The tests in `tests/` check the salary parser, the header helpers and the share 
 - `src/hiring_trends/jev.py`: Jev labels for role, seniority and AI type
 - `src/hiring_trends/stance.py`: agree/disagree labels for comments
 - `src/hiring_trends/analysis.py`: load the labeled posts and build the summary tables
+- `data/app/`, `data/labels/`, `data/snapshot/`: committed data (see the data page for the dictionary)
 - `scripts/`: one script per step
 - `app.py`: the Streamlit dashboard
 - `site/`: the project website (Quarto), built into `docs/`

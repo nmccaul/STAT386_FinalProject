@@ -125,6 +125,28 @@ Generated. About 1,400 sampled Hacker News comments from 2023 to 2026 that match
 
 Generated. 15 random comments per claim from `stance.csv`, with a link, the full text, the model's `stance` and a blank `our_stance` column for our own label.
 
+## Snapshot of what we collected
+
+`data/snapshot/` keeps a small copy of the Hacker News pull from November 16, 2026, so you can see exactly which threads and posts we used even if Hacker News changes later.
+
+### `data/snapshot/hiring_threads.json`
+
+Raw. The list of 185 "Who is hiring?" threads we found, one entry per month from April 2011 to November 2026, with `thread_id`, `month` (YYYY-MM) and `title`. The same file the collection script writes to `data/raw/hn/hiring_threads.json`.
+
+### `data/snapshot/hn_jobs_index.csv.gz`
+
+Prepared. Every row of `data/processed/hn_jobs.csv` (93,454 top-level comments) without the post text.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `post_id` | integer | Hacker News item ID. The post is at `https://news.ycombinator.com/item?id=<post_id>` |
+| `month` | text | Month of the thread, YYYY-MM |
+| `company` | text | First part of the post's header line |
+| `header` | text | The post's first line |
+| `remote` | true/false | Whether the header says remote |
+
+We left out the full text (about 39 MB compressed) to keep the repository small and because the posts belong to the people who wrote them. Hacker News still hosts every post, so the text can be fetched by `post_id`, and a post its author deleted stays deleted. To rebuild the full table, run `scripts/collect_hn_jobs.py` and `scripts/clean_hn_jobs.py`. A rebuild today may have a few posts fewer than ours if authors deleted them.
+
 ## Files that aren't committed
 
 These are too big or easy to rebuild, so they're in `.gitignore`. Run the commands from the project root after `uv sync`.

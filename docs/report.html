@@ -78,35 +78,6 @@ ul.task-list li input[type="checkbox"] {
 
 <script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
-  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
-
-<script type="text/javascript">
-const typesetMath = (el) => {
-  if (window.MathJax) {
-    // MathJax Typeset
-    window.MathJax.typeset([el]);
-  } else if (window.katex) {
-    // KaTeX Render
-    var mathElements = el.getElementsByClassName("math");
-    var macros = [];
-    for (var i = 0; i < mathElements.length; i++) {
-      var texText = mathElements[i].firstChild;
-      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
-        window.katex.render(texText.data, mathElements[i], {
-          displayMode: mathElements[i].classList.contains('display'),
-          throwOnError: false,
-          macros: macros,
-          fleqn: false
-        });
-      }
-    }
-  }
-}
-window.Quarto = {
-  typesetMath
-};
-</script>
 
 </head>
 
@@ -170,11 +141,11 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#the-question" id="toc-the-question" class="nav-link active" data-scroll-target="#the-question">The question</a></li>
+  <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
   <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data">Data</a>
   <ul class="collapse">
   <li><a href="#job-posts" id="toc-job-posts" class="nav-link" data-scroll-target="#job-posts">Job posts</a></li>
-  <li><a href="#labels-for-every-post" id="toc-labels-for-every-post" class="nav-link" data-scroll-target="#labels-for-every-post">Labels for every post</a></li>
+  <li><a href="#labeling-the-posts" id="toc-labeling-the-posts" class="nav-link" data-scroll-target="#labeling-the-posts">Labeling the posts</a></li>
   <li><a href="#hacker-news-talk" id="toc-hacker-news-talk" class="nav-link" data-scroll-target="#hacker-news-talk">Hacker News talk</a></li>
   <li><a href="#salary" id="toc-salary" class="nav-link" data-scroll-target="#salary">Salary</a></li>
   </ul></li>
@@ -184,16 +155,16 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#posts-fell-by-about-half-after-2022" id="toc-posts-fell-by-about-half-after-2022" class="nav-link" data-scroll-target="#posts-fell-by-about-half-after-2022">Posts fell by about half after 2022</a></li>
   <li><a href="#what-changed-is-which-jobs-get-posted" id="toc-what-changed-is-which-jobs-get-posted" class="nav-link" data-scroll-target="#what-changed-is-which-jobs-get-posted">What changed is which jobs get posted</a></li>
-  <li><a href="#what-ai-engineer-means" id="toc-what-ai-engineer-means" class="nav-link" data-scroll-target="#what-ai-engineer-means">What “AI engineer” means</a></li>
+  <li><a href="#what-does-ai-engineer-mean" id="toc-what-does-ai-engineer-mean" class="nav-link" data-scroll-target="#what-does-ai-engineer-mean">What does “AI engineer” mean?</a></li>
   <li><a href="#entry-level-posts-dropped-before-chatgpt" id="toc-entry-level-posts-dropped-before-chatgpt" class="nav-link" data-scroll-target="#entry-level-posts-dropped-before-chatgpt">Entry-level posts dropped before ChatGPT</a></li>
   <li><a href="#asking-for-ai-tools-is-new" id="toc-asking-for-ai-tools-is-new" class="nav-link" data-scroll-target="#asking-for-ai-tools-is-new">Asking for AI tools is new</a></li>
   <li><a href="#what-hacker-news-says" id="toc-what-hacker-news-says" class="nav-link" data-scroll-target="#what-hacker-news-says">What Hacker News says</a></li>
   <li><a href="#does-ai-pay-more" id="toc-does-ai-pay-more" class="nav-link" data-scroll-target="#does-ai-pay-more">Does AI pay more?</a></li>
   </ul></li>
-  <li><a href="#the-answer" id="toc-the-answer" class="nav-link" data-scroll-target="#the-answer">The answer</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
   <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
   <li><a href="#next-steps" id="toc-next-steps" class="nav-link" data-scroll-target="#next-steps">Next steps</a></li>
-  <li><a href="#how-we-checked-our-work" id="toc-how-we-checked-our-work" class="nav-link" data-scroll-target="#how-we-checked-our-work">How we checked our work</a></li>
+  <li><a href="#checking-the-labels" id="toc-checking-the-labels" class="nav-link" data-scroll-target="#checking-the-labels">Checking the labels</a></li>
   <li><a href="#member-contributions" id="toc-member-contributions" class="nav-link" data-scroll-target="#member-contributions">Member contributions</a></li>
   <li><a href="#ai-assistance" id="toc-ai-assistance" class="nav-link" data-scroll-target="#ai-assistance">AI assistance</a></li>
   <li><a href="#sources" id="toc-sources" class="nav-link" data-scroll-target="#sources">Sources</a></li>
@@ -229,92 +200,82 @@ window.Quarto = {
 </header>
 
 
-<section id="the-question" class="level2">
-<h2 class="anchored" data-anchor-id="the-question">The question</h2>
-<p>There’s a lot of talk about what AI is doing to programming jobs. People say AI is replacing developers, that junior jobs are disappearing, that everyone builds software by “vibe coding” now, and that AI engineer is the new hot job. Most of this comes from anecdotes and headlines.</p>
-<p>Job posts are a better record of what companies actually do. They show which roles companies hire for, what level they want and what they pay. So our question is: <strong>what is AI actually doing to tech jobs, compared to what people say it’s doing?</strong></p>
-<p>This matters to us because we’re about to look for jobs in this market, and a lot of students are making choices about what to study based on these claims. If the claims are wrong, people are worrying about the wrong things.</p>
-<p>To keep the project small enough to finish, we only use Hacker News. It has both sides in one place: a monthly job thread going back to 2011, and a huge comment section where people argue about AI. We split the question into four parts:</p>
+<section id="overview" class="level2">
+<h2 class="anchored" data-anchor-id="overview">Overview</h2>
+<p>You hear a lot of claims about AI and tech jobs: AI is replacing developers, junior jobs are disappearing, people build software by “vibe coding” now, and AI engineer is the hot new job. Most of that comes from anecdotes and headlines. Job posts show what companies hire for, at what level and for how much, so we used them to check the claims.</p>
+<p>We’re about to look for jobs in this market ourselves, and a lot of students are choosing what to study based on these claims, so we wanted to know if they hold up.</p>
+<p>We only used Hacker News. It has a monthly job thread going back to 2011 and a comment section where people argue about AI, so both the posts and the talk come from the same place. We split the question into four parts:</p>
 <ol type="1">
 <li>Which roles grew and which shrank?</li>
 <li>Did entry-level hiring drop, and when?</li>
-<li>Do companies ask people to use AI tools, and what does “AI engineer” mean?</li>
+<li>Are companies asking people to use AI tools, and what does “AI engineer” mean?</li>
 <li>Do AI jobs pay more?</li>
 </ol>
-<p>For each part, we compare the posts to what people on Hacker News say.</p>
+<p>For each one, we compare what the posts show with what people on Hacker News say.</p>
 </section>
 <section id="data" class="level2">
 <h2 class="anchored" data-anchor-id="data">Data</h2>
 <section id="job-posts" class="level3">
 <h3 class="anchored" data-anchor-id="job-posts">Job posts</h3>
-<p>At the start of every month, a Hacker News account called whoishiring posts “Ask HN: Who is hiring?”. Companies reply with one top-level comment per job or per company. <strong>One row in our data is one of those top-level comments.</strong></p>
-<p>We found every thread with the <a href="https://hn.algolia.com/api">Algolia Hacker News Search API</a>, then downloaded each thread with its comments. That gave us 185 monthly threads from April 2011 to November 2026 and about 93,000 posts. We downloaded them on November 16, 2026. The same data is on the <a href="https://github.com/HackerNews/API">official Hacker News API</a>.</p>
-<p>For each post we kept the month, the first line (which is usually the company, role and place), whether that line says remote, and the full text. We removed exact duplicate posts within a month.</p>
+<p>At the start of every month, Hacker News posts an “Ask HN: Who is hiring?” thread, and companies reply with a top-level comment describing their openings. Each of those comments is one row in our data.</p>
+<p>We found every thread through the Algolia Hacker News Search API and downloaded each one with its comments: 185 threads from April 2011 to November 2026, about 93,000 posts in all, collected on November 16, 2026. For each post we kept the month, the first line (usually the company, role and location), whether that line mentions remote work, and the full text. We removed exact duplicates within a month.</p>
 </section>
-<section id="labels-for-every-post" class="level3">
-<h3 class="anchored" data-anchor-id="labels-for-every-post">Labels for every post</h3>
-<p>The posts are free text, so we needed a way to turn them into columns. We first tried keyword rules, like looking for “frontend” or “senior”. On a sample of 400 posts, the rules were too loose. A post that says “we use React” isn’t always a frontend job, and many posts list several roles.</p>
-<p>So we used Jev, an LLM classifier from <a href="https://typesafe.ai">typesafe.ai</a>, to label every post with:</p>
-<ul>
-<li>the main <strong>role</strong>, from a list of 15 like frontend, backend, ML engineer and AI engineer, plus “not a job post”</li>
-<li>the <strong>level</strong>, like intern, junior, senior or unspecified</li>
-<li>the <strong>AI type</strong>: builds AI, asks people to use AI tools, sells an AI product but the job isn’t AI, or no AI</li>
-</ul>
-<p>When we looked closer, Jev’s level label picked the most junior level in the post. A post saying “senior engineers, also hiring interns” counted as an intern post. To fix that, we asked an OpenAI model three new questions about every post: the main level, whether it hires anyone entry level, and whether it asks candidates to use AI coding tools. We use those for the level and AI tool results.</p>
+<section id="labeling-the-posts" class="level3">
+<h3 class="anchored" data-anchor-id="labeling-the-posts">Labeling the posts</h3>
+<p>The posts are free text, so we needed a way to turn them into columns. We started with keyword rules, like searching for “frontend” or “senior”, but they were too loose. A post that mentions React isn’t necessarily a frontend job, and many posts list several roles at once.</p>
+<p>Instead we used Jev, an LLM classifier, to label every post with its main role (from a list like frontend, backend, ML engineer and AI engineer), its level, and how it relates to AI: building AI, asking people to use AI tools, selling an AI product, or no AI at all.</p>
+<p>When we read through the results, we noticed Jev’s level label tended to pick the most junior level a post mentioned, so “senior engineers, also hiring interns” counted as an intern post. To fix this, we asked an OpenAI model three new questions about every post: what the main level is, whether it hires anyone entry level, and whether it asks candidates to use AI coding tools. Those answers drive the level and AI tool results below.</p>
 </section>
 <section id="hacker-news-talk" class="level3">
 <h3 class="anchored" data-anchor-id="hacker-news-talk">Hacker News talk</h3>
-<p>To measure talk, we counted Hacker News comments each month that match a search for each claim, like “AI junior”, “AI replace developers” and “vibe coding”. These counts also come from the Algolia API.</p>
-<p>A count only shows how much people talk about something, not whether they believe it. So for four claims we took a random sample of about 100 matching comments per year from 2023 to 2026 and had an OpenAI model label each one as agrees, disagrees, mixed, an analogy or joke, or off topic. That’s about 1,400 labeled comments.</p>
+<p>To measure how much people talk about each claim, we counted the Hacker News comments each month that match a search for it, like “AI junior”, “AI replace developers” or “vibe coding”.</p>
+<p>A count shows how much people talk about something, not whether they believe it. So for four of the claims we pulled a random sample of matching comments from each year since 2023 and had an OpenAI model label each one as agreeing, disagreeing, mixed, a joke or analogy, or off topic.</p>
 </section>
 <section id="salary" class="level3">
 <h3 class="anchored" data-anchor-id="salary">Salary</h3>
-<p>Some posts list pay. We pulled the first yearly salary out of each post with pattern rules that handle things like “$120k - $160k” and “£60,000 to £80,000”. The <a href="./data.html">data page</a> lists every file and column.</p>
+<p>Some posts list pay. We pulled out the first yearly salary in each post with pattern rules that handle formats like “$120k - $160k” and “£60,000 to £80,000”. The <a href="./data.html">data page</a> describes every file and column.</p>
 </section>
 </section>
 <section id="preparing-the-data" class="level2">
 <h2 class="anchored" data-anchor-id="preparing-the-data">Preparing the data</h2>
-<p>These are the choices that matter most for the results.</p>
-<p><strong>Dropping posts that aren’t jobs.</strong> About 1,800 top-level comments are replies, questions or people looking for work. Jev marked these and we dropped them, which leaves about 91,600 job posts.</p>
-<p><strong>Starting most charts in 2015.</strong> Before about 2015, a lot of posts said “full time and interns” in their first line. That made the early entry-level numbers look high for a reason that has nothing to do with the job market. We start the level charts in 2015 so the early years don’t drive the trend.</p>
-<p><strong>Shares, not counts.</strong> Posts fell a lot after 2022, so raw counts for every role fell too. We look at each role’s share of posts instead. For the role changes, we compare each role’s share in 2023–26 to its share in 2017–22. A value of 1 means the role moved with the market.</p>
-<p><strong>Companies, not posts, for the intervals.</strong> The same companies post month after month, so posts aren’t independent. To get 95% confidence intervals for the role changes, we resampled companies 1,000 times instead of resampling posts. The company is the first part of each post’s first line.</p>
-<p><strong>Salary rules.</strong> We skipped amounts next to words like raised, seed, revenue or ARR, since those are funding or sales, not pay. We also skipped amounts under $20,000 or over $1,000,000. A currency code after the number sets the currency, so “<span class="math inline">\(58,000 CAD" isn't counted as US dollars. We only compare US dollar salaries and use the middle of each range. We checked 30 posts by hand and the rules got about 28 right. Most misses were pay in another country written with a plain "\)</span>”.</p>
-<p><strong>Inflation.</strong> We converted all pay to 2026 dollars using the yearly consumer price index (<a href="https://www.bls.gov/cpi/">CPI-U</a>) from the Bureau of Labor Statistics. The 2026 value is our own estimate since the year isn’t over.</p>
-<p><strong>One post per company, role and year for salary.</strong> Some companies post the same job every month. For salary, each company counts once per role and year so they don’t swamp the medians.</p>
-<p><strong>Leaving the job threads out of the talk.</strong> The “Who is hiring?” threads are full of words like “AI engineer”, but those are job ads, not people talking. We leave comments in the whoishiring account’s threads out of the talk counts and the agree or disagree sample.</p>
+<p>We dropped comments that aren’t job posts, like replies, questions and people looking for work. That left about 91,600 posts.</p>
+<p>Most charts start in 2015. Before then, many posts said something like “full time and interns” in their first line, which inflates the early entry-level numbers for reasons that have nothing to do with the job market.</p>
+<p>We used shares instead of counts. Posts fell a lot after 2022, so the raw count for almost every role fell too. Looking at each role’s share of posts shows which roles gained or lost ground relative to the market. For the role comparison, we compared each role’s share in 2023–26 to its share in 2017–22, so a value of 1 means a role kept pace with the market.</p>
+<p>The same companies post month after month, so the posts aren’t independent. To account for that, our confidence intervals come from resampling companies rather than individual posts.</p>
+<p>For salaries, we skipped amounts next to words like “raised”, “seed” or “revenue”, since those are funding or sales figures, not pay, and we skipped amounts too small or too large to be a yearly salary. We only compared US dollar salaries, used the middle of each range, and adjusted everything to 2026 dollars with the Bureau of Labor Statistics consumer price index. Some companies post the same job every month, so each company counts once per role and year to keep them from swamping the medians.</p>
+<p>We also left the job threads themselves out of the talk counts. Those threads are full of phrases like “AI engineer” that come from job ads.</p>
 </section>
 <section id="ethics" class="level2">
 <h2 class="anchored" data-anchor-id="ethics">Ethics</h2>
-<p>Everything we use is public. Anyone can read these posts and comments on Hacker News, and the APIs are free and don’t need a login. We don’t store usernames. Our tables only have post and comment IDs, the text, and our labels.</p>
-<p>The labels come from language models, and they can be wrong. We checked them in a few ways (see below), but some posts are surely mislabeled. We tried to only report patterns big enough that a few percent of bad labels wouldn’t change them.</p>
-<p>Hacker News is not the whole job market. It leans toward startups, software engineering and the San Francisco Bay Area. So our results describe the kind of companies that post on Hacker News, not all tech hiring.</p>
+<p>Everything we used is public: anyone can read these posts and comments, and the APIs don’t need a login. We didn’t store usernames.</p>
+<p>Our labels come from language models, so some are wrong. We checked samples by hand (see below) and tried to only report patterns big enough that a few bad labels wouldn’t change them.</p>
+<p>Hacker News also isn’t the whole job market. It leans toward startups, software engineering and the San Francisco Bay Area, so our results describe the companies that post there, not all of tech hiring.</p>
 </section>
 <section id="findings" class="level2">
 <h2 class="anchored" data-anchor-id="findings">Findings</h2>
 <section id="posts-fell-by-about-half-after-2022" class="level3">
 <h3 class="anchored" data-anchor-id="posts-fell-by-about-half-after-2022">Posts fell by about half after 2022</h3>
-<div id="0e59670a" class="cell" data-execution_count="2">
+<div id="31c471d2" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display" data-execution_count="2">
 
 <style>
-  #altair-viz-213967c61c7e47bcaf7a310e66748752.vega-embed {
+  #altair-viz-f5fc589b1b0e4468b529eed0561a5ec3.vega-embed {
     width: 100%;
     display: flex;
   }
 
-  #altair-viz-213967c61c7e47bcaf7a310e66748752.vega-embed details,
-  #altair-viz-213967c61c7e47bcaf7a310e66748752.vega-embed details summary {
+  #altair-viz-f5fc589b1b0e4468b529eed0561a5ec3.vega-embed details,
+  #altair-viz-f5fc589b1b0e4468b529eed0561a5ec3.vega-embed details summary {
     position: relative;
   }
 </style>
-<div id="altair-viz-213967c61c7e47bcaf7a310e66748752"></div>
+<div id="altair-viz-f5fc589b1b0e4468b529eed0561a5ec3"></div>
 <script type="text/javascript">
   var VEGA_DEBUG = (typeof VEGA_DEBUG == "undefined") ? {} : VEGA_DEBUG;
   (function(spec, embedOpt){
     let outputDiv = document.currentScript.previousElementSibling;
-    if (outputDiv.id !== "altair-viz-213967c61c7e47bcaf7a310e66748752") {
-      outputDiv = document.getElementById("altair-viz-213967c61c7e47bcaf7a310e66748752");
+    if (outputDiv.id !== "altair-viz-f5fc589b1b0e4468b529eed0561a5ec3") {
+      outputDiv = document.getElementById("altair-viz-f5fc589b1b0e4468b529eed0561a5ec3");
     }
 
     const paths = {
@@ -366,32 +327,32 @@ window.Quarto = {
 </script>
 </div>
 </div>
-<p>The thread peaked in 2021 with over 800 job posts a month. By 2023 it was down to about 340, and it has stayed around there. Almost every company posts once per thread, so the drop is mostly fewer companies posting, not companies posting less.</p>
-<p>The drop lines up with ChatGPT, but it also lines up with the end of the 2021 hiring boom. Posts were already falling in 2022 before ChatGPT came out in November. We can’t separate those causes with this data.</p>
+<p>The thread peaked in 2021 at over 800 job posts a month. By 2023 it was down to about 340, and it has stayed around there. Since almost every company posts once per thread, the drop mostly means fewer companies posting.</p>
+<p>The timing lines up with ChatGPT, but it also lines up with the end of the 2021 hiring boom, and posts were already falling in 2022 before ChatGPT came out that November. We can’t separate those two causes with this data.</p>
 </section>
 <section id="what-changed-is-which-jobs-get-posted" class="level3">
 <h3 class="anchored" data-anchor-id="what-changed-is-which-jobs-get-posted">What changed is which jobs get posted</h3>
-<div id="5d34d3d8" class="cell" data-execution_count="3">
+<div id="3f1ec0d1" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display" data-execution_count="3">
 
 <style>
-  #altair-viz-f259f0db4f7543cd836c363bbb4735b1.vega-embed {
+  #altair-viz-f8933c7d42be49898fe31ddede67792c.vega-embed {
     width: 100%;
     display: flex;
   }
 
-  #altair-viz-f259f0db4f7543cd836c363bbb4735b1.vega-embed details,
-  #altair-viz-f259f0db4f7543cd836c363bbb4735b1.vega-embed details summary {
+  #altair-viz-f8933c7d42be49898fe31ddede67792c.vega-embed details,
+  #altair-viz-f8933c7d42be49898fe31ddede67792c.vega-embed details summary {
     position: relative;
   }
 </style>
-<div id="altair-viz-f259f0db4f7543cd836c363bbb4735b1"></div>
+<div id="altair-viz-f8933c7d42be49898fe31ddede67792c"></div>
 <script type="text/javascript">
   var VEGA_DEBUG = (typeof VEGA_DEBUG == "undefined") ? {} : VEGA_DEBUG;
   (function(spec, embedOpt){
     let outputDiv = document.currentScript.previousElementSibling;
-    if (outputDiv.id !== "altair-viz-f259f0db4f7543cd836c363bbb4735b1") {
-      outputDiv = document.getElementById("altair-viz-f259f0db4f7543cd836c363bbb4735b1");
+    if (outputDiv.id !== "altair-viz-f8933c7d42be49898fe31ddede67792c") {
+      outputDiv = document.getElementById("altair-viz-f8933c7d42be49898fe31ddede67792c");
     }
 
     const paths = {
@@ -443,29 +404,29 @@ window.Quarto = {
 </script>
 </div>
 </div>
-<p>Each dot is a role’s share of posts after ChatGPT divided by its share before. The lines are 95% intervals from resampling companies.</p>
-<p>AI engineer grew far more than anything else. It was under half a percent of posts each year from 2017 to 2022 and about 7% in 2025 and 2026. Because it started so small, the exact multiple changes a lot depending on which years you pick, so the real takeaway is just that it grew a lot. ML engineer also grew. Frontend, mobile, data scientist and backend all shrank as a share of posts. Security, devops and data engineer have intervals that cross 1, so we can’t say if they changed.</p>
-<div id="1a67814b" class="cell" data-execution_count="4">
+<p>Each dot compares a role’s share of posts after ChatGPT to its share before, and the lines show 95% confidence intervals.</p>
+<p>AI engineer grew far more than anything else, from under half a percent of posts a year before 2023 to about 7% in 2025 and 2026. Because it started so small, the exact multiple depends a lot on which years you compare, so we don’t put much weight on the number. ML engineer grew too, while frontend, mobile, data scientist and backend all shrank as a share of posts. For roles like security, devops and data engineer, the intervals cross 1, so we can’t tell whether they changed.</p>
+<div id="dcde0b7c" class="cell" data-execution_count="4">
 <div class="cell-output cell-output-display" data-execution_count="4">
 
 <style>
-  #altair-viz-9c3da81984334b49ba4593bb854eeb5e.vega-embed {
+  #altair-viz-0a517ac0eb6043e8acdcd9a8cb44385c.vega-embed {
     width: 100%;
     display: flex;
   }
 
-  #altair-viz-9c3da81984334b49ba4593bb854eeb5e.vega-embed details,
-  #altair-viz-9c3da81984334b49ba4593bb854eeb5e.vega-embed details summary {
+  #altair-viz-0a517ac0eb6043e8acdcd9a8cb44385c.vega-embed details,
+  #altair-viz-0a517ac0eb6043e8acdcd9a8cb44385c.vega-embed details summary {
     position: relative;
   }
 </style>
-<div id="altair-viz-9c3da81984334b49ba4593bb854eeb5e"></div>
+<div id="altair-viz-0a517ac0eb6043e8acdcd9a8cb44385c"></div>
 <script type="text/javascript">
   var VEGA_DEBUG = (typeof VEGA_DEBUG == "undefined") ? {} : VEGA_DEBUG;
   (function(spec, embedOpt){
     let outputDiv = document.currentScript.previousElementSibling;
-    if (outputDiv.id !== "altair-viz-9c3da81984334b49ba4593bb854eeb5e") {
-      outputDiv = document.getElementById("altair-viz-9c3da81984334b49ba4593bb854eeb5e");
+    if (outputDiv.id !== "altair-viz-0a517ac0eb6043e8acdcd9a8cb44385c") {
+      outputDiv = document.getElementById("altair-viz-0a517ac0eb6043e8acdcd9a8cb44385c");
     }
 
     const paths = {
@@ -518,34 +479,34 @@ window.Quarto = {
 </div>
 </div>
 </section>
-<section id="what-ai-engineer-means" class="level3">
-<h3 class="anchored" data-anchor-id="what-ai-engineer-means">What “AI engineer” means</h3>
-<p>AI engineer is a new title, so we wanted to know if it’s a real kind of job or just a regular software job with a trendy name. We had an LLM read the duties in the AI engineer posts and sort them. About 55 to 65% are mostly AI systems work, like building agents and LLM pipelines. About a third mix AI work with general software work. Only a small share are general software jobs with AI in the title.</p>
-<p>So it’s mostly a real specialty, but it’s often blended with normal software engineering. (We ran this check after the main labels, and its results aren’t in the repository yet.)</p>
+<section id="what-does-ai-engineer-mean" class="level3">
+<h3 class="anchored" data-anchor-id="what-does-ai-engineer-mean">What does “AI engineer” mean?</h3>
+<p>We wanted to know whether AI engineer is a different kind of job or a regular software job with a new title. We had an LLM read the duties listed in AI engineer posts and sort them. Roughly 55 to 65% are mostly AI systems work, like building agents and LLM pipelines. About a third mix AI work with general software work, and only a small share are ordinary software jobs with “AI” in the title.</p>
+<p>It looks like a real specialty, often mixed with regular software engineering. This was a smaller side check, and its labels aren’t in the repository.</p>
 </section>
 <section id="entry-level-posts-dropped-before-chatgpt" class="level3">
 <h3 class="anchored" data-anchor-id="entry-level-posts-dropped-before-chatgpt">Entry-level posts dropped before ChatGPT</h3>
-<div id="8f344ee3" class="cell" data-execution_count="5">
+<div id="ea9093e4" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display" data-execution_count="5">
 
 <style>
-  #altair-viz-7405e0c92a554f07b1ac44301701853b.vega-embed {
+  #altair-viz-0b1f8dabc6004c84a20274f1e74d128d.vega-embed {
     width: 100%;
     display: flex;
   }
 
-  #altair-viz-7405e0c92a554f07b1ac44301701853b.vega-embed details,
-  #altair-viz-7405e0c92a554f07b1ac44301701853b.vega-embed details summary {
+  #altair-viz-0b1f8dabc6004c84a20274f1e74d128d.vega-embed details,
+  #altair-viz-0b1f8dabc6004c84a20274f1e74d128d.vega-embed details summary {
     position: relative;
   }
 </style>
-<div id="altair-viz-7405e0c92a554f07b1ac44301701853b"></div>
+<div id="altair-viz-0b1f8dabc6004c84a20274f1e74d128d"></div>
 <script type="text/javascript">
   var VEGA_DEBUG = (typeof VEGA_DEBUG == "undefined") ? {} : VEGA_DEBUG;
   (function(spec, embedOpt){
     let outputDiv = document.currentScript.previousElementSibling;
-    if (outputDiv.id !== "altair-viz-7405e0c92a554f07b1ac44301701853b") {
-      outputDiv = document.getElementById("altair-viz-7405e0c92a554f07b1ac44301701853b");
+    if (outputDiv.id !== "altair-viz-0b1f8dabc6004c84a20274f1e74d128d") {
+      outputDiv = document.getElementById("altair-viz-0b1f8dabc6004c84a20274f1e74d128d");
     }
 
     const paths = {
@@ -597,32 +558,32 @@ window.Quarto = {
 </script>
 </div>
 </div>
-<p>In 2015, about 12% of posts hired at least one intern, new grad or junior person. By 2020 that was about 7%, and it has stayed close to 7% since. The drop happened before ChatGPT, and the years after ChatGPT look like 2020 and 2021.</p>
-<p>The share of posts that are mainly for senior people rose steadily the whole time, from about a third to almost two thirds. Part of that is that more posts state a level now, but the steady climb started long before AI tools.</p>
+<p>In 2015, about 12% of posts hired at least one intern, new grad or junior person. By 2020 that was down to about 7%, and it has stayed there since. The drop happened before ChatGPT, and the years after ChatGPT look a lot like 2020 and 2021.</p>
+<p>Meanwhile, the share of posts mainly for senior people rose steadily, from about a third to almost two thirds. Some of that is because more posts state a level now, but the climb started long before AI coding tools.</p>
 </section>
 <section id="asking-for-ai-tools-is-new" class="level3">
 <h3 class="anchored" data-anchor-id="asking-for-ai-tools-is-new">Asking for AI tools is new</h3>
-<div id="d8c86e61" class="cell" data-execution_count="6">
+<div id="e15d2936" class="cell" data-execution_count="6">
 <div class="cell-output cell-output-display" data-execution_count="6">
 
 <style>
-  #altair-viz-c3fd1873e7e747eb9e8051d328d51630.vega-embed {
+  #altair-viz-7eba230fc9b04608901f825c1bd0533e.vega-embed {
     width: 100%;
     display: flex;
   }
 
-  #altair-viz-c3fd1873e7e747eb9e8051d328d51630.vega-embed details,
-  #altair-viz-c3fd1873e7e747eb9e8051d328d51630.vega-embed details summary {
+  #altair-viz-7eba230fc9b04608901f825c1bd0533e.vega-embed details,
+  #altair-viz-7eba230fc9b04608901f825c1bd0533e.vega-embed details summary {
     position: relative;
   }
 </style>
-<div id="altair-viz-c3fd1873e7e747eb9e8051d328d51630"></div>
+<div id="altair-viz-7eba230fc9b04608901f825c1bd0533e"></div>
 <script type="text/javascript">
   var VEGA_DEBUG = (typeof VEGA_DEBUG == "undefined") ? {} : VEGA_DEBUG;
   (function(spec, embedOpt){
     let outputDiv = document.currentScript.previousElementSibling;
-    if (outputDiv.id !== "altair-viz-c3fd1873e7e747eb9e8051d328d51630") {
-      outputDiv = document.getElementById("altair-viz-c3fd1873e7e747eb9e8051d328d51630");
+    if (outputDiv.id !== "altair-viz-7eba230fc9b04608901f825c1bd0533e") {
+      outputDiv = document.getElementById("altair-viz-7eba230fc9b04608901f825c1bd0533e");
     }
 
     const paths = {
@@ -674,31 +635,31 @@ window.Quarto = {
 </script>
 </div>
 </div>
-<p>Almost no posts asked candidates to use AI coding tools like Copilot or Cursor until 2025. In 2026 it’s about 11%. This label runs a bit high, because the model sometimes counts an AI company describing its product as asking for AI tools. Even so, the jump is recent and real.</p>
+<p>Almost no posts asked candidates to use AI coding tools like Copilot or Cursor until 2025. In 2026 it’s about 11%. That number runs a little high, since the model sometimes mistakes an AI company describing its own product for a request to use AI tools, but the jump is recent and clear.</p>
 </section>
 <section id="what-hacker-news-says" class="level3">
 <h3 class="anchored" data-anchor-id="what-hacker-news-says">What Hacker News says</h3>
-<div id="11945822" class="cell" data-execution_count="7">
+<div id="bfecb1df" class="cell" data-execution_count="7">
 <div class="cell-output cell-output-display" data-execution_count="7">
 
 <style>
-  #altair-viz-805823e3a56844589edc0b12dce4a013.vega-embed {
+  #altair-viz-8290a07b2f22403ab7dc492a528a9af3.vega-embed {
     width: 100%;
     display: flex;
   }
 
-  #altair-viz-805823e3a56844589edc0b12dce4a013.vega-embed details,
-  #altair-viz-805823e3a56844589edc0b12dce4a013.vega-embed details summary {
+  #altair-viz-8290a07b2f22403ab7dc492a528a9af3.vega-embed details,
+  #altair-viz-8290a07b2f22403ab7dc492a528a9af3.vega-embed details summary {
     position: relative;
   }
 </style>
-<div id="altair-viz-805823e3a56844589edc0b12dce4a013"></div>
+<div id="altair-viz-8290a07b2f22403ab7dc492a528a9af3"></div>
 <script type="text/javascript">
   var VEGA_DEBUG = (typeof VEGA_DEBUG == "undefined") ? {} : VEGA_DEBUG;
   (function(spec, embedOpt){
     let outputDiv = document.currentScript.previousElementSibling;
-    if (outputDiv.id !== "altair-viz-805823e3a56844589edc0b12dce4a013") {
-      outputDiv = document.getElementById("altair-viz-805823e3a56844589edc0b12dce4a013");
+    if (outputDiv.id !== "altair-viz-8290a07b2f22403ab7dc492a528a9af3") {
+      outputDiv = document.getElementById("altair-viz-8290a07b2f22403ab7dc492a528a9af3");
     }
 
     const paths = {
@@ -750,29 +711,29 @@ window.Quarto = {
 </script>
 </div>
 </div>
-<p>To measure talk, we counted the comments each month that match a search for each claim, and divided by everything posted on Hacker News that month. We left out comments in the job threads, since many “AI engineer” matches were people listing it as their job title.</p>
-<p>Talk about all four claims was close to zero before 2022. After ChatGPT, talk about AI and junior jobs and about AI replacing developers grew every year until 2025, then leveled off. Vibe coding came out of nowhere in 2025 and became the biggest topic by far. Talk about AI engineers stayed small the whole time, even though the job itself grew more than any other.</p>
-<div id="d1e47e16" class="cell" data-execution_count="8">
+<p>This chart shows the comments matching each claim’s search for every 100,000 things posted on Hacker News. We left out the job threads, where many “AI engineer” matches were just people listing it as a job title.</p>
+<p>Talk about all four claims was close to zero before 2022. After ChatGPT, talk about AI and junior jobs and about AI replacing developers grew every year until 2025, then leveled off. Vibe coding showed up in 2025 and became the most discussed of the four. Talk about AI engineers stayed small the whole time, even though that job grew more than any other.</p>
+<div id="ced15885" class="cell" data-execution_count="8">
 <div class="cell-output cell-output-display" data-execution_count="8">
 
 <style>
-  #altair-viz-c653bba44e934ca8b1a869bd19ad24b5.vega-embed {
+  #altair-viz-d4bb8aacae7c4fcd9cde71565a6ceda2.vega-embed {
     width: 100%;
     display: flex;
   }
 
-  #altair-viz-c653bba44e934ca8b1a869bd19ad24b5.vega-embed details,
-  #altair-viz-c653bba44e934ca8b1a869bd19ad24b5.vega-embed details summary {
+  #altair-viz-d4bb8aacae7c4fcd9cde71565a6ceda2.vega-embed details,
+  #altair-viz-d4bb8aacae7c4fcd9cde71565a6ceda2.vega-embed details summary {
     position: relative;
   }
 </style>
-<div id="altair-viz-c653bba44e934ca8b1a869bd19ad24b5"></div>
+<div id="altair-viz-d4bb8aacae7c4fcd9cde71565a6ceda2"></div>
 <script type="text/javascript">
   var VEGA_DEBUG = (typeof VEGA_DEBUG == "undefined") ? {} : VEGA_DEBUG;
   (function(spec, embedOpt){
     let outputDiv = document.currentScript.previousElementSibling;
-    if (outputDiv.id !== "altair-viz-c653bba44e934ca8b1a869bd19ad24b5") {
-      outputDiv = document.getElementById("altair-viz-c653bba44e934ca8b1a869bd19ad24b5");
+    if (outputDiv.id !== "altair-viz-d4bb8aacae7c4fcd9cde71565a6ceda2") {
+      outputDiv = document.getElementById("altair-viz-d4bb8aacae7c4fcd9cde71565a6ceda2");
     }
 
     const paths = {
@@ -824,33 +785,33 @@ window.Quarto = {
 </script>
 </div>
 </div>
-<p>Talking about a claim isn’t the same as believing it. Among comments that actually take up the claim (leaving out jokes, analogies and off-topic matches), people disagree that AI will replace developers or that vibe coding is how people build now by almost 2 to 1.</p>
-<p>The junior jobs claim is different. People lean toward agreeing with it. But the posts don’t really back it up. The entry-level share fell before ChatGPT and has been flat since 2020. So the claim people believe most is the one the posts support least, at least for the companies that post on Hacker News.</p>
-<p>Most comments that mention “AI engineer” aren’t about the job at all. They’re off topic or jokes, so we left that claim off this chart.</p>
+<p>Among comments that take a position, people disagree that AI will replace developers or that vibe coding is how people build now by almost 2 to 1.</p>
+<p>More people agree than disagree with the junior jobs claim. The posts don’t back it up, though: the entry-level share fell before ChatGPT and has been flat since 2020. Of the claims we checked, it’s the one people agree with most and the posts support least, at least for companies that post on Hacker News.</p>
+<p>We left “AI engineer” off this chart because most comments mentioning it aren’t about the job at all.</p>
 </section>
 <section id="does-ai-pay-more" class="level3">
 <h3 class="anchored" data-anchor-id="does-ai-pay-more">Does AI pay more?</h3>
-<div id="e208d4aa" class="cell" data-execution_count="9">
+<div id="b5d91393" class="cell" data-execution_count="9">
 <div class="cell-output cell-output-display" data-execution_count="9">
 
 <style>
-  #altair-viz-bc66b88e37844efe86c33bb33d03e39c.vega-embed {
+  #altair-viz-88b36a9f837a4424a49230fa5cd51268.vega-embed {
     width: 100%;
     display: flex;
   }
 
-  #altair-viz-bc66b88e37844efe86c33bb33d03e39c.vega-embed details,
-  #altair-viz-bc66b88e37844efe86c33bb33d03e39c.vega-embed details summary {
+  #altair-viz-88b36a9f837a4424a49230fa5cd51268.vega-embed details,
+  #altair-viz-88b36a9f837a4424a49230fa5cd51268.vega-embed details summary {
     position: relative;
   }
 </style>
-<div id="altair-viz-bc66b88e37844efe86c33bb33d03e39c"></div>
+<div id="altair-viz-88b36a9f837a4424a49230fa5cd51268"></div>
 <script type="text/javascript">
   var VEGA_DEBUG = (typeof VEGA_DEBUG == "undefined") ? {} : VEGA_DEBUG;
   (function(spec, embedOpt){
     let outputDiv = document.currentScript.previousElementSibling;
-    if (outputDiv.id !== "altair-viz-bc66b88e37844efe86c33bb33d03e39c") {
-      outputDiv = document.getElementById("altair-viz-bc66b88e37844efe86c33bb33d03e39c");
+    if (outputDiv.id !== "altair-viz-88b36a9f837a4424a49230fa5cd51268") {
+      outputDiv = document.getElementById("altair-viz-88b36a9f837a4424a49230fa5cd51268");
     }
 
     const paths = {
@@ -902,20 +863,20 @@ window.Quarto = {
 </script>
 </div>
 </div>
-<p>After adjusting for inflation, the median posted salary rose from about $155,000 in 2017 to about $185,000 in 2026. In today’s dollars that’s a modest raise. Much of the rise you’d see without adjusting is just inflation.</p>
-<p>There’s another catch. Before about 2021, only a few percent of posts listed pay. After pay transparency laws in places like Colorado, New York and California, that went up to about a quarter. The posts that list pay now are also more often senior. So some of the rise is a change in which posts list pay, not a real raise.</p>
-<p>Since 2023, jobs that build AI pay about 9% more than jobs with no AI. But AI jobs are much more often in San Francisco, where pay is higher. When we compare jobs in the same place, the gap shrinks to about 4 to 8%. AI jobs pay a bit more, but not by much.</p>
+<p>After adjusting for inflation, the median posted salary rose from about $155,000 in 2017 to about $185,000 in 2026. That’s a smaller rise than the raw numbers show, since much of the raw increase is inflation.</p>
+<p>Before about 2021, only a few percent of posts listed pay at all. After pay transparency laws in places like Colorado, New York and California, that rose to about a quarter, and the posts that list pay now are more often senior. So part of the rise comes from which posts list pay, not from real raises.</p>
+<p>Since 2023, jobs that build AI pay about 9% more than jobs with no AI. But AI jobs are much more often in San Francisco, where pay is higher anyway. Comparing jobs in the same place, the gap shrinks to about 4 to 8%.</p>
 </section>
 </section>
-<section id="the-answer" class="level2">
-<h2 class="anchored" data-anchor-id="the-answer">The answer</h2>
-<p>So what is AI actually doing to tech jobs? Based on Hacker News posts, it’s mostly changing the mix of jobs, not wiping them out.</p>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>In Hacker News posts, AI seems to have changed which jobs get posted more than how many.</p>
 <ul>
-<li><strong>AI engineer is a real new job.</strong> It grew from almost nothing to about 7% of posts, and most of those posts are real AI systems work.</li>
-<li><strong>Fewer posts, but not clearly because of AI.</strong> Posts fell by about half, but the drop started with the end of the 2021 hiring boom.</li>
-<li><strong>Entry-level posts dropped before AI tools.</strong> The share fell from 2015 to 2020 and has been flat since. This is the claim people on Hacker News believe most, and the posts don’t support it.</li>
-<li><strong>AI tool use is only starting to show up in posts.</strong> It went from almost nothing to about 1 in 10 posts in 2026.</li>
-<li><strong>AI jobs pay a little more.</strong> The gap is small once you compare jobs in the same place.</li>
+<li>AI engineer is a real new job. It grew from almost nothing to about 7% of posts, and most of those posts involve real AI systems work.</li>
+<li>There are fewer posts, but not clearly because of AI. Posts fell by about half, starting with the end of the 2021 hiring boom.</li>
+<li>Entry-level posts dropped before AI tools arrived. This is the claim people on Hacker News believe most, and the posts don’t support it.</li>
+<li>Asking candidates to use AI tools is only starting to show up, at about 1 in 10 posts in 2026.</li>
+<li>AI jobs pay a little more, but the gap is small once you compare jobs in the same place.</li>
 </ul>
 </section>
 <section id="limitations" class="level2">
@@ -923,40 +884,40 @@ window.Quarto = {
 <ul>
 <li>Hacker News leans toward startups and San Francisco. Big companies, non-software jobs and most of the country aren’t well covered.</li>
 <li>Every label comes from a language model. We checked samples, but some labels are wrong, and the AI tools label runs high.</li>
-<li>Our results are associations. Hiring slowed for many reasons at the same time AI took off, and we can’t separate them.</li>
-<li>A post isn’t a hire. One post can be for many jobs or none.</li>
+<li>These are associations. Hiring slowed for many reasons at the same time AI took off, and we can’t separate them.</li>
+<li>A post isn’t a hire. One post can cover many openings or none.</li>
 <li>Few posts listed pay before about 2021, so early salary numbers are noisy, and the posts that list pay aren’t a random sample.</li>
 <li>2026 is a partial year.</li>
-<li>The talk counts come from Algolia search, which matches words, not meaning. That’s why we added the agree or disagree labels.</li>
+<li>The talk counts come from keyword search, which matches words, not meaning. That’s why we added the agree or disagree labels.</li>
 </ul>
 </section>
 <section id="next-steps" class="level2">
 <h2 class="anchored" data-anchor-id="next-steps">Next steps</h2>
 <ul>
-<li>Compare to a broader source, like H-1B wage filings or job boards such as Greenhouse, to see if the same patterns show up outside Hacker News.</li>
-<li>Hand label a bigger random sample of posts to measure how often the labels are wrong.</li>
-<li>Look at what skills AI engineer posts ask for, and how that changes over time.</li>
-<li>Track the AI tools share through 2027, since it only just started.</li>
+<li>Compare with a broader source, like H-1B wage filings or other job boards, to see whether the same patterns hold outside Hacker News.</li>
+<li>Hand label a larger random sample of posts to measure how often the labels are wrong.</li>
+<li>Look at which skills AI engineer posts ask for and how that changes over time.</li>
+<li>Keep tracking the AI tools share, since it’s only just started.</li>
 </ul>
 </section>
-<section id="how-we-checked-our-work" class="level2">
-<h2 class="anchored" data-anchor-id="how-we-checked-our-work">How we checked our work</h2>
+<section id="checking-the-labels" class="level2">
+<h2 class="anchored" data-anchor-id="checking-the-labels">Checking the labels</h2>
 <ul>
-<li>We compared Jev’s labels to keyword rules on a sample of 400 posts and read the posts where they disagreed. That’s how we decided to use Jev.</li>
-<li>We noticed the level problem by reading posts, and relabeled level with a second model.</li>
-<li>We checked the salary rules against 30 posts, and they got about 28 right. Most misses were Canadian or Australian pay written with a plain dollar sign.</li>
-<li>We compared the agree or disagree labels to our own reading of 20 comments, and they matched on 17. The misses were vague comments that could go either way.</li>
+<li>We compared Jev’s labels with our keyword rules on a sample of posts and read the ones where they disagreed. That’s how we decided to use Jev.</li>
+<li>We caught the level problem by reading posts, and relabeled level with a second model.</li>
+<li>We checked the salary rules against a few dozen posts by hand. They got almost all of them right, and most misses were Canadian or Australian pay written with a plain dollar sign.</li>
+<li>We compared the agree or disagree labels with our own reading of a sample of comments. They mostly matched, and the misses were vague comments that could go either way.</li>
 </ul>
 </section>
 <section id="member-contributions" class="level2">
 <h2 class="anchored" data-anchor-id="member-contributions">Member contributions</h2>
-<p><strong>Will Westover</strong> led the Hacker News data: collecting the job threads and comment counts, labeling the posts and comments, the role change and claims analysis, and the dashboard.</p>
-<p><strong>Nathan McCauley</strong> led the salary analysis, including the salary rules, inflation adjustment and comparisons by place, level and role, and deployed the Streamlit app.</p>
+<p>Will Westover led the Hacker News data: collecting the job threads and comment counts, labeling the posts and comments, the role change and claims analysis, and the dashboard.</p>
+<p>Nathan McCauley led the salary analysis, including the salary rules, inflation adjustment and comparisons by place, level and role, and deployed the Streamlit app.</p>
 <p>We reviewed each other’s code through pull requests on GitHub and worked on the report and website together.</p>
 </section>
 <section id="ai-assistance" class="level2">
 <h2 class="anchored" data-anchor-id="ai-assistance">AI assistance</h2>
-<p>We used Claude Code to help write and review code and analysis, to run some of the checks above, and to help draft this website. We read and ran the code ourselves and checked the numbers in the report against the data.</p>
+<p>We used Claude Code to help write and review code and analysis, run some of the checks above, and draft and edit the website, including the wording of this report. We read and ran the code ourselves and checked the numbers in the report against the data.</p>
 <p>Language models are also part of our method. Jev labeled the role, level and AI type of every post. An OpenAI model labeled the main level, entry-level hiring and AI tool use of every post, and whether sampled comments agree with each claim. We checked samples of these labels by hand as described above.</p>
 </section>
 <section id="sources" class="level2">
@@ -964,8 +925,8 @@ window.Quarto = {
 <ul>
 <li>Hacker News “Who is hiring?” threads and comments, through the <a href="https://hn.algolia.com/api">Algolia Hacker News Search API</a> and the <a href="https://github.com/HackerNews/API">official Hacker News API</a>. Job threads downloaded November 16, 2026.</li>
 <li>U.S. Bureau of Labor Statistics, <a href="https://www.bls.gov/cpi/">Consumer Price Index for All Urban Consumers (CPI-U)</a>, yearly averages.</li>
-<li><a href="https://typesafe.ai">Jev</a> by typesafe.ai, for the role, level and AI type labels.</li>
-<li><a href="https://platform.openai.com/docs">OpenAI API</a>, for the level, AI tool and agree or disagree labels.</li>
+<li>Jev by typesafe.ai, for the role, level and AI type labels.</li>
+<li>OpenAI API, for the level, AI tool and agree or disagree labels.</li>
 </ul>
 
 

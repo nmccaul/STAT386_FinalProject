@@ -24,6 +24,13 @@ from hiring_trends import job_posts, role_change, parse_salary
 The functions that call Jev or OpenAI need `JEV_API_KEY`, `JEV_MODEL` or `OPENAI_API_KEY` in a `.env` file. Everything else works without keys, and the [tutorial](tutorial.qmd) only uses the committed data.
 
 ```{python}
+#| include: false
+# The site builds from site/; run the examples from the repository folder like a reader would.
+import os
+os.chdir("..")
+```
+
+```{python}
 import inspect
 
 import hiring_trends
@@ -104,7 +111,7 @@ import pandas as pd
 
 from hiring_trends import entry_level_share, median_ci
 
-posts = pd.read_csv("../data/app/posts.csv.gz")
+posts = pd.read_csv("data/app/posts.csv.gz")
 print((entry_level_share(posts) * 100).round(1).tail())
 
 salaries = posts.loc[posts["year"] == 2026, "salary_2026usd"].dropna()

@@ -15,7 +15,14 @@ cd STAT386_FinalProject
 uv sync
 ```
 
-Then start Python with `uv run python` from the repository folder, or open a notebook with `uv run jupyter lab`. The code below is run from the `site/` folder when the website builds, which is why the file paths start with `../`. From the repository folder, leave that part off.
+Then start Python with `uv run python` from the repository folder, or open a notebook with `uv run jupyter lab`. Run the code below from the repository folder.
+
+```{python}
+#| include: false
+# The site builds from site/; run the examples from the repository folder like a reader would.
+import os
+os.chdir("..")
+```
 
 ## 2. Load the posts
 
@@ -25,7 +32,7 @@ Then start Python with `uv run python` from the repository folder, or open a not
 #| echo: true
 import pandas as pd
 
-posts = pd.read_csv("../data/app/posts.csv.gz")
+posts = pd.read_csv("data/app/posts.csv.gz")
 print(len(posts), "posts")
 posts[["month", "company", "jev_role", "main_level", "hires_entry_level"]].head()
 ```

@@ -214,21 +214,21 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/nmccaul/STAT386_FinalProject.git</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> STAT386_FinalProject</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Then start Python with <code>uv run python</code> from the repository folder, or open a notebook with <code>uv run jupyter lab</code>. The code below is run from the <code>site/</code> folder when the website builds, which is why the file paths start with <code>../</code>. From the repository folder, leave that part off.</p>
+<p>Then start Python with <code>uv run python</code> from the repository folder, or open a notebook with <code>uv run jupyter lab</code>. Run the code below from the repository folder.</p>
 </section>
 <section id="load-the-posts" class="level2">
 <h2 class="anchored" data-anchor-id="load-the-posts">2. Load the posts</h2>
 <p><code>data/app/posts.csv.gz</code> has one row per job post from the “Who is hiring?” threads, with the labels already joined on.</p>
-<div id="961f365f" class="cell" data-execution_count="1">
+<div id="8193425f" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>posts <span class="op">=</span> pd.read_csv(<span class="st">"../data/app/posts.csv.gz"</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>posts <span class="op">=</span> pd.read_csv(<span class="st">"data/app/posts.csv.gz"</span>)</span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">len</span>(posts), <span class="st">"posts"</span>)</span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>posts[[<span class="st">"month"</span>, <span class="st">"company"</span>, <span class="st">"jev_role"</span>, <span class="st">"main_level"</span>, <span class="st">"hires_entry_level"</span>]].head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>91610 posts</code></pre>
 </div>
-<div class="cell-output cell-output-display" data-execution_count="1">
+<div class="cell-output cell-output-display" data-execution_count="2">
 <div>
 
 
@@ -295,12 +295,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="look-at-role-shares-by-year" class="level2">
 <h2 class="anchored" data-anchor-id="look-at-role-shares-by-year">3. Look at role shares by year</h2>
 <p><code>shares_by_year</code> gives the share of posts in each category of a column, by year. Here are a few roles:</p>
-<div id="75d45109" class="cell" data-execution_count="2">
+<div id="975f1aab" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> hiring_trends <span class="im">import</span> shares_by_year</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>shares <span class="op">=</span> shares_by_year(posts, <span class="st">"jev_role"</span>)</span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>shares[[<span class="st">"posts"</span>, <span class="st">"AI engineer"</span>, <span class="st">"ML engineer"</span>, <span class="st">"frontend"</span>, <span class="st">"data scientist"</span>]].loc[<span class="dv">2017</span>:]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="2">
+<div class="cell-output cell-output-display" data-execution_count="3">
 <div>
 
 
@@ -416,12 +416,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="compare-after-chatgpt-to-before">4. Compare after ChatGPT to before</h2>
 <p>Shares by year are noisy, so <code>role_change</code> compares each role’s share in 2023 to 2026 with its share in 2017 to 2022. A ratio of 1 means the role kept up with the job market overall. Above 1 means it grew faster, and below 1 means it shrank.</p>
 <p>The same companies post month after month, so the posts aren’t independent. <code>role_change</code> gets its 95% confidence interval by resampling companies instead of posts.</p>
-<div id="ad26193f" class="cell" data-execution_count="3">
+<div id="ce32d34a" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> hiring_trends <span class="im">import</span> role_change</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>change <span class="op">=</span> role_change(posts)</span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>change</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="3">
+<div class="cell-output cell-output-display" data-execution_count="4">
 <div>
 
 
@@ -574,7 +574,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="plot-it" class="level2">
 <h2 class="anchored" data-anchor-id="plot-it">5. Plot it</h2>
-<div id="be01491c" class="cell" data-execution_count="4">
+<div id="dc8ff827" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> altair <span class="im">as</span> alt</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>change <span class="op">=</span> change.reset_index()</span>
@@ -584,26 +584,26 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>dots <span class="op">=</span> alt.Chart(change).mark_circle(size<span class="op">=</span><span class="dv">70</span>).encode(x<span class="op">=</span>x, y<span class="op">=</span>y, tooltip<span class="op">=</span>[<span class="st">"jev_role"</span>, <span class="st">"ratio"</span>, <span class="st">"low"</span>, <span class="st">"high"</span>])</span>
 <span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>one <span class="op">=</span> alt.Chart(pd.DataFrame({<span class="st">"ratio"</span>: [<span class="dv">1</span>]})).mark_rule(color<span class="op">=</span><span class="st">"gray"</span>, strokeDash<span class="op">=</span>[<span class="dv">4</span>, <span class="dv">4</span>]).encode(x<span class="op">=</span><span class="st">"ratio:Q"</span>)</span>
 <span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>(bars <span class="op">+</span> dots <span class="op">+</span> one).properties(width<span class="op">=</span><span class="dv">550</span>, height<span class="op">=</span><span class="dv">350</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="4">
+<div class="cell-output cell-output-display" data-execution_count="5">
 
 <style>
-  #altair-viz-06e777556a4944468444d313ae47bb30.vega-embed {
+  #altair-viz-68c537d7969c49b292f9b7c7a9cbfd52.vega-embed {
     width: 100%;
     display: flex;
   }
 
-  #altair-viz-06e777556a4944468444d313ae47bb30.vega-embed details,
-  #altair-viz-06e777556a4944468444d313ae47bb30.vega-embed details summary {
+  #altair-viz-68c537d7969c49b292f9b7c7a9cbfd52.vega-embed details,
+  #altair-viz-68c537d7969c49b292f9b7c7a9cbfd52.vega-embed details summary {
     position: relative;
   }
 </style>
-<div id="altair-viz-06e777556a4944468444d313ae47bb30"></div>
+<div id="altair-viz-68c537d7969c49b292f9b7c7a9cbfd52"></div>
 <script type="text/javascript">
   var VEGA_DEBUG = (typeof VEGA_DEBUG == "undefined") ? {} : VEGA_DEBUG;
   (function(spec, embedOpt){
     let outputDiv = document.currentScript.previousElementSibling;
-    if (outputDiv.id !== "altair-viz-06e777556a4944468444d313ae47bb30") {
-      outputDiv = document.getElementById("altair-viz-06e777556a4944468444d313ae47bb30");
+    if (outputDiv.id !== "altair-viz-68c537d7969c49b292f9b7c7a9cbfd52") {
+      outputDiv = document.getElementById("altair-viz-68c537d7969c49b292f9b7c7a9cbfd52");
     }
 
     const paths = {
@@ -661,7 +661,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="try-it-on-your-own-post" class="level2">
 <h2 class="anchored" data-anchor-id="try-it-on-your-own-post">6. Try it on your own post</h2>
 <p>The package can also pull a salary out of a post. Try changing the text:</p>
-<div id="d7b52cbf" class="cell" data-execution_count="5">
+<div id="69899678" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> hiring_trends <span class="im">import</span> parse_salary, usd_salary</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>post <span class="op">=</span> <span class="st">"Acme | AI Engineer | San Francisco or Remote | $180,000 - $230,000 + equity"</span></span>
